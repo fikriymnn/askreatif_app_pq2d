@@ -1777,6 +1777,13 @@ Widget buildPwRoiPanel(
 ) {
   if (selectedList.isEmpty || noteStates.isEmpty) return SizedBox.shrink();
 
+  // ── Hitung ROI total campuran ─────────────────────────
+  final MixtureRoiSummary summary = computeMixtureRoiSummary(
+    compounds: selectedList,
+    moleFractions: optimizedFractions,
+    noteStates: noteStates,
+  );
+
   // Sort by PW ROI weight descending
   final List<int> sortedIdx = List.generate(selectedList.length, (i) => i)
     ..sort((a, b) {
@@ -1784,11 +1791,6 @@ Widget buildPwRoiPanel(
       final double wb = b < noteStates.length ? noteStates[b].pwRoiWeight : 0;
       return wb.compareTo(wa);
     });
-
-  // Find max RI for bar scaling
-  final double maxRI = noteStates
-      .map((n) => n.relativeImpact)
-      .fold(1.0, (a, b) => a > b ? a : b);
 
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1800,38 +1802,36 @@ Widget buildPwRoiPanel(
       ),
       SizedBox(height: 4),
       Text(
-        'Relative Impact (RI) dari PerfumersWorld — Linalool = 100 sebagai referensi. '
-        'Semakin rendah RI, semakin tinggi impact pada dosis kecil.',
+        'Relative Impact (RI) dari PerfumersWorld — Linalool = 100 sebagai referensi.',
         style: TextStyle(color: _T.textMuted, fontSize: 11, height: 1.5),
       ),
       SizedBox(height: 14),
 
-      // ── Summary bar: perceptual dominance ─────────────────
+      // ── SUMMARY CARD (ROI total campuran) ─────────────
+      _MixtureRoiSummaryCard(summary: summary),
+      SizedBox(height: 14),
+
+      // ── Dominance bar ──────────────────────────────────
       _PwDominanceBar(noteStates: noteStates, compounds: selectedList),
       SizedBox(height: 14),
 
-      // ── Per-compound cards ─────────────────────────────────
+      // ── Per-compound cards ─────────────────────────────
       ...sortedIdx.map((i) {
         if (i >= noteStates.length) return SizedBox.shrink();
-        final PwNoteState ns = noteStates[i];
-        final Compound c = selectedList[i];
-        final PwRoiEntry? entry = pwRoiFor(c.name);
         return Padding(
           padding: EdgeInsets.only(bottom: 8),
           child: _PwCompoundRow(
-            compound: c,
-            noteState: ns,
+            compound: selectedList[i],
+            noteState: noteStates[i],
             moleFraction:
                 i < optimizedFractions.length ? optimizedFractions[i] : 0.0,
-            maxRI: maxRI,
-            entry: entry,
+            maxRI: summary.effectiveRI,
+            entry: pwRoiFor(selectedList[i].name),
           ),
         );
       }),
 
       SizedBox(height: 12),
-
-      // ── Legend ─────────────────────────────────────────────
       _PwLegend(),
     ],
   );
@@ -2448,6 +2448,585 @@ class _LegBadge extends StatelessWidget {
         SizedBox(width: 4),
         Text(desc, style: TextStyle(color: _T.textMuted, fontSize: 10)),
       ],
+    );
+  }
+}
+
+// ── Mixture ROI Summary ───────────────────────────────────
+class MixtureRoiSummary {
+  final double totalPwRoi; // raw sum ROI seluruh senyawa
+  final double effectiveRI; // RI efektif campuran (weighted harmonic mean)
+  final double effectiveOdourLife; // OL efektif (OV-weighted mean, jam)
+  final String dominantAbc; // ABC class dengan PW-ROI tertinggi
+  final String impactLevel; // ULTRA HIGH / HIGH / MEDIUM / LOW / VERY LOW
+  final String dominantNote; // Top / Heart / Base
+  final Map<String, double> abcShare; // kontribusi per ABC class (0–1)
+  final Map<String, double> noteShare; // kontribusi per note tier (0–1)
+
+  const MixtureRoiSummary({
+    required this.totalPwRoi,
+    required this.effectiveRI,
+    required this.effectiveOdourLife,
+    required this.dominantAbc,
+    required this.impactLevel,
+    required this.dominantNote,
+    required this.abcShare,
+    required this.noteShare,
+  });
+}
+
+MixtureRoiSummary computeMixtureRoiSummary({
+  required List<Compound> compounds,
+  required List<double> moleFractions,
+  required List<PwNoteState> noteStates,
+}) {
+  final int n = [
+    compounds.length,
+    moleFractions.length,
+    noteStates.length,
+  ].reduce((a, b) => a < b ? a : b);
+
+  if (n == 0) {
+    return MixtureRoiSummary(
+      totalPwRoi: 0,
+      effectiveRI: 100,
+      effectiveOdourLife: 0,
+      dominantAbc: '?',
+      impactLevel: 'UNKNOWN',
+      dominantNote: '-',
+      abcShare: {},
+      noteShare: {},
+    );
+  }
+
+  // Total PW-ROI (raw sum, unnormalized)
+  final List<double> rawRoi = pwRoiVector(
+    compounds: compounds.sublist(0, n),
+    moleFractions: moleFractions.sublist(0, n),
+  );
+  final double totalRoi = rawRoi.fold(0.0, (a, b) => a + b);
+
+  // Effective RI — harmonic mean weighted by mole fraction
+  // Rationale: harmonic mean tepat untuk "impact per unit" karena
+  // material RI rendah (sangat kuat) harus mendominasi campuran
+  double riWeightedSum = 0.0;
+  double weightSum = 0.0;
+  for (int i = 0; i < n; i++) {
+    final double ri = noteStates[i].relativeImpact.clamp(1.0, 10000.0);
+    final double w = moleFractions[i];
+    riWeightedSum += w / ri; // harmonic: sum of w/RI
+    weightSum += w;
+  }
+  final double effectiveRI =
+      weightSum > 0 ? (weightSum / riWeightedSum).clamp(1.0, 10000.0) : 100.0;
+
+  // Effective odour life — ROI-weighted arithmetic mean
+  // Senyawa dengan ROI tinggi lebih menentukan "karakter" campuran
+  double olWeightedSum = 0.0;
+  double roiSum = rawRoi.fold(0.0, (a, b) => a + b);
+  for (int i = 0; i < n; i++) {
+    final double w = roiSum > 0 ? rawRoi[i] / roiSum : 1.0 / n;
+    olWeightedSum += w * noteStates[i].odourLifeHours;
+  }
+  final double effectiveOL = olWeightedSum;
+
+  // Dominant ABC class (by summed PW-ROI)
+  final Map<String, double> abcSum = {};
+  for (int i = 0; i < n; i++) {
+    final String abc = noteStates[i].abcClass;
+    abcSum[abc] = (abcSum[abc] ?? 0) + (roiSum > 0 ? rawRoi[i] / roiSum : 0);
+  }
+  final String dominantAbc =
+      abcSum.entries
+          .fold<MapEntry<String, double>>(
+            MapEntry('?', 0),
+            (best, e) => e.value > best.value ? e : best,
+          )
+          .key;
+
+  // Note share (Top / Heart / Base)
+  final Map<String, double> noteSum = {'Top': 0, 'Heart': 0, 'Base': 0};
+  for (int i = 0; i < n; i++) {
+    final String note = noteStates[i].classicNote;
+    noteSum[note] =
+        (noteSum[note] ?? 0) + (roiSum > 0 ? rawRoi[i] / roiSum : 0);
+  }
+  final String dominantNote =
+      noteSum.entries
+          .fold<MapEntry<String, double>>(
+            MapEntry('-', 0),
+            (best, e) => e.value > best.value ? e : best,
+          )
+          .key;
+
+  // Impact level from effective RI
+  String impactLevel;
+  if (effectiveRI <= 10)
+    impactLevel = 'ULTRA HIGH';
+  else if (effectiveRI <= 50)
+    impactLevel = 'HIGH';
+  else if (effectiveRI <= 150)
+    impactLevel = 'MEDIUM';
+  else if (effectiveRI <= 500)
+    impactLevel = 'LOW';
+  else
+    impactLevel = 'VERY LOW';
+
+  return MixtureRoiSummary(
+    totalPwRoi: totalRoi,
+    effectiveRI: effectiveRI,
+    effectiveOdourLife: effectiveOL,
+    dominantAbc: dominantAbc,
+    impactLevel: impactLevel,
+    dominantNote: dominantNote,
+    abcShare: abcSum,
+    noteShare: noteSum,
+  );
+}
+
+class _MixtureRoiSummaryCard extends StatelessWidget {
+  final MixtureRoiSummary summary;
+  const _MixtureRoiSummaryCard({required this.summary});
+
+  Color get _impactColor {
+    switch (summary.impactLevel) {
+      case 'ULTRA HIGH':
+        return Color(0xFFEF5350);
+      case 'HIGH':
+        return Color(0xFFFF7043);
+      case 'MEDIUM':
+        return Color(0xFF66BB6A);
+      case 'LOW':
+        return Color(0xFF29B6F6);
+      default:
+        return Color(0xFF8D6E63);
+    }
+  }
+
+  String _formatOL(double h) {
+    if (h < 1) return '${(h * 60).toStringAsFixed(0)} min';
+    if (h < 24) return '${h.toStringAsFixed(1)} jam';
+    if (h < 168) return '${(h / 24).toStringAsFixed(1)} hari';
+    return '${(h / 168).toStringAsFixed(1)} minggu';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // RI gauge — log scale, lower = more impact = longer bar
+    final double riGauge = (1.0 -
+            (log(summary.effectiveRI.clamp(1, 10000)) / log(10000)))
+        .clamp(0.0, 1.0);
+
+    // OL gauge — log scale
+    final double olGauge = (log(summary.effectiveOdourLife.clamp(0.01, 1000)) /
+            log(1000))
+        .clamp(0.0, 1.0);
+
+    return Container(
+      padding: EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: _T.bgCard,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: _impactColor.withOpacity(0.4)),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [_T.bgCard, _impactColor.withOpacity(0.05)],
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // ── Header ──────────────────────────────────────
+          Row(
+            children: [
+              Icon(Icons.science_outlined, color: _impactColor, size: 14),
+              SizedBox(width: 6),
+              Text(
+                'ROI TOTAL CAMPURAN',
+                style: TextStyle(
+                  color: _impactColor,
+                  fontSize: 10,
+                  letterSpacing: 2,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Spacer(),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: _impactColor.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(3),
+                  border: Border.all(color: _impactColor.withOpacity(0.4)),
+                ),
+                child: Text(
+                  summary.impactLevel,
+                  style: TextStyle(
+                    color: _impactColor,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          Divider(color: _T.border, height: 20),
+
+          // ── Metric row ───────────────────────────────────
+          Row(
+            children: [
+              // Effective RI
+              Expanded(
+                child: _RoiMetricBox(
+                  label: 'Effective RI',
+                  value: summary.effectiveRI.toStringAsFixed(1),
+                  sub: 'harmonic mean',
+                  color: _impactColor,
+                ),
+              ),
+              SizedBox(width: 10),
+              // Effective Odour Life
+              Expanded(
+                child: _RoiMetricBox(
+                  label: 'Odour Life',
+                  value: _formatOL(summary.effectiveOdourLife),
+                  sub: 'ROI-weighted mean',
+                  color: Color(0xFF29B6F6),
+                ),
+              ),
+              SizedBox(width: 10),
+              // Dominant ABC
+              Expanded(
+                child: _RoiMetricBox(
+                  label: 'Dominant Class',
+                  value: summary.dominantAbc,
+                  sub: 'ABC PerfumersWorld',
+                  color: Color(0xFFCE93D8),
+                  valueFontSize: 24,
+                ),
+              ),
+              SizedBox(width: 10),
+              // Dominant note
+              Expanded(
+                child: _RoiMetricBox(
+                  label: 'Dominant Note',
+                  value: summary.dominantNote,
+                  sub: 'by PW-ROI share',
+                  color:
+                      summary.dominantNote == 'Top'
+                          ? Color(0xFF4FC3F7)
+                          : summary.dominantNote == 'Heart'
+                          ? Color(0xFFA5D6A7)
+                          : Color(0xFFCE93D8),
+                ),
+              ),
+            ],
+          ),
+
+          SizedBox(height: 14),
+
+          // ── RI gauge bar ─────────────────────────────────
+          _GaugeRow(
+            label: 'Effective RI',
+            tooltip: 'Semakin panjang bar = semakin tinggi impact campuran',
+            fraction: riGauge,
+            color: _impactColor,
+            trailLabel:
+                'RI ${summary.effectiveRI.toStringAsFixed(0)} — ${summary.impactLevel}',
+          ),
+
+          SizedBox(height: 8),
+
+          // ── OL gauge bar ─────────────────────────────────
+          _GaugeRow(
+            label: 'Odour Life',
+            tooltip: 'Estimasi ketahanan aroma secara keseluruhan',
+            fraction: olGauge,
+            color: Color(0xFF29B6F6),
+            trailLabel: _formatOL(summary.effectiveOdourLife),
+          ),
+
+          SizedBox(height: 14),
+
+          // ── Note composition bar ─────────────────────────
+          Text(
+            'KOMPOSISI NOTES',
+            style: TextStyle(
+              color: _T.textMuted,
+              fontSize: 9,
+              letterSpacing: 1.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: SizedBox(
+              height: 18,
+              child: Row(
+                children: [
+                  for (final entry in [
+                    MapEntry('Top', Color(0xFF4FC3F7)),
+                    MapEntry('Heart', Color(0xFFA5D6A7)),
+                    MapEntry('Base', Color(0xFFCE93D8)),
+                  ])
+                    Builder(
+                      builder: (_) {
+                        final double share = (summary.noteShare[entry.key] ?? 0)
+                            .clamp(0.0, 1.0);
+                        if (share < 0.005) return SizedBox.shrink();
+                        return Expanded(
+                          flex: (share * 1000).round(),
+                          child: Container(
+                            color: entry.value,
+                            child: Center(
+                              child: Text(
+                                '${entry.key} ${(share * 100).toStringAsFixed(0)}%',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                ],
+              ),
+            ),
+          ),
+
+          SizedBox(height: 14),
+
+          // ── ABC class distribution ───────────────────────
+          if (summary.abcShare.isNotEmpty) ...[
+            Text(
+              'DISTRIBUSI ABC CLASS',
+              style: TextStyle(
+                color: _T.textMuted,
+                fontSize: 9,
+                letterSpacing: 1.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children:
+                  (summary.abcShare.entries.toList()
+                        ..sort((a, b) => b.value.compareTo(a.value)))
+                      .take(6)
+                      .map((e) => _AbcChip(abcClass: e.key, share: e.value))
+                      .toList(),
+            ),
+          ],
+
+          SizedBox(height: 10),
+
+          // ── Scientific note ──────────────────────────────
+          Container(
+            padding: EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: Colors.black.withOpacity(0.15),
+              borderRadius: BorderRadius.circular(3),
+            ),
+            child: Text(
+              'Effective RI dihitung dengan harmonic mean terbobot mole fraction — '
+              'konsisten dengan sifat perceptual: senyawa ber-RI rendah (sangat kuat) '
+              'mendominasi campuran bahkan pada dosis kecil. '
+              'Odour Life menggunakan arithmetic mean terbobot PW-ROI karena senyawa '
+              'dengan impact lebih besar lebih menentukan karakter temporal campuran.',
+              style: TextStyle(
+                color: _T.textMuted,
+                fontSize: 10,
+                height: 1.55,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Sub-widgets ────────────────────────────────────────────
+class _RoiMetricBox extends StatelessWidget {
+  final String label;
+  final String value;
+  final String sub;
+  final Color color;
+  final double valueFontSize;
+
+  const _RoiMetricBox({
+    required this.label,
+    required this.value,
+    required this.sub,
+    required this.color,
+    this.valueFontSize = 18,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(3),
+        border: Border.all(color: color.withOpacity(0.2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              color: _T.textMuted,
+              fontSize: 9,
+              letterSpacing: 0.5,
+            ),
+          ),
+          SizedBox(height: 4),
+          Text(
+            value,
+            style: TextStyle(
+              color: color,
+              fontSize: valueFontSize,
+              fontWeight: FontWeight.w500,
+              fontFamily: 'Courier',
+            ),
+          ),
+          SizedBox(height: 2),
+          Text(sub, style: TextStyle(color: _T.textMuted, fontSize: 9)),
+        ],
+      ),
+    );
+  }
+}
+
+class _GaugeRow extends StatelessWidget {
+  final String label;
+  final String tooltip;
+  final double fraction;
+  final Color color;
+  final String trailLabel;
+
+  const _GaugeRow({
+    required this.label,
+    required this.tooltip,
+    required this.fraction,
+    required this.color,
+    required this.trailLabel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 90,
+          child: Tooltip(
+            message: tooltip,
+            child: Text(
+              label,
+              style: TextStyle(color: _T.textSecondary, fontSize: 10),
+            ),
+          ),
+        ),
+        Expanded(
+          child: Stack(
+            children: [
+              Container(
+                height: 7,
+                decoration: BoxDecoration(
+                  color: _T.border,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              FractionallySizedBox(
+                widthFactor: fraction.clamp(0.0, 1.0),
+                child: Container(
+                  height: 7,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [color.withOpacity(0.6), color],
+                    ),
+                    borderRadius: BorderRadius.circular(4),
+                    boxShadow: [
+                      BoxShadow(color: color.withOpacity(0.35), blurRadius: 4),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(width: 10),
+        SizedBox(
+          width: 110,
+          child: Text(
+            trailLabel,
+            style: TextStyle(
+              color: color,
+              fontSize: 10,
+              fontFamily: 'Courier',
+              fontWeight: FontWeight.w500,
+            ),
+            textAlign: TextAlign.right,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _AbcChip extends StatelessWidget {
+  final String abcClass;
+  final double share;
+  const _AbcChip({required this.abcClass, required this.share});
+
+  @override
+  Widget build(BuildContext context) {
+    final Color col =
+        share >= 0.3
+            ? Color(0xFF66BB6A)
+            : share >= 0.15
+            ? Color(0xFF29B6F6)
+            : Color(0xFF8D6E63);
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: col.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(3),
+        border: Border.all(color: col.withOpacity(0.35)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            abcClass,
+            style: TextStyle(
+              color: col,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          SizedBox(width: 5),
+          Text(
+            '${(share * 100).toStringAsFixed(0)}%',
+            style: TextStyle(
+              color: _T.textSecondary,
+              fontSize: 10,
+              fontFamily: 'Courier',
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
