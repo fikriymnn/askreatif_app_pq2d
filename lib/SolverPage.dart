@@ -1165,7 +1165,14 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
                           ),
                         ),
                         SizedBox(height: 24),
+
+                        buildPwRoiPanel(
+                          _lastSelectedList,
+                          _lastFractions,
+                          _noteStates,
+                        ),
                       ],
+                      SizedBox(height: 24),
 
                       AbcWheelWidget(
                         compounds: compounds,

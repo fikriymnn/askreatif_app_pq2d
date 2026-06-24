@@ -5,6 +5,8 @@ import 'package:askreatif_app/OctonaryPainter.dart';
 import 'package:askreatif_app/TernaryPainter.dart';
 import 'package:askreatif_app/AccordIntelligence.dart';
 import 'package:askreatif_app/ClimateModel.dart';
+import 'package:askreatif_app/pw_roi_database.dart';
+import 'package:askreatif_app/pw_roi_integration.dart';
 import 'package:flutter/material.dart';
 
 // =========================================================
@@ -1763,6 +1765,689 @@ class _DataBadge extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+// ── PW ROI Panel ──────────────────────────────────────────
+Widget buildPwRoiPanel(
+  List<Compound> selectedList,
+  List<double> optimizedFractions,
+  List<PwNoteState> noteStates,
+) {
+  if (selectedList.isEmpty || noteStates.isEmpty) return SizedBox.shrink();
+
+  // Sort by PW ROI weight descending
+  final List<int> sortedIdx = List.generate(selectedList.length, (i) => i)
+    ..sort((a, b) {
+      final double wa = a < noteStates.length ? noteStates[a].pwRoiWeight : 0;
+      final double wb = b < noteStates.length ? noteStates[b].pwRoiWeight : 0;
+      return wb.compareTo(wa);
+    });
+
+  // Find max RI for bar scaling
+  final double maxRI = noteStates
+      .map((n) => n.relativeImpact)
+      .fold(1.0, (a, b) => a > b ? a : b);
+
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      SizedBox(height: 8),
+      _SectionHeader(
+        icon: Icons.bar_chart_outlined,
+        label: 'PW Impact & Odour Life',
+      ),
+      SizedBox(height: 4),
+      Text(
+        'Relative Impact (RI) dari PerfumersWorld — Linalool = 100 sebagai referensi. '
+        'Semakin rendah RI, semakin tinggi impact pada dosis kecil.',
+        style: TextStyle(color: _T.textMuted, fontSize: 11, height: 1.5),
+      ),
+      SizedBox(height: 14),
+
+      // ── Summary bar: perceptual dominance ─────────────────
+      _PwDominanceBar(noteStates: noteStates, compounds: selectedList),
+      SizedBox(height: 14),
+
+      // ── Per-compound cards ─────────────────────────────────
+      ...sortedIdx.map((i) {
+        if (i >= noteStates.length) return SizedBox.shrink();
+        final PwNoteState ns = noteStates[i];
+        final Compound c = selectedList[i];
+        final PwRoiEntry? entry = pwRoiFor(c.name);
+        return Padding(
+          padding: EdgeInsets.only(bottom: 8),
+          child: _PwCompoundRow(
+            compound: c,
+            noteState: ns,
+            moleFraction:
+                i < optimizedFractions.length ? optimizedFractions[i] : 0.0,
+            maxRI: maxRI,
+            entry: entry,
+          ),
+        );
+      }),
+
+      SizedBox(height: 12),
+
+      // ── Legend ─────────────────────────────────────────────
+      _PwLegend(),
+    ],
+  );
+}
+
+// ── Perceptual Dominance Bar ──────────────────────────────
+class _PwDominanceBar extends StatelessWidget {
+  final List<PwNoteState> noteStates;
+  final List<Compound> compounds;
+
+  const _PwDominanceBar({required this.noteStates, required this.compounds});
+
+  @override
+  Widget build(BuildContext context) {
+    final double totalWeight = noteStates.fold(
+      0.0,
+      (a, b) => a + b.pwRoiWeight,
+    );
+    if (totalWeight <= 0) return SizedBox.shrink();
+
+    return Container(
+      padding: EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: _T.bgCard,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: _T.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'PERCEPTUAL DOMINANCE (PW-ROI)',
+            style: TextStyle(
+              color: _T.green400,
+              fontSize: 10,
+              letterSpacing: 2,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          SizedBox(height: 10),
+
+          // Stacked bar
+          ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: SizedBox(
+              height: 22,
+              child: Row(
+                children:
+                    noteStates.asMap().entries.map((e) {
+                      final int i = e.key;
+                      final PwNoteState ns = e.value;
+                      final Color col = _noteColor(ns.classicNote, i);
+                      final double share = ns.pwRoiWeight / totalWeight;
+                      if (share < 0.005) return SizedBox.shrink();
+                      return Expanded(
+                        flex: (share * 1000).round(),
+                        child: Tooltip(
+                          message:
+                              '${ns.compoundName}\n${(share * 100).toStringAsFixed(1)}% dominance',
+                          child: Container(
+                            color: col,
+                            child:
+                                share > 0.08
+                                    ? Center(
+                                      child: Text(
+                                        '${(share * 100).toStringAsFixed(0)}%',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 9,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    )
+                                    : null,
+                          ),
+                        ),
+                      );
+                    }).toList(),
+              ),
+            ),
+          ),
+
+          SizedBox(height: 8),
+
+          // Labels below bar
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children:
+                noteStates.asMap().entries.map((e) {
+                  final int i = e.key;
+                  final PwNoteState ns = e.value;
+                  final double share = ns.pwRoiWeight / totalWeight;
+                  if (share < 0.005) return SizedBox.shrink();
+                  return Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: _noteColor(ns.classicNote, i),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                      SizedBox(width: 4),
+                      Text(
+                        ns.compoundName.length > 12
+                            ? '${ns.compoundName.substring(0, 10)}..'
+                            : ns.compoundName,
+                        style: TextStyle(color: _T.textSecondary, fontSize: 10),
+                      ),
+                    ],
+                  );
+                }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Color _noteColor(String note, int i) {
+    const List<Color> palette = [
+      Color(0xFF4FC3F7),
+      Color(0xFFA5D6A7),
+      Color(0xFFCE93D8),
+      Color(0xFF80CBC4),
+      Color(0xFFFFCC80),
+      Color(0xFFEF9A9A),
+    ];
+    return palette[i % palette.length];
+  }
+}
+
+// ── Per-compound Row ──────────────────────────────────────
+class _PwCompoundRow extends StatelessWidget {
+  final Compound compound;
+  final PwNoteState noteState;
+  final double moleFraction;
+  final double maxRI;
+  final PwRoiEntry? entry;
+
+  const _PwCompoundRow({
+    required this.compound,
+    required this.noteState,
+    required this.moleFraction,
+    required this.maxRI,
+    required this.entry,
+  });
+
+  Color get _noteColor {
+    switch (noteState.classicNote) {
+      case 'Top':
+        return Color(0xFF4FC3F7);
+      case 'Heart':
+        return Color(0xFFA5D6A7);
+      default:
+        return Color(0xFFCE93D8);
+    }
+  }
+
+  Color get _impactColor {
+    final ri = noteState.relativeImpact;
+    if (ri <= 10) return Color(0xFFEF5350);
+    if (ri <= 50) return Color(0xFFFF7043);
+    if (ri <= 150) return Color(0xFF66BB6A);
+    if (ri <= 500) return Color(0xFF29B6F6);
+    return Color(0xFF8D6E63);
+  }
+
+  String get _impactLabel {
+    final ri = noteState.relativeImpact;
+    if (ri <= 10) return 'ULTRA HIGH';
+    if (ri <= 50) return 'HIGH';
+    if (ri <= 150) return 'MEDIUM';
+    if (ri <= 500) return 'LOW';
+    return 'VERY LOW';
+  }
+
+  String _formatOL(double hours) {
+    if (hours < 1) return '${(hours * 60).toStringAsFixed(0)}min';
+    if (hours < 24) return '${hours.toStringAsFixed(0)}h';
+    if (hours < 168) return '${(hours / 24).toStringAsFixed(0)}d';
+    return '${(hours / 168).toStringAsFixed(0)}w';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // RI bar — log scale, lower RI = longer bar (higher impact)
+
+    final double riBar =
+        noteState.relativeImpact > 0
+            ? (1.0 -
+                    (log(noteState.relativeImpact.clamp(1, 10000)) /
+                        log(10000)))
+                .clamp(0.0, 1.0)
+            : 0.0;
+
+    // Odour life bar — log scale
+    final double olBar =
+        noteState.odourLifeHours > 0
+            ? (log(noteState.odourLifeHours.clamp(0.01, 1000)) / log(1000))
+                .clamp(0.0, 1.0)
+            : 0.0;
+
+    return Container(
+      padding: EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: _T.bgCard,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: _T.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // ── Row 1: Name + badges ──────────────────────────
+          Row(
+            children: [
+              // Note tier badge
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: _noteColor.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(3),
+                  border: Border.all(color: _noteColor.withOpacity(0.4)),
+                ),
+                child: Text(
+                  noteState.classicNote.toUpperCase(),
+                  style: TextStyle(
+                    color: _noteColor,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: .5,
+                  ),
+                ),
+              ),
+              SizedBox(width: 6),
+
+              // ABC class badge
+              Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: _impactColor.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(color: _impactColor.withOpacity(0.4)),
+                ),
+                child: Center(
+                  child: Text(
+                    noteState.abcClass,
+                    style: TextStyle(
+                      color: _impactColor,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(width: 8),
+
+              // Compound name
+              Expanded(
+                child: Text(
+                  compound.name,
+                  style: TextStyle(
+                    color: _T.textPrimary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+
+              // Source badge
+              if (entry != null)
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                  decoration: BoxDecoration(
+                    color: _T.bg,
+                    borderRadius: BorderRadius.circular(2),
+                    border: Border.all(color: _T.border),
+                  ),
+                  child: Text(
+                    entry!.source,
+                    style: TextStyle(color: _T.textMuted, fontSize: 9),
+                  ),
+                ),
+            ],
+          ),
+
+          SizedBox(height: 6),
+
+          // ABC label
+          Text(
+            noteState.abcLabel,
+            style: TextStyle(
+              color: _T.textMuted,
+              fontSize: 10,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+
+          SizedBox(height: 10),
+
+          // ── Row 2: RI bar ──────────────────────────────────
+          Row(
+            children: [
+              SizedBox(
+                width: 90,
+                child: Text(
+                  'Impact (RI)',
+                  style: TextStyle(color: _T.textSecondary, fontSize: 10),
+                ),
+              ),
+              Expanded(
+                child: Stack(
+                  children: [
+                    Container(
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: _T.border,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
+                    FractionallySizedBox(
+                      widthFactor: riBar,
+                      child: Container(
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: _impactColor,
+                          borderRadius: BorderRadius.circular(3),
+                          boxShadow: [
+                            BoxShadow(
+                              color: _impactColor.withOpacity(0.4),
+                              blurRadius: 4,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 8),
+              SizedBox(
+                width: 80,
+                child: Text(
+                  'RI ${noteState.relativeImpact.toStringAsFixed(0)}  $_impactLabel',
+                  style: TextStyle(
+                    color: _impactColor,
+                    fontSize: 9,
+                    fontFamily: 'Courier',
+                    fontWeight: FontWeight.w600,
+                  ),
+                  textAlign: TextAlign.right,
+                ),
+              ),
+            ],
+          ),
+
+          SizedBox(height: 6),
+
+          // ── Row 3: Odour Life bar ──────────────────────────
+          Row(
+            children: [
+              SizedBox(
+                width: 90,
+                child: Text(
+                  'Odour Life',
+                  style: TextStyle(color: _T.textSecondary, fontSize: 10),
+                ),
+              ),
+              Expanded(
+                child: Stack(
+                  children: [
+                    Container(
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: _T.border,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
+                    FractionallySizedBox(
+                      widthFactor: olBar,
+                      child: Container(
+                        height: 6,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [Color(0xFF4FC3F7), Color(0xFFCE93D8)],
+                          ),
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 8),
+              SizedBox(
+                width: 80,
+                child: Text(
+                  _formatOL(noteState.odourLifeHours),
+                  style: TextStyle(
+                    color: _T.textSecondary,
+                    fontSize: 9,
+                    fontFamily: 'Courier',
+                  ),
+                  textAlign: TextAlign.right,
+                ),
+              ),
+            ],
+          ),
+
+          SizedBox(height: 6),
+
+          // ── Row 4: PW-ROI dominance bar ───────────────────
+          Row(
+            children: [
+              SizedBox(
+                width: 90,
+                child: Text(
+                  'PW Dominance',
+                  style: TextStyle(color: _T.textSecondary, fontSize: 10),
+                ),
+              ),
+              Expanded(
+                child: Stack(
+                  children: [
+                    Container(
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: _T.border,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
+                    FractionallySizedBox(
+                      widthFactor: noteState.pwRoiWeight.clamp(0.0, 1.0),
+                      child: Container(
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: _T.green400,
+                          borderRadius: BorderRadius.circular(3),
+                          boxShadow: [
+                            BoxShadow(
+                              color: _T.green400.withOpacity(0.4),
+                              blurRadius: 4,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 8),
+              SizedBox(
+                width: 80,
+                child: Text(
+                  '${(noteState.pwRoiWeight * 100).toStringAsFixed(1)}%  ${noteState.perceptualRole}',
+                  style: TextStyle(
+                    color: _T.green400,
+                    fontSize: 9,
+                    fontFamily: 'Courier',
+                  ),
+                  textAlign: TextAlign.right,
+                ),
+              ),
+            ],
+          ),
+
+          SizedBox(height: 8),
+
+          // ── Row 5: mole fraction ──────────────────────────
+          Row(
+            children: [
+              Text(
+                'x = ${moleFraction.toStringAsFixed(4)}',
+                style: TextStyle(
+                  color: _T.textMuted,
+                  fontSize: 10,
+                  fontFamily: 'Courier',
+                ),
+              ),
+              SizedBox(width: 12),
+              Text(
+                'MW = ${compound.MW.toStringAsFixed(1)} g/mol',
+                style: TextStyle(
+                  color: _T.textMuted,
+                  fontSize: 10,
+                  fontFamily: 'Courier',
+                ),
+              ),
+              SizedBox(width: 12),
+              Text(
+                'Psat = ${compound.Psat} kPa',
+                style: TextStyle(
+                  color: _T.textMuted,
+                  fontSize: 10,
+                  fontFamily: 'Courier',
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Legend ────────────────────────────────────────────────
+class _PwLegend extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: _T.bgCard,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: _T.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'PANDUAN INTERPRETASI',
+            style: TextStyle(
+              color: _T.textMuted,
+              fontSize: 9,
+              letterSpacing: 1.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              _LegBadge('RI ≤ 10', 'ULTRA HIGH impact', Color(0xFFEF5350)),
+              _LegBadge('RI 10–50', 'HIGH impact', Color(0xFFFF7043)),
+              _LegBadge(
+                'RI 50–150',
+                'MEDIUM (ref: Linalool=100)',
+                Color(0xFF66BB6A),
+              ),
+              _LegBadge('RI 150–500', 'LOW impact', Color(0xFF29B6F6)),
+              _LegBadge('RI > 500', 'VERY LOW impact', Color(0xFF8D6E63)),
+            ],
+          ),
+          SizedBox(height: 6),
+          Text(
+            'RI = jumlah µL yang dibutuhkan untuk menyamai impact dosis Linalool. '
+            'RI rendah → material lebih kuat, perlu dosis lebih sedikit.',
+            style: TextStyle(
+              color: _T.textMuted,
+              fontSize: 10,
+              height: 1.5,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+          SizedBox(height: 6),
+          Row(
+            children: [
+              _LegBadge(
+                'PW',
+                'Data langsung PerfumersWorld',
+                Color(0xFF66BB6A),
+              ),
+              SizedBox(width: 8),
+              _LegBadge(
+                'LIT',
+                'Data literatur Arctander/Leffingwell',
+                Color(0xFF29B6F6),
+              ),
+              SizedBox(width: 8),
+              _LegBadge(
+                'EST',
+                'Estimasi dari korelasi UNIFAC',
+                Color(0xFF8D6E63),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LegBadge extends StatelessWidget {
+  final String label;
+  final String desc;
+  final Color color;
+  const _LegBadge(this.label, this.desc, this.color);
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.15),
+            borderRadius: BorderRadius.circular(3),
+            border: Border.all(color: color.withOpacity(0.4)),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 9,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        SizedBox(width: 4),
+        Text(desc, style: TextStyle(color: _T.textMuted, fontSize: 10)),
+      ],
     );
   }
 }
