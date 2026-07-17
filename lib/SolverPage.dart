@@ -8,6 +8,7 @@ import 'package:askreatif_app/Evaporation.dart';
 import 'package:askreatif_app/FormulationEngine.dart';
 import 'package:askreatif_app/ML_data_layer.dart';
 import 'package:askreatif_app/PsychoOdor.dart';
+import 'package:askreatif_app/UnifacDecompossed.dart';
 import 'package:askreatif_app/compound_search_field.dart';
 import 'package:askreatif_app/pw_roi_database.dart';
 import 'package:askreatif_app/pw_roi_integration.dart';
@@ -166,16 +167,28 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
     List<Compound> comps,
     List<double> moleFractions,
   ) {
+    final result = _unifacCore(comps, moleFractions);
+    final lnGC = result['lnGC']!;
+    final lnGR = result['lnGR']!;
+    return List.generate(comps.length, (i) {
+      double gamma = exp(lnGC[i] + lnGR[i]);
+      return gamma.isFinite ? gamma : 1.0;
+    });
+  }
+
+  bool isFinite(double value) {
+    return !value.isNaN && !value.isInfinite;
+  }
+
+  Map<String, List<double>> _unifacCore(List<Compound> comps, List<double> x) {
     const double T = 298.15;
-    final int nComps = comps.length;
-    List<double> gammas = List.filled(nComps, 1.0);
+    final int n = comps.length;
 
-    List<double> r = List.filled(nComps, 0.0);
-    List<double> q = List.filled(nComps, 0.0);
-
-    for (int i = 0; i < nComps; i++) {
-      Compound comp = comps[i];
-      comp.groups.forEach((group, count) {
+    // r dan q per senyawa
+    List<double> r = List.filled(n, 0.0);
+    List<double> q = List.filled(n, 0.0);
+    for (int i = 0; i < n; i++) {
+      comps[i].groups.forEach((group, count) {
         if (groupParams.containsKey(group)) {
           r[i] += count * groupParams[group]![0];
           q[i] += count * groupParams[group]![1];
@@ -183,83 +196,149 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
       });
     }
 
-    List<double> volumeFractions = List.filled(nComps, 0.0);
-    List<double> surfaceAreaFractions = List.filled(nComps, 0.0);
-    double sumRX = 0.0, sumQX = 0.0;
-    for (int i = 0; i < nComps; i++) {
-      sumRX += r[i] * moleFractions[i];
-      sumQX += q[i] * moleFractions[i];
-    }
-    for (int i = 0; i < nComps; i++) {
-      volumeFractions[i] = r[i] * moleFractions[i] / sumRX;
-      surfaceAreaFractions[i] = q[i] * moleFractions[i] / sumQX;
+    // r̄ dan q̄ campuran
+    double rBar = 0.0, qBar = 0.0;
+    for (int i = 0; i < n; i++) {
+      rBar += x[i] * r[i];
+      qBar += x[i] * q[i];
     }
 
-    List<double> lnGammaC = List.filled(nComps, 0.0);
-    for (int i = 0; i < nComps; i++) {
-      lnGammaC[i] =
-          1 -
-          volumeFractions[i] +
-          log(volumeFractions[i]) -
-          5 *
-              q[i] *
-              (1 -
-                  volumeFractions[i] / surfaceAreaFractions[i] +
-                  log(volumeFractions[i] / surfaceAreaFractions[i]));
+    // ── lnγiC — BENAR: Vi = ri/r̄, Fi = qi/q̄ ────────────────
+    List<double> lnGC = List.filled(n, 0.0);
+    for (int i = 0; i < n; i++) {
+      if (rBar <= 0 || qBar <= 0) continue;
+      double Vi = r[i] / rBar; // ← BUKAN volumeFractions[i]
+      double Fi = q[i] / qBar; // ← BUKAN surfaceAreaFractions[i]
+      if (Vi <= 0 || Fi <= 0) continue;
+      lnGC[i] =
+          1.0 - Vi + log(Vi) - 5.0 * q[i] * (1.0 - Vi / Fi + log(Vi / Fi));
+      if (!lnGC[i].isFinite) lnGC[i] = 0.0;
     }
 
-    List<double> lnGammaR = List.filled(nComps, 0.0);
-    Map<String, double> groupFractions = {};
-    Map<String, double> totalGroups = {};
-    for (int i = 0; i < nComps; i++) {
-      comps[i].groups.forEach((group, count) {
-        totalGroups[group] =
-            (totalGroups[group] ?? 0.0) + count * moleFractions[i];
+    // ── lnγiR — Metode Fredenslund standar ───────────────────
+    // Kumpulkan semua grup unik
+    Set<String> allGroupsSet = {};
+    for (int i = 0; i < n; i++) allGroupsSet.addAll(comps[i].groups.keys);
+    List<String> allGroups = allGroupsSet.toList();
+
+    // Qk per grup dari groupParams
+    Map<String, double> Qk = {};
+    for (final g in allGroups) {
+      Qk[g] = groupParams[g]?[1] ?? 0.0;
+    }
+
+    // Fraksi mol grup dalam campuran Xm
+    Map<String, double> Xm = {for (final g in allGroups) g: 0.0};
+    double totalGrpMoles = 0.0;
+    for (int i = 0; i < n; i++) {
+      comps[i].groups.forEach((g, count) {
+        Xm[g] = Xm[g]! + count * x[i];
+        totalGrpMoles += count * x[i];
       });
     }
-    double totalGroupCount = totalGroups.values.reduce((a, b) => a + b);
-    if (totalGroupCount > 0) {
-      totalGroups.forEach((group, count) {
-        groupFractions[group] = count / totalGroupCount;
-      });
-    } else {
-      totalGroups.keys.forEach((group) {
-        groupFractions[group] = 1.0 / totalGroups.length;
-      });
+    if (totalGrpMoles > 0) {
+      for (final g in allGroups) Xm[g] = Xm[g]! / totalGrpMoles;
     }
 
-    for (int i = 0; i < nComps; i++) {
-      double residualSum = 0.0;
-      comps[i].groups.forEach((group1, count1) {
-        groupFractions.forEach((group2, fraction) {
-          if (amn.containsKey(group1) && amn[group1]!.containsKey(group2)) {
-            double a = amn[group1]![group2]!;
-            double tau = exp(-a / (8.314 * T));
-            if (fraction > 0 && isFinite(tau) && isFinite(fraction)) {
-              residualSum +=
-                  count1 *
-                  fraction *
-                  (log(tau) - log(1 + (tau - 1) * fraction));
-            }
-          }
-        });
+    // Fraksi permukaan grup campuran Θm
+    double sumQX = allGroups.fold(0.0, (s, g) => s + Qk[g]! * Xm[g]!);
+    Map<String, double> Theta = {
+      for (final g in allGroups) g: sumQX > 0 ? Qk[g]! * Xm[g]! / sumQX : 0.0,
+    };
+
+    // Ψmn = exp(-amn/T)
+    Map<String, Map<String, double>> Psi = {};
+    for (final g1 in allGroups) {
+      Psi[g1] = {};
+      for (final g2 in allGroups) {
+        double a = amn[g1]?[g2] ?? 0.0;
+        Psi[g1]![g2] = exp(-a / T);
+      }
+    }
+
+    // Helper: hitung ln Γk dari Θ (bisa campuran atau pure)
+    Map<String, double> _lnGammaGroups(
+      List<String> grps,
+      Map<String, double> theta,
+    ) {
+      Map<String, double> result = {};
+      for (final k in grps) {
+        double s1 = 0.0;
+        for (final m in grps) s1 += (theta[m] ?? 0.0) * (Psi[m]?[k] ?? 1.0);
+        double s2 = 0.0;
+        for (final m in grps) {
+          double denom = 0.0;
+          for (final nn in grps)
+            denom += (theta[nn] ?? 0.0) * (Psi[nn]?[m] ?? 1.0);
+          if (denom > 0) s2 += (theta[m] ?? 0.0) * (Psi[k]?[m] ?? 1.0) / denom;
+        }
+        double val = (Qk[k] ?? 0.0) * (1.0 - (s1 > 0 ? log(s1) : 0.0) - s2);
+        result[k] = val.isFinite ? val : 0.0;
+      }
+      return result;
+    }
+
+    // ln Γk campuran
+    Map<String, double> lnGk_mix = _lnGammaGroups(allGroups, Theta);
+
+    // lnγiR = Σk νki · (ln Γk_mix - ln Γk_pure)
+    List<double> lnGR = List.filled(n, 0.0);
+    for (int i = 0; i < n; i++) {
+      if (comps[i].groups.isEmpty) continue;
+      List<String> compGrps = comps[i].groups.keys.toList();
+      int totalGrpsI = comps[i].groups.values.fold(0, (a, b) => a + b);
+      if (totalGrpsI == 0) continue;
+
+      // Θ pure component i
+      Map<String, double> Xi_pure = {
+        for (final g in compGrps)
+          g: (comps[i].groups[g] ?? 0) / totalGrpsI.toDouble(),
+      };
+      double sumQXi = compGrps.fold(
+        0.0,
+        (s, g) => s + (Qk[g] ?? 0.0) * Xi_pure[g]!,
+      );
+      Map<String, double> Theta_pure = {
+        for (final g in compGrps)
+          g: sumQXi > 0 ? (Qk[g] ?? 0.0) * Xi_pure[g]! / sumQXi : 0.0,
+      };
+
+      // ln Γk pure component i
+      Map<String, double> lnGk_pure = _lnGammaGroups(compGrps, Theta_pure);
+
+      // lnγiR = Σk νki·(ln Γk_mix - ln Γki_pure)
+      double residual = 0.0;
+      comps[i].groups.forEach((k, count) {
+        double diff = (lnGk_mix[k] ?? 0.0) - (lnGk_pure[k] ?? 0.0);
+        residual += count * diff;
       });
-      lnGammaR[i] = residualSum;
+      lnGR[i] = residual.isFinite ? residual : 0.0;
     }
 
-    for (int i = 0; i < nComps; i++) {
-      if (!isFinite(lnGammaC[i])) lnGammaC[i] = 0;
-      if (!isFinite(lnGammaR[i])) lnGammaR[i] = 0;
-      gammas[i] = exp(lnGammaC[i] + lnGammaR[i]);
-      if (!isFinite(gammas[i])) gammas[i] = 1.0;
-    }
-
-    return gammas;
+    return {'lnGC': lnGC, 'lnGR': lnGR};
   }
 
-  bool isFinite(double value) {
-    return !value.isNaN && !value.isInfinite;
+  List<UnifacDecomposed> calculateUnifacDecomposed(
+    List<Compound> comps,
+    List<double> moleFractions,
+  ) {
+    final result = _unifacCore(comps, moleFractions);
+    final lnGC = result['lnGC']!;
+    final lnGR = result['lnGR']!;
+    return List.generate(comps.length, (i) {
+      final double lnG = lnGC[i] + lnGR[i];
+      return UnifacDecomposed(
+        name: comps[i].name,
+        moleFraction: moleFractions[i],
+        lnGammaC: lnGC[i],
+        lnGammaR: lnGR[i],
+        lnGamma: lnG,
+        gamma: exp(lnG).isFinite ? exp(lnG) : 1.0,
+      );
+    });
   }
+
+  List<UnifacDecomposed> _lastUnifacDecomposed = [];
 
   List<double> solveLinearSystem(List<List<double>> a, List<double> b) {
     int n = b.length;
@@ -535,6 +614,12 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
       gammas.sublist(0, selectedList.length),
     );
 
+    // Hitung decomposed UNIFAC untuk semua komponen (fragrance + solvent)
+    _lastUnifacDecomposed = calculateUnifacDecomposed(
+      totalCompounds,
+      totalFractions,
+    );
+
     String newResult = "PERFUME SOLUTION DETAILS:\n";
     newResult += "\n=== MOLE FRACTIONS ===\n";
     for (int i = 0; i < selectedList.length; i++) {
@@ -567,6 +652,33 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
       );
       newResult += "${solvents[i].name}: ${solventOV.toStringAsFixed(6)}\n";
     }
+    // newResult += "\n=== UNIFAC DECOMPOSED (lnγC & lnγR) ===\n";
+    // newResult +=
+    //     "${'Senyawa'.padRight(22)} ${'x'.padLeft(7)} ${'lnγC'.padLeft(9)} ${'lnγR'.padLeft(9)} ${'lnγ'.padLeft(9)} ${'γ'.padLeft(9)}\n";
+    // newResult += "${'─' * 70}\n";
+
+    // // Fragrance compounds
+    // for (int i = 0; i < selectedList.length; i++) {
+    //   final d = _lastUnifacDecomposed[i];
+    //   newResult +=
+    //       "${d.name.padRight(22)} "
+    //       "${d.moleFraction.toStringAsFixed(4).padLeft(7)} "
+    //       "${d.lnGammaC.toStringAsFixed(4).padLeft(9)} "
+    //       "${d.lnGammaR.toStringAsFixed(4).padLeft(9)} "
+    //       "${d.lnGamma.toStringAsFixed(4).padLeft(9)} "
+    //       "${d.gamma.toStringAsFixed(4).padLeft(9)}\n";
+    // }
+    // // Solvents
+    // for (int i = 0; i < solvents.length; i++) {
+    //   final d = _lastUnifacDecomposed[selectedList.length + i];
+    //   newResult +=
+    //       "${d.name.padRight(22)} "
+    //       "${d.moleFraction.toStringAsFixed(4).padLeft(7)} "
+    //       "${d.lnGammaC.toStringAsFixed(4).padLeft(9)} "
+    //       "${d.lnGammaR.toStringAsFixed(4).padLeft(9)} "
+    //       "${d.lnGamma.toStringAsFixed(4).padLeft(9)} "
+    //       "${d.gamma.toStringAsFixed(4).padLeft(9)}\n";
+    // }
 
     List<double> ovSafe =
         ov.map((v) => (v <= 0 || v.isNaN || v.isInfinite) ? 1e-30 : v).toList();
@@ -1099,6 +1211,143 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
     );
   }
 
+  Widget _buildUnifacDecomposedTable() {
+    if (_lastUnifacDecomposed.isEmpty) return SizedBox.shrink();
+
+    final List<UnifacDecomposed> fragrance =
+        _lastUnifacDecomposed
+            .where((d) => !['Ethanol', 'Water', 'DPG'].contains(d.name))
+            .toList();
+    final List<UnifacDecomposed> solvent =
+        _lastUnifacDecomposed
+            .where((d) => ['Ethanol', 'Water', 'DPG'].contains(d.name))
+            .toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Header
+        Row(
+          children: [
+            Icon(Icons.functions, color: AppTheme.green400, size: 18),
+            SizedBox(width: 8),
+            Text(
+              'Dekomposisi UNIFAC — lnγC & lnγR',
+              style: TextStyle(
+                fontFamily: AppTheme.fontSerif,
+                color: AppTheme.textPrimary,
+                fontSize: 20,
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 6),
+        Text(
+          'lnγC = kontribusi kombinatorial (perbedaan ukuran & bentuk molekul)  '
+          '·  lnγR = kontribusi residual (interaksi energi antar grup fungsional)',
+          style: TextStyle(
+            color: AppTheme.textMuted,
+            fontSize: 11,
+            height: 1.5,
+          ),
+        ),
+        SizedBox(height: 16),
+
+        Container(
+          decoration: BoxDecoration(
+            color: AppTheme.bgCard,
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: AppTheme.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ── Column headers ──────────────────────────────
+              Container(
+                color: AppTheme.bg,
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                child: Row(
+                  children: [
+                    Expanded(flex: 3, child: _ColHeader('Senyawa')),
+                    Expanded(flex: 2, child: _ColHeader('x (mol fraksi)')),
+                    Expanded(
+                      flex: 2,
+                      child: _ColHeader('lnγC', color: Color(0xFF4FC3F7)),
+                    ),
+                    Expanded(
+                      flex: 2,
+                      child: _ColHeader('lnγR', color: Color(0xFFA5D6A7)),
+                    ),
+                    Expanded(flex: 2, child: _ColHeader('lnγ (total)')),
+                    Expanded(flex: 2, child: _ColHeader('γ')),
+                  ],
+                ),
+              ),
+              Divider(color: AppTheme.border, height: 1),
+
+              // ── Label SENYAWA PEWANGI ───────────────────────
+              _GroupLabel('SENYAWA PEWANGI'),
+
+              // ── Fragrance rows ──────────────────────────────
+              ...fragrance.asMap().entries.map(
+                (e) => _UnifacRow(data: e.value, index: e.key),
+              ),
+
+              Divider(color: AppTheme.border, height: 1),
+
+              // ── Label PELARUT ───────────────────────────────
+              _GroupLabel('PELARUT'),
+
+              // ── Solvent rows ────────────────────────────────
+              ...solvent.asMap().entries.map(
+                (e) => _UnifacRow(data: e.value, index: e.key, isSolvent: true),
+              ),
+
+              Divider(color: AppTheme.border, height: 1),
+
+              // ── Keterangan bawah ────────────────────────────
+              Padding(
+                padding: EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _KetRow(
+                      color: Color(0xFF4FC3F7),
+                      label: 'lnγC',
+                      desc:
+                          'Flory-Huggins combinatorial — entropi pencampuran akibat '
+                          'perbedaan ukuran molekul. Negatif jika senyawa lebih kecil '
+                          'dari rata-rata campuran.',
+                    ),
+                    SizedBox(height: 6),
+                    _KetRow(
+                      color: Color(0xFFA5D6A7),
+                      label: 'lnγR',
+                      desc:
+                          'UNIFAC residual — energi interaksi antar grup fungsional. '
+                          'Positif = deviasi positif dari larutan ideal (senyawa kurang '
+                          'terstabilkan). Negatif = interaksi lebih kuat dari pure.',
+                    ),
+                    SizedBox(height: 6),
+                    _KetRow(
+                      color: AppTheme.green400,
+                      label: 'γ',
+                      desc:
+                          'Activity coefficient = exp(lnγC + lnγR). '
+                          'γ > 1 → deviasi positif (Raoult). '
+                          'γ < 1 → deviasi negatif. '
+                          'γ = 1 → larutan ideal.',
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildMainContent() {
     return Container(
       color: AppTheme.bg,
@@ -1113,6 +1362,11 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
                     if (result.isNotEmpty) ...[
                       _buildResultsSection(),
                       SizedBox(height: 24),
+                      if (_lastUnifacDecomposed.isNotEmpty) ...[
+                        _buildUnifacDecomposedTable(),
+                        SizedBox(height: 24),
+                      ],
+
                       _buildGramSection(),
                       SizedBox(height: 24),
                       if (_lastSelectedList.isNotEmpty)
@@ -2136,6 +2390,250 @@ class _SectionTitle extends StatelessWidget {
             fontSize: 11,
             letterSpacing: 1.5,
             fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ColHeader extends StatelessWidget {
+  final String text;
+  final Color? color;
+  const _ColHeader(this.text, {this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: TextStyle(
+        color: color ?? AppTheme.textMuted,
+        fontSize: 10,
+        letterSpacing: 0.5,
+        fontWeight: FontWeight.w600,
+      ),
+      textAlign: TextAlign.right,
+    );
+  }
+}
+
+class _GroupLabel extends StatelessWidget {
+  final String label;
+  const _GroupLabel(this.label);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+      color: AppTheme.green900.withOpacity(0.2),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: AppTheme.green400,
+          fontSize: 9,
+          letterSpacing: 1.5,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+class _UnifacRow extends StatelessWidget {
+  final UnifacDecomposed data;
+  final int index;
+  final bool isSolvent;
+  const _UnifacRow({
+    required this.data,
+    required this.index,
+    this.isSolvent = false,
+  });
+
+  // Warna teks berdasarkan nilai — positif/negatif
+  Color _valColor(double v) {
+    if (v > 0.01) return Color(0xFFFFA726); // positif → oranye
+    if (v < -0.01) return Color(0xFF4FC3F7); // negatif → biru
+    return AppTheme.textSecondary; // ~nol → abu
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Color bg =
+        index % 2 == 0 ? AppTheme.bgCard : AppTheme.bg.withOpacity(0.5);
+
+    return Container(
+      color: bg,
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Row(
+        children: [
+          // Nama senyawa
+          Expanded(
+            flex: 3,
+            child: Row(
+              children: [
+                Container(
+                  width: 3,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    color: isSolvent ? Color(0xFF4FC3F7) : AppTheme.green400,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    data.name,
+                    style: TextStyle(color: AppTheme.textPrimary, fontSize: 12),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // x
+          Expanded(
+            flex: 2,
+            child: Text(
+              data.moleFraction.toStringAsFixed(4),
+              style: TextStyle(
+                color: AppTheme.textSecondary,
+                fontSize: 11,
+                fontFamily: 'Courier',
+              ),
+              textAlign: TextAlign.right,
+            ),
+          ),
+
+          // lnγC
+          Expanded(
+            flex: 2,
+            child: Text(
+              data.lnGammaC.toStringAsFixed(4),
+              style: TextStyle(
+                color: _valColor(data.lnGammaC),
+                fontSize: 11,
+                fontFamily: 'Courier',
+                fontWeight: FontWeight.w500,
+              ),
+              textAlign: TextAlign.right,
+            ),
+          ),
+
+          // lnγR
+          Expanded(
+            flex: 2,
+            child: Text(
+              data.lnGammaR.toStringAsFixed(4),
+              style: TextStyle(
+                color: _valColor(data.lnGammaR),
+                fontSize: 11,
+                fontFamily: 'Courier',
+                fontWeight: FontWeight.w500,
+              ),
+              textAlign: TextAlign.right,
+            ),
+          ),
+
+          // lnγ total
+          Expanded(
+            flex: 2,
+            child: Text(
+              data.lnGamma.toStringAsFixed(4),
+              style: TextStyle(
+                color: AppTheme.textPrimary,
+                fontSize: 11,
+                fontFamily: 'Courier',
+                fontWeight: FontWeight.w600,
+              ),
+              textAlign: TextAlign.right,
+            ),
+          ),
+
+          // γ
+          Expanded(
+            flex: 2,
+            child: Container(
+              alignment: Alignment.centerRight,
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color:
+                      data.gamma > 1.0
+                          ? Color(0xFFFFA726).withOpacity(0.1)
+                          : data.gamma < 1.0
+                          ? Color(0xFF4FC3F7).withOpacity(0.1)
+                          : AppTheme.green900.withOpacity(0.3),
+                  borderRadius: BorderRadius.circular(3),
+                  border: Border.all(
+                    color:
+                        data.gamma > 1.0
+                            ? Color(0xFFFFA726).withOpacity(0.3)
+                            : data.gamma < 1.0
+                            ? Color(0xFF4FC3F7).withOpacity(0.3)
+                            : AppTheme.green800,
+                  ),
+                ),
+                child: Text(
+                  data.gamma.toStringAsFixed(4),
+                  style: TextStyle(
+                    color:
+                        data.gamma > 1.0
+                            ? Color(0xFFFFA726)
+                            : data.gamma < 1.0
+                            ? Color(0xFF4FC3F7)
+                            : AppTheme.green400,
+                    fontSize: 11,
+                    fontFamily: 'Courier',
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _KetRow extends StatelessWidget {
+  final Color color;
+  final String label;
+  final String desc;
+  const _KetRow({required this.color, required this.label, required this.desc});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.12),
+            borderRadius: BorderRadius.circular(3),
+            border: Border.all(color: color.withOpacity(0.35)),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              fontFamily: 'Courier',
+            ),
+          ),
+        ),
+        SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            desc,
+            style: TextStyle(
+              color: AppTheme.textMuted,
+              fontSize: 10,
+              height: 1.5,
+            ),
           ),
         ),
       ],
