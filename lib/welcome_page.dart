@@ -98,216 +98,290 @@ class _WelcomePageState extends State<WelcomePage>
           // Main content
           FadeTransition(
             opacity: _fadeAnim,
-            child: Row(
-              children: [
-                // LEFT PANEL - Branding
-                Expanded(
-                  flex: 5,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      border: Border(
-                        right: BorderSide(
-                          color: Color(0xFF4CAF50).withValues(alpha: 0.2),
-                          width: 1,
-                        ),
-                      ),
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 60,
-                        vertical: 40,
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Logo area
-                          AnimatedBuilder(
-                            animation: _floatAnim,
-                            builder: (context, child) {
-                              return Transform.translate(
-                                offset: Offset(0, _floatAnim.value),
-                                child: child,
-                              );
-                            },
-                            child: _LogoWidget(),
-                          ),
-
-                          SizedBox(height: 48),
-
-                          // Brand name
-                          Text(
-                            'ASKREATIF',
-                            style: TextStyle(
-                              fontFamily: 'Georgia',
-                              fontSize: 52,
-                              fontWeight: FontWeight.w300,
-                              color: Colors.white,
-                              letterSpacing: 24,
-                              height: 1.0,
-                            ),
-                          ),
-                          Text(
-                            'Essential Oil',
-                            style: TextStyle(
-                              fontFamily: 'Georgia',
-                              fontSize: 22,
-                              fontWeight: FontWeight.w300,
-                              color: Color(0xFF81C784),
-                              letterSpacing: 8,
-                            ),
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            'Health and Beauty',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: Colors.white.withValues(alpha: 0.5),
-                              letterSpacing: 4,
-                            ),
-                          ),
-
-                          SizedBox(height: 48),
-
-                          // Divider line
-                          Container(
-                            width: 80,
-                            height: 1,
-                            color: Color(0xFF4CAF50).withValues(alpha: 0.5),
-                          ),
-
-                          SizedBox(height: 48),
-
-                          // Description
-                          Text(
-                            'Perfumery Octonary\nSystem',
-                            style: TextStyle(
-                              fontFamily: 'Georgia',
-                              fontSize: 32,
-                              fontWeight: FontWeight.w400,
-                              color: Colors.white.withValues(alpha: 0.9),
-                              height: 1.3,
-                            ),
-                          ),
-                          SizedBox(height: 16),
-                          Text(
-                            'Formulasikan parfum sempurna dengan\nkalkulator UNIFAC & Perfumery Octonary System(POS) canggih.',
-                            style: TextStyle(
-                              fontSize: 15,
-                              color: Colors.white.withValues(alpha: 0.55),
-                              height: 1.7,
-                              letterSpacing: 0.3,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-
-                // RIGHT PANEL - Features & CTA
-                Expanded(
-                  flex: 4,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 56, vertical: 40),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
+            child: SafeArea(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  // Two panels side by side only when there is room for both.
+                  if (constraints.maxWidth >= 900) {
+                    return Row(
                       children: [
-                        Text(
-                          'Selamat Datang',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Color(0xFF81C784),
-                            letterSpacing: 4,
+                        Expanded(
+                          flex: 5,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              border: Border(
+                                right: BorderSide(
+                                  color: Color(
+                                    0xFF4CAF50,
+                                  ).withValues(alpha: 0.2),
+                                  width: 1,
+                                ),
+                              ),
+                            ),
+                            child: _CenteredScroll(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 60,
+                                vertical: 40,
+                              ),
+                              child: _buildBrandPanel(compact: false),
+                            ),
                           ),
                         ),
-                        SizedBox(height: 16),
-                        Text(
-                          'Formulasi Parfum\nDigital',
-                          style: TextStyle(
-                            fontFamily: 'Georgia',
-                            fontSize: 40,
-                            fontWeight: FontWeight.w300,
-                            color: Colors.white,
-                            height: 1.2,
-                          ),
-                        ),
-
-                        SizedBox(height: 40),
-
-                        // Feature cards
-                        _FeatureCard(
-                          icon: Icons.science_outlined,
-                          title: 'UNIFAC Activity Coefficient',
-                          desc:
-                              'Kalkulasi koefisien aktivitas dengan model termodinamika presisi tinggi',
-                          delay: 200,
-                        ),
-                        SizedBox(height: 12),
-                        _FeatureCard(
-                          icon: Icons.bubble_chart_outlined,
-                          title: 'Octonary System (POS)',
-                          desc:
-                              'Optimasi 6 senyawa pewangi + 2 pelarut dalam satu sistem',
-                          delay: 350,
-                        ),
-                        SizedBox(height: 12),
-                        _FeatureCard(
-                          icon: Icons.auto_graph,
-                          title: 'Diagram Ternary & Octonary',
-                          desc:
-                              'Visualisasi komposisi dan nilai OV secara interaktif',
-                          delay: 500,
-                        ),
-
-                        SizedBox(height: 48),
-
-                        // CTA Button
-                        AnimatedBuilder(
-                          animation: _shimmerAnim,
-                          builder: (context, child) {
-                            return _CTAButton(
-                              onPressed: () {
-                                Navigator.of(context).pushReplacement(
-                                  PageRouteBuilder(
-                                    pageBuilder: (_, anim, _) => SolverPage(),
-                                    transitionsBuilder: (_, anim, _, child) {
-                                      return FadeTransition(
-                                        opacity: anim,
-                                        child: child,
-                                      );
-                                    },
-                                    transitionDuration: Duration(
-                                      milliseconds: 600,
-                                    ),
-                                  ),
-                                );
-                              },
-                            );
-                          },
-                        ),
-
-                        SizedBox(height: 24),
-
-                        // Version info
-                        Text(
-                          'POS Calculator v2.0  ·  © ASKREATIF Essential Oil',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: Colors.white.withValues(alpha: 0.25),
-                            letterSpacing: 1,
+                        Expanded(
+                          flex: 4,
+                          child: _CenteredScroll(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 56,
+                              vertical: 40,
+                            ),
+                            child: _buildActionPanel(compact: false),
                           ),
                         ),
                       ],
+                    );
+                  }
+
+                  // Phone / portrait tablet: one scrollable column.
+                  final double hPad = constraints.maxWidth >= 600 ? 48 : 24;
+                  return _CenteredScroll(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: hPad,
+                      vertical: 32,
                     ),
-                  ),
-                ),
-              ],
+                    alignment: Alignment.center,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: 560),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildBrandPanel(compact: true),
+                          SizedBox(height: 40),
+                          _buildActionPanel(compact: true),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildBrandPanel({required bool compact}) {
+    final double gap = compact ? 24 : 48;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Logo area
+        AnimatedBuilder(
+          animation: _floatAnim,
+          builder: (context, child) {
+            return Transform.translate(
+              offset: Offset(0, _floatAnim.value),
+              child: child,
+            );
+          },
+          child: _LogoWidget(),
+        ),
+
+        SizedBox(height: gap),
+
+        // Brand name
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            'ASKREATIF',
+            style: TextStyle(
+              fontFamily: 'Georgia',
+              fontSize: compact ? 36 : 52,
+              fontWeight: FontWeight.w300,
+              color: Colors.white,
+              letterSpacing: compact ? 12 : 24,
+              height: 1.0,
+            ),
+          ),
+        ),
+        Text(
+          'Essential Oil',
+          style: TextStyle(
+            fontFamily: 'Georgia',
+            fontSize: compact ? 18 : 22,
+            fontWeight: FontWeight.w300,
+            color: Color(0xFF81C784),
+            letterSpacing: compact ? 6 : 8,
+          ),
+        ),
+        SizedBox(height: 4),
+        Text(
+          'Health and Beauty',
+          style: TextStyle(
+            fontSize: 13,
+            color: Colors.white.withValues(alpha: 0.5),
+            letterSpacing: 4,
+          ),
+        ),
+
+        SizedBox(height: gap),
+
+        // Divider line
+        Container(
+          width: 80,
+          height: 1,
+          color: Color(0xFF4CAF50).withValues(alpha: 0.5),
+        ),
+
+        SizedBox(height: gap),
+
+        // Description
+        Text(
+          'Perfumery Octonary\nSystem',
+          style: TextStyle(
+            fontFamily: 'Georgia',
+            fontSize: compact ? 26 : 32,
+            fontWeight: FontWeight.w400,
+            color: Colors.white.withValues(alpha: 0.9),
+            height: 1.3,
+          ),
+        ),
+        SizedBox(height: 16),
+        Text(
+          'Formulasikan parfum sempurna dengan kalkulator UNIFAC & '
+          'Perfumery Octonary System (POS) canggih.',
+          style: TextStyle(
+            fontSize: compact ? 14 : 15,
+            color: Colors.white.withValues(alpha: 0.55),
+            height: 1.7,
+            letterSpacing: 0.3,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildActionPanel({required bool compact}) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Selamat Datang',
+          style: TextStyle(
+            fontSize: 13,
+            color: Color(0xFF81C784),
+            letterSpacing: 4,
+          ),
+        ),
+        SizedBox(height: 16),
+        Text(
+          'Formulasi Parfum\nDigital',
+          style: TextStyle(
+            fontFamily: 'Georgia',
+            fontSize: compact ? 32 : 40,
+            fontWeight: FontWeight.w300,
+            color: Colors.white,
+            height: 1.2,
+          ),
+        ),
+
+        SizedBox(height: compact ? 28 : 40),
+
+        // Feature cards
+        _FeatureCard(
+          icon: Icons.science_outlined,
+          title: 'UNIFAC Activity Coefficient',
+          desc:
+              'Kalkulasi koefisien aktivitas dengan model termodinamika presisi tinggi',
+          delay: 200,
+        ),
+        SizedBox(height: 12),
+        _FeatureCard(
+          icon: Icons.bubble_chart_outlined,
+          title: 'Octonary System (POS)',
+          desc: 'Optimasi 6 senyawa pewangi + 2 pelarut dalam satu sistem',
+          delay: 350,
+        ),
+        SizedBox(height: 12),
+        _FeatureCard(
+          icon: Icons.auto_graph,
+          title: 'Diagram Ternary & Octonary',
+          desc: 'Visualisasi komposisi dan nilai OV secara interaktif',
+          delay: 500,
+        ),
+
+        SizedBox(height: compact ? 32 : 48),
+
+        // CTA Button
+        AnimatedBuilder(
+          animation: _shimmerAnim,
+          builder: (context, child) {
+            return _CTAButton(
+              onPressed: () {
+                Navigator.of(context).pushReplacement(
+                  PageRouteBuilder(
+                    pageBuilder: (_, anim, _) => SolverPage(),
+                    transitionsBuilder: (_, anim, _, child) {
+                      return FadeTransition(opacity: anim, child: child);
+                    },
+                    transitionDuration: Duration(milliseconds: 600),
+                  ),
+                );
+              },
+            );
+          },
+        ),
+
+        SizedBox(height: 24),
+
+        // Version info
+        Text(
+          'POS Calculator v2.0  ·  © ASKREATIF Essential Oil',
+          style: TextStyle(
+            fontSize: 11,
+            color: Colors.white.withValues(alpha: 0.25),
+            letterSpacing: 1,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Vertically centres [child] when it fits, and scrolls when it does not,
+/// so short windows never overflow.
+class _CenteredScroll extends StatelessWidget {
+  final EdgeInsets padding;
+  final Alignment alignment;
+  final Widget child;
+
+  const _CenteredScroll({
+    required this.padding,
+    required this.child,
+    this.alignment = Alignment.centerLeft,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          padding: padding,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: (constraints.maxHeight - padding.vertical).clamp(
+                0.0,
+                double.infinity,
+              ),
+            ),
+            child: Align(alignment: alignment, child: child),
+          ),
+        );
+      },
     );
   }
 }
