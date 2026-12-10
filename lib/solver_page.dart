@@ -10,12 +10,14 @@ import 'package:askreatif_app/ml_data_layer.dart';
 import 'package:askreatif_app/psycho_odor.dart';
 import 'package:askreatif_app/unifac_decomposed.dart';
 import 'package:askreatif_app/compound_search_field.dart';
+import 'package:askreatif_app/engine/odor_value.dart';
+import 'package:askreatif_app/engine/ov_solver.dart';
+import 'package:askreatif_app/engine/unifac.dart';
 import 'package:askreatif_app/pw_roi_integration.dart';
-import 'package:askreatif_app/amn_selected_groups.dart';
 import 'package:askreatif_app/classify_note.dart';
 import 'package:askreatif_app/color_theme.dart';
-import 'package:askreatif_app/group_params.dart';
 import 'ifra_safety.dart';
+import 'package:flutter/foundation.dart' show compute;
 import 'package:material_ui/material_ui.dart';
 
 class SolverPage extends StatefulWidget {
@@ -101,55 +103,6 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
     super.dispose();
   }
 
-  static const double _minFraction = 0.01;
-
-  /// Konversi mole fractions → gram berdasarkan MW
-  /// Menggabungkan fragrance compounds + solvents sekaligus
-  List<Map<String, dynamic>> calculateGramComposition({
-    required List<Compound> fragranceComps,
-    required List<double> fragranceFractions,
-    required List<Compound> solventComps,
-    required List<double> solventRatios,
-    required double totalSolventFraction,
-    required double batchGram,
-  }) {
-    // Gabungkan semua senyawa dan fraksi mol-nya
-    List<Compound> allComps = [...fragranceComps, ...solventComps];
-    List<double> allFractions = [
-      ...fragranceFractions,
-      ...solventRatios.map((r) => r * totalSolventFraction),
-    ];
-
-    // Hitung bobot mol relatif: x_i * MW_i
-    List<double> weightedMW = [];
-    for (int i = 0; i < allComps.length; i++) {
-      weightedMW.add(allFractions[i] * allComps[i].mw);
-    }
-
-    // Total bobot mol untuk normalisasi
-    double totalWeightedMW = weightedMW.reduce((a, b) => a + b);
-    if (totalWeightedMW <= 0) totalWeightedMW = 1.0;
-
-    // Konversi ke gram
-    List<Map<String, dynamic>> result = [];
-
-    for (int i = 0; i < allComps.length; i++) {
-      double massGram = (weightedMW[i] / totalWeightedMW) * batchGram;
-      double massFraction = weightedMW[i] / totalWeightedMW;
-      bool isSolvent = solventComps.contains(allComps[i]);
-
-      result.add({
-        'name': allComps[i].name,
-        'moleFraction': allFractions[i],
-        'MW': allComps[i].mw,
-        'massFraction': massFraction,
-        'massGram': massGram,
-        'isSolvent': isSolvent,
-      });
-    }
-
-    return result;
-  }
 
   void generateRandomFractions() {
     final int filled = selectedCompounds.where((c) => c.isNotEmpty).length;
@@ -157,328 +110,16 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
     Random random = Random();
     final int n = filled;
     final double available = 1.0 - totalSolventFraction;
-    final double reserved = _minFraction * n;
+    final double reserved = minFraction * n;
     List<double> temp = List.generate(n, (_) => random.nextDouble());
     double sum = temp.reduce((a, b) => a + b);
     fractions =
         temp
-            .map((f) => _minFraction + (f / sum) * (available - reserved))
+            .map((f) => minFraction + (f / sum) * (available - reserved))
             .toList();
   }
 
-  List<double> calculateImprovedUnifacCoefficients(
-    List<Compound> comps,
-    List<double> moleFractions,
-  ) {
-    final result = _unifacCore(comps, moleFractions);
-    final lnGC = result['lnGC']!;
-    final lnGR = result['lnGR']!;
-    return List.generate(comps.length, (i) {
-      double gamma = exp(lnGC[i] + lnGR[i]);
-      return gamma.isFinite ? gamma : 1.0;
-    });
-  }
-
-  bool isFinite(double value) {
-    return !value.isNaN && !value.isInfinite;
-  }
-
-  Map<String, List<double>> _unifacCore(List<Compound> comps, List<double> x) {
-    const double T = 298.15;
-    final int n = comps.length;
-
-    // r dan q per senyawa
-    List<double> r = List.filled(n, 0.0);
-    List<double> q = List.filled(n, 0.0);
-    for (int i = 0; i < n; i++) {
-      comps[i].groups.forEach((group, count) {
-        if (groupParams.containsKey(group)) {
-          r[i] += count * groupParams[group]![0];
-          q[i] += count * groupParams[group]![1];
-        }
-      });
-    }
-
-    // r̄ dan q̄ campuran
-    double rBar = 0.0, qBar = 0.0;
-    for (int i = 0; i < n; i++) {
-      rBar += x[i] * r[i];
-      qBar += x[i] * q[i];
-    }
-
-    // ── lnγiC — BENAR: Vi = ri/r̄, Fi = qi/q̄ ────────────────
-    List<double> lnGC = List.filled(n, 0.0);
-    for (int i = 0; i < n; i++) {
-      if (rBar <= 0 || qBar <= 0) continue;
-      double vi = r[i] / rBar; // ← BUKAN volumeFractions[i]
-      double fi = q[i] / qBar; // ← BUKAN surfaceAreaFractions[i]
-      if (vi <= 0 || fi <= 0) continue;
-      lnGC[i] =
-          1.0 - vi + log(vi) - 5.0 * q[i] * (1.0 - vi / fi + log(vi / fi));
-      if (!lnGC[i].isFinite) lnGC[i] = 0.0;
-    }
-
-    // ── lnγiR — Metode Fredenslund standar ───────────────────
-    // Kumpulkan semua grup unik
-    Set<String> allGroupsSet = {};
-    for (int i = 0; i < n; i++) {
-      allGroupsSet.addAll(comps[i].groups.keys);
-    }
-    List<String> allGroups = allGroupsSet.toList();
-
-    // Qk per grup dari groupParams
-    Map<String, double> qk = {};
-    for (final g in allGroups) {
-      qk[g] = groupParams[g]?[1] ?? 0.0;
-    }
-
-    // Fraksi mol grup dalam campuran Xm
-    Map<String, double> xm = {for (final g in allGroups) g: 0.0};
-    double totalGrpMoles = 0.0;
-    for (int i = 0; i < n; i++) {
-      comps[i].groups.forEach((g, count) {
-        xm[g] = xm[g]! + count * x[i];
-        totalGrpMoles += count * x[i];
-      });
-    }
-    if (totalGrpMoles > 0) {
-      for (final g in allGroups) {
-        xm[g] = xm[g]! / totalGrpMoles;
-      }
-    }
-
-    // Fraksi permukaan grup campuran Θm
-    double sumQX = allGroups.fold(0.0, (s, g) => s + qk[g]! * xm[g]!);
-    Map<String, double> thetaMix = {
-      for (final g in allGroups) g: sumQX > 0 ? qk[g]! * xm[g]! / sumQX : 0.0,
-    };
-
-    // Ψmn = exp(-amn/T)
-    Map<String, Map<String, double>> psi = {};
-    for (final g1 in allGroups) {
-      psi[g1] = {};
-      for (final g2 in allGroups) {
-        double a = amn[g1]?[g2] ?? 0.0;
-        psi[g1]![g2] = exp(-a / T);
-      }
-    }
-
-    // Helper: hitung ln Γk dari Θ (bisa campuran atau pure)
-    Map<String, double> lnGammaGroups(
-      List<String> grps,
-      Map<String, double> theta,
-    ) {
-      Map<String, double> result = {};
-      for (final k in grps) {
-        double s1 = 0.0;
-        for (final m in grps) {
-          s1 += (theta[m] ?? 0.0) * (psi[m]?[k] ?? 1.0);
-        }
-        double s2 = 0.0;
-        for (final m in grps) {
-          double denom = 0.0;
-          for (final nn in grps) {
-            denom += (theta[nn] ?? 0.0) * (psi[nn]?[m] ?? 1.0);
-          }
-          if (denom > 0) s2 += (theta[m] ?? 0.0) * (psi[k]?[m] ?? 1.0) / denom;
-        }
-        double val = (qk[k] ?? 0.0) * (1.0 - (s1 > 0 ? log(s1) : 0.0) - s2);
-        result[k] = val.isFinite ? val : 0.0;
-      }
-      return result;
-    }
-
-    // ln Γk campuran
-    Map<String, double> lngkMix = lnGammaGroups(allGroups, thetaMix);
-
-    // lnγiR = Σk νki · (ln Γk_mix - ln Γk_pure)
-    List<double> lnGR = List.filled(n, 0.0);
-    for (int i = 0; i < n; i++) {
-      if (comps[i].groups.isEmpty) continue;
-      List<String> compGrps = comps[i].groups.keys.toList();
-      int totalGrpsI = comps[i].groups.values.fold(0, (a, b) => a + b);
-      if (totalGrpsI == 0) continue;
-
-      // Θ pure component i
-      Map<String, double> xiPure = {
-        for (final g in compGrps)
-          g: (comps[i].groups[g] ?? 0) / totalGrpsI.toDouble(),
-      };
-      double sumQXi = compGrps.fold(
-        0.0,
-        (s, g) => s + (qk[g] ?? 0.0) * xiPure[g]!,
-      );
-      Map<String, double> thetaPure = {
-        for (final g in compGrps)
-          g: sumQXi > 0 ? (qk[g] ?? 0.0) * xiPure[g]! / sumQXi : 0.0,
-      };
-
-      // ln Γk pure component i
-      Map<String, double> lngkPure = lnGammaGroups(compGrps, thetaPure);
-
-      // lnγiR = Σk νki·(ln Γk_mix - ln Γki_pure)
-      double residual = 0.0;
-      comps[i].groups.forEach((k, count) {
-        double diff = (lngkMix[k] ?? 0.0) - (lngkPure[k] ?? 0.0);
-        residual += count * diff;
-      });
-      lnGR[i] = residual.isFinite ? residual : 0.0;
-    }
-
-    return {'lnGC': lnGC, 'lnGR': lnGR};
-  }
-
-  List<UnifacDecomposed> calculateUnifacDecomposed(
-    List<Compound> comps,
-    List<double> moleFractions,
-  ) {
-    final result = _unifacCore(comps, moleFractions);
-    final lnGC = result['lnGC']!;
-    final lnGR = result['lnGR']!;
-    return List.generate(comps.length, (i) {
-      final double lnG = lnGC[i] + lnGR[i];
-      return UnifacDecomposed(
-        name: comps[i].name,
-        moleFraction: moleFractions[i],
-        lnGammaC: lnGC[i],
-        lnGammaR: lnGR[i],
-        lnGamma: lnG,
-        gamma: exp(lnG).isFinite ? exp(lnG) : 1.0,
-      );
-    });
-  }
-
   List<UnifacDecomposed> _lastUnifacDecomposed = [];
-
-  List<double> solveLinearSystem(List<List<double>> a, List<double> b) {
-    int n = b.length;
-    if (n == 0) return [];
-    List<List<double>> matrix = List.generate(
-      n,
-      (i) => List<double>.from(a[i]),
-    );
-    List<double> rhs = List<double>.from(b);
-
-    for (int i = 0; i < n; i++) {
-      int maxRow = i;
-      double maxVal = matrix[i][i].abs();
-      for (int k = i + 1; k < n; k++) {
-        if (matrix[k][i].abs() > maxVal) {
-          maxVal = matrix[k][i].abs();
-          maxRow = k;
-        }
-      }
-      if (maxVal < 1e-10) throw Exception("Matrix is nearly singular");
-      if (maxRow != i) {
-        List<double> temp = matrix[i];
-        matrix[i] = matrix[maxRow];
-        matrix[maxRow] = temp;
-        double t = rhs[i];
-        rhs[i] = rhs[maxRow];
-        rhs[maxRow] = t;
-      }
-      for (int k = i + 1; k < n; k++) {
-        if (matrix[i][i].abs() < 1e-10) continue;
-        double factor = matrix[k][i] / matrix[i][i];
-        rhs[k] -= factor * rhs[i];
-        for (int j = i; j < n; j++) {
-          matrix[k][j] -= factor * matrix[i][j];
-        }
-      }
-    }
-
-    List<double> x = List.filled(n, 0.0);
-    for (int i = n - 1; i >= 0; i--) {
-      double sum = 0.0;
-      for (int j = i + 1; j < n; j++) {
-        sum += matrix[i][j] * x[j];
-      }
-      if (matrix[i][i].abs() < 1e-10) {
-        x[i] = 0.0;
-      } else {
-        x[i] = (rhs[i] - sum) / matrix[i][i];
-      }
-      if (x[i].isNaN || x[i].isInfinite) x[i] = 0.0;
-    }
-    return x;
-  }
-
-  List<double> calculateOdorValues(
-    List<Compound> selectedComps,
-    List<double> moleFractions,
-    List<double> activityCoeffs,
-  ) {
-    const double R = 8.314462618;
-    const double T = 298.15;
-
-    List<double> partialPressures = [];
-    for (int i = 0; i < selectedComps.length; i++) {
-      double partialP = activityCoeffs[i] * moleFractions[i] * selectedComps[i].psat;
-      partialP = (partialP.isNaN || partialP.isInfinite || partialP < 0) ? 1e-6 : partialP;
-      partialPressures.add(partialP);
-    }
-
-    double pTotal = partialPressures.reduce((a, b) => a + b);
-    if (pTotal < 1e-10) pTotal = 1e-10;
-
-    List<double> odorValues = [];
-    for (int i = 0; i < selectedComps.length; i++) {
-      double yi = partialPressures[i] / pTotal;
-      double threshold = selectedComps[i].thr;
-      if (threshold <= 0 || threshold.isNaN || threshold.isInfinite) {
-        threshold = 1.0;
-      }
-      double ov = (yi * selectedComps[i].mw * pTotal) / (R * T * threshold);
-      ov = (ov.isNaN || ov.isInfinite) ? 1.0 : ov;
-      odorValues.add(ov);
-    }
-
-    return odorValues;
-  }
-
-  double calculateSolventOV(
-    Compound solvent,
-    double fraction,
-    List<Compound> fragranceCompounds,
-    List<double> fragranceFractions,
-  ) {
-    const double R = 8.314462618;
-    const double T = 298.15;
-
-    List<Compound> allCompounds = [...fragranceCompounds, solvent];
-    List<double> allFractions = [...fragranceFractions, fraction];
-
-    List<double> gammas = calculateImprovedUnifacCoefficients(
-      allCompounds,
-      allFractions,
-    );
-
-    List<double> partialPressures = [];
-    for (int i = 0; i < allCompounds.length; i++) {
-      double partialP = gammas[i] * allFractions[i] * allCompounds[i].psat;
-      partialP = (partialP.isNaN || partialP.isInfinite || partialP < 0) ? 1e-10 : partialP;
-      partialPressures.add(partialP);
-    }
-
-    double pTotal = partialPressures.reduce((a, b) => a + b);
-    pTotal = max(pTotal, 1e-10);
-
-    double yi = partialPressures.last / pTotal;
-    double threshold = solvent.thr;
-    if (threshold <= 0 || threshold.isNaN || threshold.isInfinite) {
-      threshold = 1.0;
-    }
-
-    double ov = (yi * solvent.mw * pTotal) / (R * T * threshold);
-    return isFinite(ov) ? ov : 0.0;
-  }
-
-  double _calcOVBalance(List<double> ovSafe) {
-    if (ovSafe.isEmpty) return 0.0;
-    final logOVs = ovSafe.map((v) => log(v)).toList();
-    final mean = logOVs.reduce((a, b) => a + b) / logOVs.length;
-    return logOVs.map((v) => (v - mean).abs()).reduce(max);
-  }
 
   void solveEquations() async {
     final filled = selectedCompounds.where((c) => c.isNotEmpty).toList();
@@ -525,108 +166,36 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
       solventRatios = [1.0];
     }
 
-    final int n = selectedList.length;
-    final double fragrantFraction = 1.0 - totalSolventFraction;
-
-    List<double> intrinsicOV =
-        selectedList.map((c) => c.psat / (c.thr > 0 ? c.thr : 1.0)).toList();
-    List<double> logIntrinsic =
-        intrinsicOV.map((v) => log(v > 0 ? v : 1e-10)).toList();
-    double logMeanIntrinsic = logIntrinsic.reduce((a, b) => a + b) / n;
-
-    List<double> xInit = List.filled(n, 0.0);
-    for (int i = 0; i < n; i++) {
-      double correction = -(logIntrinsic[i] - logMeanIntrinsic);
-      correction = correction.clamp(-10.0, 10.0);
-      xInit[i] = exp(correction);
-    }
-
-    double sumInit = xInit.reduce((a, b) => a + b);
-    xInit = xInit.map((v) => v / sumInit * fragrantFraction).toList();
-    for (int i = 0; i < n; i++) {
-      if (xInit[i] < _minFraction) xInit[i] = _minFraction;
-    }
-    xInit = _renormalize(xInit, fragrantFraction);
-
-    List<double> x = xInit;
-    const int maxIter = 800;
-    const double alpha = 0.4;
-    const double convergenceTol = 0.05;
-
-    List<double> bestX = List.from(x);
-    double bestScore = double.infinity;
-
-    for (int iter = 0; iter < maxIter; iter++) {
-      List<double> totalFrac = [
-        ...x,
-        ...solventRatios.map((r) => r * totalSolventFraction),
-      ];
-      List<Compound> totalComps = [...selectedList, ...solvents];
-      List<double> gammas = calculateImprovedUnifacCoefficients(
-        totalComps,
-        totalFrac,
-      );
-
-      List<double> ov = calculateOdorValues(
-        selectedList,
-        x,
-        gammas.sublist(0, n),
-      );
-
-      List<double> ovSafe =
-          ov
-              .map((v) => (v <= 0 || v.isNaN || v.isInfinite) ? 1e-30 : v)
-              .toList();
-      List<double> logOV = ovSafe.map((v) => log(v)).toList();
-      double logMean = logOV.reduce((a, b) => a + b) / n;
-      double score = logOV.map((lv) => (lv - logMean).abs()).reduce(max);
-
-      if (score < bestScore) {
-        bestScore = score;
-        bestX = List.from(x);
-      }
-
-      if (iter % 20 == 0) {
-        setState(() {
-          progressValue = iter / maxIter;
-        });
-        await Future.delayed(Duration(milliseconds: 1));
-      }
-
-      if (score < convergenceTol) break;
-
-      double adaptiveAlpha = score > 5.0 ? 0.7 : (score > 2.0 ? 0.5 : alpha);
-
-      List<double> xNew = List.filled(n, 0.0);
-      for (int i = 0; i < n; i++) {
-        double correction = -adaptiveAlpha * (logOV[i] - logMean);
-        correction = correction.clamp(-3.0, 3.0);
-        xNew[i] = x[i] * exp(correction);
-      }
-
-      xNew = _renormalize(xNew, fragrantFraction);
-      x = xNew;
-    }
-
-    List<double> optimizedFractions = bestX;
+    // Heavy UNIFAC iteration runs in a background isolate (inline on web).
+    final OvSolverResult solved = await compute(
+      solveOvBalance,
+      OvSolverInput(
+        fragrances: selectedList,
+        solvents: solvents,
+        solventRatios: solventRatios,
+        totalSolventFraction: totalSolventFraction,
+      ),
+    );
+    if (!mounted) return;
+    final List<double> optimizedFractions = solved.fractions;
 
     List<double> totalFractions = [
       ...optimizedFractions,
       ...solventRatios.map((ratio) => ratio * totalSolventFraction),
     ];
     List<Compound> totalCompounds = [...selectedList, ...solvents];
-    List<double> gammas = calculateImprovedUnifacCoefficients(
+    List<double> gammas = activityCoefficients(
       totalCompounds,
       totalFractions,
     );
-    List<double> ov = calculateOdorValues(
+    List<double> ov = odorValues(
       selectedList,
       optimizedFractions,
       gammas.sublist(0, selectedList.length),
     );
 
     // Hitung decomposed UNIFAC untuk semua komponen (fragrance + solvent)
-    _lastUnifacDecomposed = calculateUnifacDecomposed(
+    _lastUnifacDecomposed = unifacDecomposed(
       totalCompounds,
       totalFractions,
     );
@@ -653,15 +222,19 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
     for (int i = 0; i < selectedList.length; i++) {
       newResult += "${selectedList[i].name}: ${ov[i].toStringAsFixed(4)}\n";
     }
+    final List<double> solventOVsList = [
+      for (int i = 0; i < solvents.length; i++)
+        solventOdorValue(
+          solvent: solvents[i],
+          fraction: solventRatios[i] * totalSolventFraction,
+          fragrances: selectedList,
+          fragranceFractions: optimizedFractions,
+        ),
+    ];
     newResult += "\n=== SOLVENT ODOR VALUES ===\n";
     for (int i = 0; i < solvents.length; i++) {
-      double solventOV = calculateSolventOV(
-        solvents[i],
-        solventRatios[i] * totalSolventFraction,
-        selectedList,
-        optimizedFractions,
-      );
-      newResult += "${solvents[i].name}: ${solventOV.toStringAsFixed(6)}\n";
+      newResult +=
+          "${solvents[i].name}: ${solventOVsList[i].toStringAsFixed(6)}\n";
     }
     // newResult += "\n=== UNIFAC DECOMPOSED (lnγC & lnγR) ===\n";
     // newResult +=
@@ -691,29 +264,12 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
     //       "${d.gamma.toStringAsFixed(4).padLeft(9)}\n";
     // }
 
-    List<double> ovSafe =
-        ov.map((v) => (v <= 0 || v.isNaN || v.isInfinite) ? 1e-30 : v).toList();
-    List<double> logOVFinal = ovSafe.map((v) => log(v)).toList();
-    double logMeanFinal = logOVFinal.reduce((a, b) => a + b) / ov.length;
-    double finalScore = logOVFinal
-        .map((lv) => (lv - logMeanFinal).abs())
-        .reduce(max);
+    final double finalScore = ovBalance(ov);
 
     if (finalScore > 2.0) {
       newResult +=
           "\n⚠️ Beberapa senyawa memiliki OV intrinsik yang sangat berbeda\n"
           "sehingga tidak bisa diseimbangkan sempurna.\n";
-    }
-
-    List<double> solventOVsList = [];
-    for (int i = 0; i < solvents.length; i++) {
-      double sOV = calculateSolventOV(
-        solvents[i],
-        solventRatios[i] * totalSolventFraction,
-        selectedList,
-        optimizedFractions,
-      );
-      solventOVsList.add(sOV);
     }
 
     _lastSelectedList = selectedList;
@@ -743,7 +299,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
         compounds: selectedList,
         x0: optimizedFractions,
         gammaFn:
-            (xt) => calculateImprovedUnifacCoefficients(
+            (xt) => activityCoefficients(
               [...selectedList, ...solvents],
               [...xt, ...solventRatios.map((r) => r * totalSolventFraction)],
             ).sublist(0, selectedList.length),
@@ -813,7 +369,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
           ov
               .map((v) => (v <= 0 || v.isNaN || v.isInfinite) ? 1e-30 : v)
               .toList();
-      final double ovBal = _calcOVBalance(ovSafeForStore);
+      final double ovBal = ovBalance(ovSafeForStore);
 
       FormulaHistoryStore.instance.add(
         FormulaRecord(
@@ -837,7 +393,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
       _lastClimateReports = climateReports;
     });
 
-    _gramComposition = calculateGramComposition(
+    _gramComposition = gramComposition(
       fragranceComps: selectedList,
       fragranceFractions: optimizedFractions,
       solventComps: solvents,
@@ -845,32 +401,6 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
       totalSolventFraction: totalSolventFraction,
       batchGram: batchMassGram,
     );
-  }
-
-  List<double> _renormalize(List<double> x, double targetSum) {
-    final int n = x.length;
-    List<double> result = List.from(x);
-    for (int i = 0; i < n; i++) {
-      if (result[i] < _minFraction) result[i] = _minFraction;
-    }
-    double clampedSum = 0, freeSum = 0;
-    for (int i = 0; i < n; i++) {
-      if (result[i] <= _minFraction) {
-        clampedSum += _minFraction;
-      } else {
-        freeSum += result[i];
-      }
-    }
-    double remainForFree = targetSum - clampedSum;
-    if (remainForFree <= 0) return List.filled(n, targetSum / n);
-    if (freeSum > 0) {
-      for (int i = 0; i < n; i++) {
-        if (result[i] > _minFraction) {
-          result[i] = result[i] / freeSum * remainForFree;
-        }
-      }
-    }
-    return result;
   }
 
   @override
@@ -957,7 +487,8 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(2),
                       child: LinearProgressIndicator(
-                        value: progressValue,
+                        // null = indeterminate while the solver runs
+                        value: progressValue > 0 ? progressValue : null,
                         backgroundColor: AppTheme.border,
                         color: AppTheme.green400,
                         minHeight: 3,
@@ -965,7 +496,9 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
                     ),
                     SizedBox(height: 3),
                     Text(
-                      'Menghitung... ${(progressValue * 100).toStringAsFixed(0)}%',
+                      progressValue > 0
+                          ? 'Menghitung... ${(progressValue * 100).toStringAsFixed(0)}%'
+                          : 'Menghitung...',
                       style: TextStyle(
                         color: AppTheme.textSecondary,
                         fontSize: 10,
@@ -1453,7 +986,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
                         buildAccordEvolution(
                           _lastSelectedList,
                           _lastFractions,
-                          (x) => calculateImprovedUnifacCoefficients(
+                          (x) => activityCoefficients(
                             [..._lastSelectedList, ..._lastSolvents],
                             [
                               ...x,
@@ -1661,7 +1194,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
                     setState(() {
                       batchMassGram = parsed;
                       // Recalculate gram composition real-time
-                      _gramComposition = calculateGramComposition(
+                      _gramComposition = gramComposition(
                         fragranceComps: _lastSelectedList,
                         fragranceFractions: _lastFractions,
                         solventComps: _lastSolvents,

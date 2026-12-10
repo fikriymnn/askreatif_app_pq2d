@@ -25,6 +25,7 @@ final Map<String, List<double>> groupParams = {
   "HCOO": [1.2420, 1.188],
   "CH3O": [1.1450, 1.088],
   "CH2O": [0.9183, 0.780],
+  "CH-O": [0.6908, 0.468], // ether CH–O (Hansen subgroup 26, main group CH2O)
   "THF": [0.9183, 1.100],
   "CH3NH2": [1.5959, 1.544],
   "CH2NH2": [1.3692, 1.236],
