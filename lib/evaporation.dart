@@ -6,10 +6,10 @@
 // C_i(t) = (y_i(t) * P_total * MW_i) / (R * T)
 // ============================================================
 import 'dart:math';
-import 'package:askreatif_app/Compound.dart';
+import 'package:askreatif_app/compound.dart';
 
-const double _R = 8.314462618; // J/(mol·K)
-const double _T = 298.15; // K (25°C)
+const double _gasConstant = 8.314462618; // J/(mol·K)
+const double _temperature = 298.15; // K (25°C)
 
 // Evaporation rate constant k_i
 // Derived from vapour pressure + molecular weight
@@ -19,17 +19,23 @@ const double _T = 298.15; // K (25°C)
 const double _alpha = 0.0012; // h⁻¹ normaliser
 
 double evaporationConstant(Compound c) {
-  if (c.Psat <= 0) return 1e-6;
-  return _alpha * c.Psat / sqrt(c.MW);
+  if (c.psat <= 0) return 1e-6;
+  return _alpha * c.psat / sqrt(c.mw);
 }
 
 // ── Evaporation time points (hours) ───────────────────────
 // Fine-grained for first 2 h, then broader intervals up to 24 h
 List<double> defaultTimePoints() {
   final List<double> t = [];
-  for (double h = 0; h <= 2.0; h += 0.1) t.add(h);
-  for (double h = 2.5; h <= 6.0; h += 0.5) t.add(h);
-  for (double h = 7.0; h <= 24.0; h += 1.0) t.add(h);
+  for (double h = 0; h <= 2.0; h += 0.1) {
+    t.add(h);
+  }
+  for (double h = 2.5; h <= 6.0; h += 0.5) {
+    t.add(h);
+  }
+  for (double h = 7.0; h <= 24.0; h += 1.0) {
+    t.add(h);
+  }
   return t;
 }
 
@@ -49,7 +55,9 @@ List<double> moleFractionsAtTime({
   }
   double sum = xt.reduce((a, b) => a + b);
   if (sum < 1e-30) return List.filled(n, 1.0 / n);
-  for (int i = 0; i < n; i++) xt[i] /= sum;
+  for (int i = 0; i < n; i++) {
+    xt[i] /= sum;
+  }
   return xt;
 }
 
@@ -67,19 +75,19 @@ List<double> headspaceConcentration({
   // Partial pressures (kPa)
   List<double> pp = List.filled(n, 0.0);
   for (int i = 0; i < n; i++) {
-    double p = gammas[i] * xt[i] * compounds[i].Psat;
+    double p = gammas[i] * xt[i] * compounds[i].psat;
     pp[i] = (p.isNaN || p.isInfinite || p < 0) ? 1e-12 : p;
   }
-  double Ptotal = pp.reduce((a, b) => a + b);
-  if (Ptotal < 1e-12) Ptotal = 1e-12;
+  double pTotal = pp.reduce((a, b) => a + b);
+  if (pTotal < 1e-12) pTotal = 1e-12;
 
   // C_i [mol/m³] = (y_i × P_total [Pa]) / (R × T)
   // P in kPa → ×1000 for Pa; MW in g/mol → ×1000 for mg/mol → mg/m³
   List<double> C = List.filled(n, 0.0);
   for (int i = 0; i < n; i++) {
-    double yi = pp[i] / Ptotal;
-    double Ci = (yi * Ptotal * 1000.0 * compounds[i].MW) / (_R * _T);
-    C[i] = (Ci.isNaN || Ci.isInfinite) ? 0.0 : Ci; // mg/m³
+    double yi = pp[i] / pTotal;
+    double ci = (yi * pTotal * 1000.0 * compounds[i].mw) / (_gasConstant * _temperature);
+    C[i] = (ci.isNaN || ci.isInfinite) ? 0.0 : ci; // mg/m³
   }
   return C;
 }
@@ -101,13 +109,13 @@ double evaporationConstantCorrected({
   double alpha = 0.0012,
   double diffusionDamping = 0.002,
 }) {
-  if (c.Psat <= 0) return 1e-6;
+  if (c.psat <= 0) return 1e-6;
   // Activity-coefficient correction
-  final double kEff = alpha * activityCoefficient * c.Psat / sqrt(c.MW);
+  final double kEff = alpha * activityCoefficient * c.psat / sqrt(c.mw);
   // Diffusion resistance: heavier molecules diffuse slower
-  final double diffFactor = 1.0 / (1.0 + diffusionDamping * pow(c.MW, 0.33));
+  final double diffFactor = 1.0 / (1.0 + diffusionDamping * pow(c.mw, 0.33));
   final double k = kEff * diffFactor;
-  return (k.isFinite && k > 0) ? k : alpha * c.Psat / sqrt(c.MW);
+  return (k.isFinite && k > 0) ? k : alpha * c.psat / sqrt(c.mw);
 }
 
 // Solvent retention effect:
@@ -194,7 +202,7 @@ List<EvaporationPoint> computeEvaporationTrajectory({
     // Thr in μg/L = mg/m³  → direct ratio
     List<double> ov = List.filled(n, 0.0);
     for (int i = 0; i < n; i++) {
-      double thr = compounds[i].Thr;
+      double thr = compounds[i].thr;
       if (thr <= 0 || thr.isNaN || thr.isInfinite) thr = 1.0;
       ov[i] = C[i] / thr;
       if (ov[i].isNaN || ov[i].isInfinite) ov[i] = 0.0;
@@ -225,8 +233,8 @@ String _dynamicNoteLabel(Compound c, double t) {
   final double residual = exp(-k * t);
 
   if (residual < 0.05) return 'Dry-down / Dry';
-  if (c.Psat >= 5.0) return 'Top';
-  if (c.Psat >= 0.5) return t < 1.0 ? 'Top-Mid' : 'Heart';
-  if (c.Psat >= 0.05) return t < 3.0 ? 'Heart' : 'Heart-Base';
+  if (c.psat >= 5.0) return 'Top';
+  if (c.psat >= 0.5) return t < 1.0 ? 'Top-Mid' : 'Heart';
+  if (c.psat >= 0.05) return t < 3.0 ? 'Heart' : 'Heart-Base';
   return 'Base';
 }

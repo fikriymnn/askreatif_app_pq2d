@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class OctonaryPainter extends CustomPainter {
   final List<String> labels;
@@ -35,10 +35,11 @@ class OctonaryPainter extends CustomPainter {
         double angle = 2 * pi * i / n - pi / 2;
         double x = center.dx + r * cos(angle);
         double y = center.dy + r * sin(angle);
-        if (i == 0)
+        if (i == 0) {
           gridPath.moveTo(x, y);
-        else
+        } else {
           gridPath.lineTo(x, y);
+        }
       }
       gridPath.close();
       canvas.drawPath(gridPath, gridPaint);
@@ -99,14 +100,14 @@ class OctonaryPainter extends CustomPainter {
       // Fill dengan warna note
       final fillPaint =
           Paint()
-            ..color = colors[i].withOpacity(0.35)
+            ..color = colors[i].withValues(alpha: 0.35)
             ..style = PaintingStyle.fill;
       canvas.drawPath(segPath, fillPaint);
 
       // Border segmen
       final strokePaint =
           Paint()
-            ..color = colors[i].withOpacity(0.8)
+            ..color = colors[i].withValues(alpha: 0.8)
             ..strokeWidth = 1.5
             ..style = PaintingStyle.stroke;
       canvas.drawPath(segPath, strokePaint);
@@ -139,7 +140,7 @@ class OctonaryPainter extends CustomPainter {
       // Format OV: jika sangat besar gunakan scientific
       String ovText;
       if (rawValues[i] >= 1000) {
-        ovText = "${rawValues[i].toStringAsExponential(2)}";
+        ovText = rawValues[i].toStringAsExponential(2);
       } else {
         ovText = rawValues[i].toStringAsExponential(2);
       }
@@ -151,7 +152,7 @@ class OctonaryPainter extends CustomPainter {
           style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.bold,
-            color: colors[i].withOpacity(0.9),
+            color: colors[i].withValues(alpha: 0.9),
           ),
         ),
         textDirection: TextDirection.ltr,
@@ -173,15 +174,17 @@ class OctonaryPainter extends CustomPainter {
       double offsetY = -namePainter.height / 2;
 
       // Geser label agar tidak tumpang tindih dengan diagram
-      if (cos(angle) > 0.3)
+      if (cos(angle) > 0.3) {
         offsetX = 4;
-      else if (cos(angle) < -0.3)
+      } else if (cos(angle) < -0.3) {
         offsetX = -namePainter.width - 4;
+      }
 
-      if (sin(angle) > 0.3)
+      if (sin(angle) > 0.3) {
         offsetY = 4;
-      else if (sin(angle) < -0.3)
+      } else if (sin(angle) < -0.3) {
         offsetY = -namePainter.height - ovPainter.height - 2;
+      }
 
       namePainter.paint(canvas, Offset(lx + offsetX, ly + offsetY));
       ovPainter.paint(

@@ -1,27 +1,28 @@
 import 'dart:math';
 
-import 'package:askreatif_app/AccordIntelligence.dart';
-import 'package:askreatif_app/Advanced_Visualization_Widgets.dart';
-import 'package:askreatif_app/ClimateModel.dart';
-import 'package:askreatif_app/Compound.dart';
-import 'package:askreatif_app/Evaporation.dart';
-import 'package:askreatif_app/FormulationEngine.dart';
-import 'package:askreatif_app/ML_data_layer.dart';
-import 'package:askreatif_app/PsychoOdor.dart';
-import 'package:askreatif_app/UnifacDecompossed.dart';
+import 'package:askreatif_app/accord_intelligence.dart';
+import 'package:askreatif_app/advanced_visualization_widgets.dart';
+import 'package:askreatif_app/climate_model.dart';
+import 'package:askreatif_app/compound.dart';
+import 'package:askreatif_app/evaporation.dart';
+import 'package:askreatif_app/formulation_engine.dart';
+import 'package:askreatif_app/ml_data_layer.dart';
+import 'package:askreatif_app/psycho_odor.dart';
+import 'package:askreatif_app/unifac_decomposed.dart';
 import 'package:askreatif_app/compound_search_field.dart';
-import 'package:askreatif_app/pw_roi_database.dart';
 import 'package:askreatif_app/pw_roi_integration.dart';
 import 'package:askreatif_app/amn_selected_groups.dart';
-import 'package:askreatif_app/classifyNote.dart';
-import 'package:askreatif_app/colorTheme.dart';
+import 'package:askreatif_app/classify_note.dart';
+import 'package:askreatif_app/color_theme.dart';
 import 'package:askreatif_app/group_params.dart';
 import 'ifra_safety.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SolverPage extends StatefulWidget {
+  const SolverPage({super.key});
+
   @override
-  _SolverPageState createState() => _SolverPageState();
+  State<SolverPage> createState() => _SolverPageState();
 }
 
 class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
@@ -62,6 +63,8 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
   List<String> _topAccords = [];
 
   // ── Phase 4/5: Psychophysical intensities ─────────────────
+  // Hasil Phase 4/5 sudah dihitung tapi belum ditampilkan di UI.
+  // ignore: unused_field
   List<double> _blendedIntensities = [];
 
   // ── Phase 6: Accord scores ────────────────────────────────
@@ -90,7 +93,9 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
 
   @override
   void dispose() {
-    for (var c in _compoundControllers) c.dispose();
+    for (var c in _compoundControllers) {
+      c.dispose();
+    }
     _batchController.dispose();
     _sidebarController.dispose();
     super.dispose();
@@ -118,7 +123,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
     // Hitung bobot mol relatif: x_i * MW_i
     List<double> weightedMW = [];
     for (int i = 0; i < allComps.length; i++) {
-      weightedMW.add(allFractions[i] * allComps[i].MW);
+      weightedMW.add(allFractions[i] * allComps[i].mw);
     }
 
     // Total bobot mol untuk normalisasi
@@ -127,7 +132,6 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
 
     // Konversi ke gram
     List<Map<String, dynamic>> result = [];
-    double checkSum = 0.0;
 
     for (int i = 0; i < allComps.length; i++) {
       double massGram = (weightedMW[i] / totalWeightedMW) * batchGram;
@@ -137,12 +141,11 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
       result.add({
         'name': allComps[i].name,
         'moleFraction': allFractions[i],
-        'MW': allComps[i].MW,
+        'MW': allComps[i].mw,
         'massFraction': massFraction,
         'massGram': massGram,
         'isSolvent': isSolvent,
       });
-      checkSum += massGram;
     }
 
     return result;
@@ -207,79 +210,86 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
     List<double> lnGC = List.filled(n, 0.0);
     for (int i = 0; i < n; i++) {
       if (rBar <= 0 || qBar <= 0) continue;
-      double Vi = r[i] / rBar; // ← BUKAN volumeFractions[i]
-      double Fi = q[i] / qBar; // ← BUKAN surfaceAreaFractions[i]
-      if (Vi <= 0 || Fi <= 0) continue;
+      double vi = r[i] / rBar; // ← BUKAN volumeFractions[i]
+      double fi = q[i] / qBar; // ← BUKAN surfaceAreaFractions[i]
+      if (vi <= 0 || fi <= 0) continue;
       lnGC[i] =
-          1.0 - Vi + log(Vi) - 5.0 * q[i] * (1.0 - Vi / Fi + log(Vi / Fi));
+          1.0 - vi + log(vi) - 5.0 * q[i] * (1.0 - vi / fi + log(vi / fi));
       if (!lnGC[i].isFinite) lnGC[i] = 0.0;
     }
 
     // ── lnγiR — Metode Fredenslund standar ───────────────────
     // Kumpulkan semua grup unik
     Set<String> allGroupsSet = {};
-    for (int i = 0; i < n; i++) allGroupsSet.addAll(comps[i].groups.keys);
+    for (int i = 0; i < n; i++) {
+      allGroupsSet.addAll(comps[i].groups.keys);
+    }
     List<String> allGroups = allGroupsSet.toList();
 
     // Qk per grup dari groupParams
-    Map<String, double> Qk = {};
+    Map<String, double> qk = {};
     for (final g in allGroups) {
-      Qk[g] = groupParams[g]?[1] ?? 0.0;
+      qk[g] = groupParams[g]?[1] ?? 0.0;
     }
 
     // Fraksi mol grup dalam campuran Xm
-    Map<String, double> Xm = {for (final g in allGroups) g: 0.0};
+    Map<String, double> xm = {for (final g in allGroups) g: 0.0};
     double totalGrpMoles = 0.0;
     for (int i = 0; i < n; i++) {
       comps[i].groups.forEach((g, count) {
-        Xm[g] = Xm[g]! + count * x[i];
+        xm[g] = xm[g]! + count * x[i];
         totalGrpMoles += count * x[i];
       });
     }
     if (totalGrpMoles > 0) {
-      for (final g in allGroups) Xm[g] = Xm[g]! / totalGrpMoles;
+      for (final g in allGroups) {
+        xm[g] = xm[g]! / totalGrpMoles;
+      }
     }
 
     // Fraksi permukaan grup campuran Θm
-    double sumQX = allGroups.fold(0.0, (s, g) => s + Qk[g]! * Xm[g]!);
-    Map<String, double> Theta = {
-      for (final g in allGroups) g: sumQX > 0 ? Qk[g]! * Xm[g]! / sumQX : 0.0,
+    double sumQX = allGroups.fold(0.0, (s, g) => s + qk[g]! * xm[g]!);
+    Map<String, double> thetaMix = {
+      for (final g in allGroups) g: sumQX > 0 ? qk[g]! * xm[g]! / sumQX : 0.0,
     };
 
     // Ψmn = exp(-amn/T)
-    Map<String, Map<String, double>> Psi = {};
+    Map<String, Map<String, double>> psi = {};
     for (final g1 in allGroups) {
-      Psi[g1] = {};
+      psi[g1] = {};
       for (final g2 in allGroups) {
         double a = amn[g1]?[g2] ?? 0.0;
-        Psi[g1]![g2] = exp(-a / T);
+        psi[g1]![g2] = exp(-a / T);
       }
     }
 
     // Helper: hitung ln Γk dari Θ (bisa campuran atau pure)
-    Map<String, double> _lnGammaGroups(
+    Map<String, double> lnGammaGroups(
       List<String> grps,
       Map<String, double> theta,
     ) {
       Map<String, double> result = {};
       for (final k in grps) {
         double s1 = 0.0;
-        for (final m in grps) s1 += (theta[m] ?? 0.0) * (Psi[m]?[k] ?? 1.0);
+        for (final m in grps) {
+          s1 += (theta[m] ?? 0.0) * (psi[m]?[k] ?? 1.0);
+        }
         double s2 = 0.0;
         for (final m in grps) {
           double denom = 0.0;
-          for (final nn in grps)
-            denom += (theta[nn] ?? 0.0) * (Psi[nn]?[m] ?? 1.0);
-          if (denom > 0) s2 += (theta[m] ?? 0.0) * (Psi[k]?[m] ?? 1.0) / denom;
+          for (final nn in grps) {
+            denom += (theta[nn] ?? 0.0) * (psi[nn]?[m] ?? 1.0);
+          }
+          if (denom > 0) s2 += (theta[m] ?? 0.0) * (psi[k]?[m] ?? 1.0) / denom;
         }
-        double val = (Qk[k] ?? 0.0) * (1.0 - (s1 > 0 ? log(s1) : 0.0) - s2);
+        double val = (qk[k] ?? 0.0) * (1.0 - (s1 > 0 ? log(s1) : 0.0) - s2);
         result[k] = val.isFinite ? val : 0.0;
       }
       return result;
     }
 
     // ln Γk campuran
-    Map<String, double> lnGk_mix = _lnGammaGroups(allGroups, Theta);
+    Map<String, double> lngkMix = lnGammaGroups(allGroups, thetaMix);
 
     // lnγiR = Σk νki · (ln Γk_mix - ln Γk_pure)
     List<double> lnGR = List.filled(n, 0.0);
@@ -290,26 +300,26 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
       if (totalGrpsI == 0) continue;
 
       // Θ pure component i
-      Map<String, double> Xi_pure = {
+      Map<String, double> xiPure = {
         for (final g in compGrps)
           g: (comps[i].groups[g] ?? 0) / totalGrpsI.toDouble(),
       };
       double sumQXi = compGrps.fold(
         0.0,
-        (s, g) => s + (Qk[g] ?? 0.0) * Xi_pure[g]!,
+        (s, g) => s + (qk[g] ?? 0.0) * xiPure[g]!,
       );
-      Map<String, double> Theta_pure = {
+      Map<String, double> thetaPure = {
         for (final g in compGrps)
-          g: sumQXi > 0 ? (Qk[g] ?? 0.0) * Xi_pure[g]! / sumQXi : 0.0,
+          g: sumQXi > 0 ? (qk[g] ?? 0.0) * xiPure[g]! / sumQXi : 0.0,
       };
 
       // ln Γk pure component i
-      Map<String, double> lnGk_pure = _lnGammaGroups(compGrps, Theta_pure);
+      Map<String, double> lngkPure = lnGammaGroups(compGrps, thetaPure);
 
       // lnγiR = Σk νki·(ln Γk_mix - ln Γki_pure)
       double residual = 0.0;
       comps[i].groups.forEach((k, count) {
-        double diff = (lnGk_mix[k] ?? 0.0) - (lnGk_pure[k] ?? 0.0);
+        double diff = (lngkMix[k] ?? 0.0) - (lngkPure[k] ?? 0.0);
         residual += count * diff;
       });
       lnGR[i] = residual.isFinite ? residual : 0.0;
@@ -403,22 +413,22 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
 
     List<double> partialPressures = [];
     for (int i = 0; i < selectedComps.length; i++) {
-      double Pi = activityCoeffs[i] * moleFractions[i] * selectedComps[i].Psat;
-      Pi = (Pi.isNaN || Pi.isInfinite || Pi < 0) ? 1e-6 : Pi;
-      partialPressures.add(Pi);
+      double partialP = activityCoeffs[i] * moleFractions[i] * selectedComps[i].psat;
+      partialP = (partialP.isNaN || partialP.isInfinite || partialP < 0) ? 1e-6 : partialP;
+      partialPressures.add(partialP);
     }
 
-    double Ptotal = partialPressures.reduce((a, b) => a + b);
-    if (Ptotal < 1e-10) Ptotal = 1e-10;
+    double pTotal = partialPressures.reduce((a, b) => a + b);
+    if (pTotal < 1e-10) pTotal = 1e-10;
 
     List<double> odorValues = [];
     for (int i = 0; i < selectedComps.length; i++) {
-      double yi = partialPressures[i] / Ptotal;
-      double threshold = selectedComps[i].Thr;
+      double yi = partialPressures[i] / pTotal;
+      double threshold = selectedComps[i].thr;
       if (threshold <= 0 || threshold.isNaN || threshold.isInfinite) {
         threshold = 1.0;
       }
-      double ov = (yi * selectedComps[i].MW * Ptotal) / (R * T * threshold);
+      double ov = (yi * selectedComps[i].mw * pTotal) / (R * T * threshold);
       ov = (ov.isNaN || ov.isInfinite) ? 1.0 : ov;
       odorValues.add(ov);
     }
@@ -445,20 +455,21 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
 
     List<double> partialPressures = [];
     for (int i = 0; i < allCompounds.length; i++) {
-      double Pi = gammas[i] * allFractions[i] * allCompounds[i].Psat;
-      Pi = (Pi.isNaN || Pi.isInfinite || Pi < 0) ? 1e-10 : Pi;
-      partialPressures.add(Pi);
+      double partialP = gammas[i] * allFractions[i] * allCompounds[i].psat;
+      partialP = (partialP.isNaN || partialP.isInfinite || partialP < 0) ? 1e-10 : partialP;
+      partialPressures.add(partialP);
     }
 
-    double Ptotal = partialPressures.reduce((a, b) => a + b);
-    Ptotal = max(Ptotal, 1e-10);
+    double pTotal = partialPressures.reduce((a, b) => a + b);
+    pTotal = max(pTotal, 1e-10);
 
-    double yi = partialPressures.last / Ptotal;
-    double threshold = solvent.Thr;
-    if (threshold <= 0 || threshold.isNaN || threshold.isInfinite)
+    double yi = partialPressures.last / pTotal;
+    double threshold = solvent.thr;
+    if (threshold <= 0 || threshold.isNaN || threshold.isInfinite) {
       threshold = 1.0;
+    }
 
-    double ov = (yi * solvent.MW * Ptotal) / (R * T * threshold);
+    double ov = (yi * solvent.mw * pTotal) / (R * T * threshold);
     return isFinite(ov) ? ov : 0.0;
   }
 
@@ -518,7 +529,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
     final double fragrantFraction = 1.0 - totalSolventFraction;
 
     List<double> intrinsicOV =
-        selectedList.map((c) => c.Psat / (c.Thr > 0 ? c.Thr : 1.0)).toList();
+        selectedList.map((c) => c.psat / (c.thr > 0 ? c.thr : 1.0)).toList();
     List<double> logIntrinsic =
         intrinsicOV.map((v) => log(v > 0 ? v : 1e-10)).toList();
     double logMeanIntrinsic = logIntrinsic.reduce((a, b) => a + b) / n;
@@ -844,10 +855,11 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
     }
     double clampedSum = 0, freeSum = 0;
     for (int i = 0; i < n; i++) {
-      if (result[i] <= _minFraction)
+      if (result[i] <= _minFraction) {
         clampedSum += _minFraction;
-      else
+      } else {
         freeSum += result[i];
+      }
     }
     double remainForFree = targetSum - clampedSum;
     if (remainForFree <= 0) return List.filled(n, targetSum / n);
@@ -859,18 +871,6 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
       }
     }
     return result;
-  }
-
-  List<String> _getSuggestions(String query) {
-    final allFragrances =
-        compounds
-            .where((c) => !["Water", "Ethanol", "DPG"].contains(c.name))
-            .map((c) => c.name)
-            .toList();
-    if (query.isEmpty) return allFragrances;
-    return allFragrances
-        .where((name) => name.toLowerCase().contains(query.toLowerCase()))
-        .toList();
   }
 
   @override
@@ -913,7 +913,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: AppTheme.primaryGradient,
-                border: Border.all(color: AppTheme.green400.withOpacity(0.5)),
+                border: Border.all(color: AppTheme.green400.withValues(alpha: 0.5)),
               ),
               child: Center(
                 child: Text(
@@ -1109,7 +1109,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
                               activeTrackColor: AppTheme.green400,
                               inactiveTrackColor: AppTheme.border,
                               thumbColor: AppTheme.green400,
-                              overlayColor: AppTheme.green400.withOpacity(0.1),
+                              overlayColor: AppTheme.green400.withValues(alpha: 0.1),
                               thumbShape: RoundSliderThumbShape(
                                 enabledThumbRadius: 6,
                               ),
@@ -1145,7 +1145,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
                             activeTrackColor: AppTheme.green600,
                             inactiveTrackColor: AppTheme.border,
                             thumbColor: AppTheme.green600,
-                            overlayColor: AppTheme.green600.withOpacity(0.1),
+                            overlayColor: AppTheme.green600.withValues(alpha: 0.1),
                             thumbShape: RoundSliderThumbShape(
                               enabledThumbRadius: 6,
                             ),
@@ -1179,7 +1179,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: AppTheme.green900.withOpacity(0.5),
+                                color: AppTheme.green900.withValues(alpha: 0.5),
                                 borderRadius: BorderRadius.circular(3),
                                 border: Border.all(color: AppTheme.green800),
                               ),
@@ -1619,7 +1619,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
               style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
             ),
             SizedBox(width: 8),
-            Container(
+            SizedBox(
               width: 100,
               height: 36,
               child: TextField(
@@ -1755,7 +1755,7 @@ class _StatusDot extends StatelessWidget {
             color: active ? AppTheme.green400 : Colors.orange,
             boxShadow: [
               BoxShadow(
-                color: (active ? AppTheme.green400 : Colors.orange).withOpacity(
+                color: (active ? AppTheme.green400 : Colors.orange).withValues(alpha: 
                   0.5,
                 ),
                 blurRadius: 4,
@@ -1816,7 +1816,7 @@ class _WaterEthanolBar extends StatelessWidget {
             flex: (waterRatio * 100).round(),
             child: Container(
               height: 18,
-              color: Color(0xFF1565C0).withOpacity(0.7),
+              color: Color(0xFF1565C0).withValues(alpha: 0.7),
               child: Center(
                 child: Text(
                   'W ${(waterRatio * 100).round()}%',
@@ -1829,7 +1829,7 @@ class _WaterEthanolBar extends StatelessWidget {
             flex: (ethanolRatio * 100).round(),
             child: Container(
               height: 18,
-              color: AppTheme.green800.withOpacity(0.8),
+              color: AppTheme.green800.withValues(alpha: 0.8),
               child: Center(
                 child: Text(
                   'E ${(ethanolRatio * 100).round()}%',
@@ -1881,7 +1881,7 @@ class __CalcButtonState extends State<_CalcButton> {
                 _hovered && !widget.isLoading
                     ? [
                       BoxShadow(
-                        color: AppTheme.green800.withOpacity(0.4),
+                        color: AppTheme.green800.withValues(alpha: 0.4),
                         blurRadius: 12,
                       ),
                     ]
@@ -1890,7 +1890,7 @@ class __CalcButtonState extends State<_CalcButton> {
               color:
                   widget.isLoading
                       ? AppTheme.border
-                      : AppTheme.green600.withOpacity(_hovered ? 0.8 : 0.4),
+                      : AppTheme.green600.withValues(alpha: _hovered ? 0.8 : 0.4),
             ),
           ),
           child: Row(
@@ -2053,9 +2053,9 @@ class _GramSummaryCard extends StatelessWidget {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: accentColor.withOpacity(0.1),
+                  color: accentColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(3),
-                  border: Border.all(color: accentColor.withOpacity(0.3)),
+                  border: Border.all(color: accentColor.withValues(alpha: 0.3)),
                 ),
                 child: Text(
                   '${totalGram.toStringAsFixed(2)} g',
@@ -2107,7 +2107,7 @@ class _GramSummaryCard extends StatelessWidget {
                     child: LinearProgressIndicator(
                       value: e['massFraction'] as double,
                       backgroundColor: AppTheme.border,
-                      color: accentColor.withOpacity(0.6),
+                      color: accentColor.withValues(alpha: 0.6),
                       minHeight: 3,
                     ),
                   ),
@@ -2210,7 +2210,7 @@ class _GramDetailTable extends StatelessWidget {
             final e = entry.value;
             final bool isSolvent = e['isSolvent'] as bool;
             final Color rowBg =
-                i % 2 == 0 ? AppTheme.bgCard : AppTheme.bg.withOpacity(0.5);
+                i % 2 == 0 ? AppTheme.bgCard : AppTheme.bg.withValues(alpha: 0.5);
 
             return Container(
               color: rowBg,
@@ -2288,13 +2288,13 @@ class _GramDetailTable extends StatelessWidget {
                         decoration: BoxDecoration(
                           color:
                               isSolvent
-                                  ? Color(0xFF1565C0).withOpacity(0.2)
-                                  : AppTheme.green900.withOpacity(0.5),
+                                  ? Color(0xFF1565C0).withValues(alpha: 0.2)
+                                  : AppTheme.green900.withValues(alpha: 0.5),
                           borderRadius: BorderRadius.circular(3),
                           border: Border.all(
                             color:
                                 isSolvent
-                                    ? Color(0xFF4FC3F7).withOpacity(0.4)
+                                    ? Color(0xFF4FC3F7).withValues(alpha: 0.4)
                                     : AppTheme.green600,
                           ),
                         ),
@@ -2319,7 +2319,7 @@ class _GramDetailTable extends StatelessWidget {
           // Total row
           Divider(color: AppTheme.border, height: 1),
           Container(
-            color: AppTheme.green900.withOpacity(0.3),
+            color: AppTheme.green900.withValues(alpha: 0.3),
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Row(
               children: [
@@ -2425,7 +2425,7 @@ class _GroupLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-      color: AppTheme.green900.withOpacity(0.2),
+      color: AppTheme.green900.withValues(alpha: 0.2),
       child: Text(
         label,
         style: TextStyle(
@@ -2459,7 +2459,7 @@ class _UnifacRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color bg =
-        index % 2 == 0 ? AppTheme.bgCard : AppTheme.bg.withOpacity(0.5);
+        index % 2 == 0 ? AppTheme.bgCard : AppTheme.bg.withValues(alpha: 0.5);
 
     return Container(
       color: bg,
@@ -2560,17 +2560,17 @@ class _UnifacRow extends StatelessWidget {
                 decoration: BoxDecoration(
                   color:
                       data.gamma > 1.0
-                          ? Color(0xFFFFA726).withOpacity(0.1)
+                          ? Color(0xFFFFA726).withValues(alpha: 0.1)
                           : data.gamma < 1.0
-                          ? Color(0xFF4FC3F7).withOpacity(0.1)
-                          : AppTheme.green900.withOpacity(0.3),
+                          ? Color(0xFF4FC3F7).withValues(alpha: 0.1)
+                          : AppTheme.green900.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(3),
                   border: Border.all(
                     color:
                         data.gamma > 1.0
-                            ? Color(0xFFFFA726).withOpacity(0.3)
+                            ? Color(0xFFFFA726).withValues(alpha: 0.3)
                             : data.gamma < 1.0
-                            ? Color(0xFF4FC3F7).withOpacity(0.3)
+                            ? Color(0xFF4FC3F7).withValues(alpha: 0.3)
                             : AppTheme.green800,
                   ),
                 ),
@@ -2611,9 +2611,9 @@ class _KetRow extends StatelessWidget {
         Container(
           padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.12),
+            color: color.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(3),
-            border: Border.all(color: color.withOpacity(0.35)),
+            border: Border.all(color: color.withValues(alpha: 0.35)),
           ),
           child: Text(
             label,

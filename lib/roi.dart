@@ -8,14 +8,14 @@
 // ============================================================
 
 import 'dart:math';
-import 'package:askreatif_app/Compound.dart';
+import 'package:askreatif_app/compound.dart';
 
 // ── ROI Calculation ───────────────────────────────────────
 /// Relative Odor Impact for compound i in a mixture.
 /// Higher ROI = greater perceptual dominance.
 double roiValue({required Compound c, required double moleFraction}) {
-  if (c.Thr <= 0 || c.MW <= 0) return 0.0;
-  final double roi = (moleFraction * c.Psat) / (c.MW * c.Thr);
+  if (c.thr <= 0 || c.mw <= 0) return 0.0;
+  final double roi = (moleFraction * c.psat) / (c.mw * c.thr);
   return (roi.isNaN || roi.isInfinite) ? 0.0 : roi;
 }
 
@@ -59,9 +59,9 @@ double roiValueCorrected({
   required double moleFraction,
   required double activityCoefficient, // γ_i dari UNIFAC
 }) {
-  if (c.Thr <= 0 || c.MW <= 0) return 0.0;
-  final double Pi = activityCoefficient * moleFraction * c.Psat;
-  final double roi = Pi / (c.MW * c.Thr);
+  if (c.thr <= 0 || c.mw <= 0) return 0.0;
+  final double partialP = activityCoefficient * moleFraction * c.psat;
+  final double roi = partialP / (c.mw * c.thr);
   return (roi.isNaN || roi.isInfinite) ? 0.0 : roi;
 }
 
@@ -138,9 +138,9 @@ NoteState classifyDynamicNote({
 }) {
   // ── Classic note by Psat ──────────────────────────────
   String classic;
-  if (c.Psat >= 5.0) {
+  if (c.psat >= 5.0) {
     classic = 'Top';
-  } else if (c.Psat >= 0.3) {
+  } else if (c.psat >= 0.3) {
     classic = 'Heart';
   } else {
     classic = 'Base';
@@ -193,8 +193,8 @@ List<NoteState> classifyMixture({
 
 double _kConst(Compound c) {
   const double alpha = 0.0012;
-  if (c.Psat <= 0) return 1e-6;
-  return alpha * c.Psat / sqrt(c.MW);
+  if (c.psat <= 0) return 1e-6;
+  return alpha * c.psat / sqrt(c.mw);
 }
 
 // ── Accord Suggestion based on ROI profile ─────────────────

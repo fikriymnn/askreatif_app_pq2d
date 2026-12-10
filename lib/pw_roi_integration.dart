@@ -7,9 +7,9 @@
 // ============================================================
 
 import 'dart:math';
-import 'package:flutter/material.dart';
-import 'package:askreatif_app/Compound.dart';
-import 'package:askreatif_app/colorTheme.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:askreatif_app/compound.dart';
+import 'package:askreatif_app/color_theme.dart';
 import 'pw_roi_database.dart';
 
 // ════════════════════════════════════════════════════════════
@@ -34,9 +34,9 @@ List<double> pwRoiVector({
       pwCorrectedRoi(
         name: compounds[i].name,
         moleFraction: moleFractions[i],
-        psat: compounds[i].Psat,
-        mw: compounds[i].MW,
-        threshold: compounds[i].Thr,
+        psat: compounds[i].psat,
+        mw: compounds[i].mw,
+        threshold: compounds[i].thr,
       ),
   ];
 }
@@ -146,14 +146,15 @@ PwNoteState _buildPwNoteState({
 
   // Perceptual role by PW-ROI dominance
   String role;
-  if (normRoi >= 0.25)
+  if (normRoi >= 0.25) {
     role = 'Dominant';
-  else if (normRoi >= 0.08)
+  } else if (normRoi >= 0.08) {
     role = 'Supporting';
-  else if (normRoi >= 0.01)
+  } else if (normRoi >= 0.01) {
     role = 'Accent';
-  else
+  } else {
     role = 'Subliminal';
+  }
 
   // Colour by classic note
   String hex;
@@ -192,11 +193,11 @@ class CompoundProfileCard extends StatelessWidget {
   final double pwRoiNorm; // 0–1 normalised
 
   const CompoundProfileCard({
-    Key? key,
+    super.key,
     required this.compound,
     required this.moleFraction,
     required this.pwRoiNorm,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -209,25 +210,27 @@ class CompoundProfileCard extends StatelessWidget {
 
     // Impact strength label (inverse of RI)
     String impactLabel;
-    if (ri <= 10)
+    if (ri <= 10) {
       impactLabel = 'ULTRA HIGH';
-    else if (ri <= 50)
+    } else if (ri <= 50) {
       impactLabel = 'HIGH';
-    else if (ri <= 150)
+    } else if (ri <= 150) {
       impactLabel = 'MEDIUM';
-    else if (ri <= 500)
+    } else if (ri <= 500) {
       impactLabel = 'LOW';
-    else
+    } else {
       impactLabel = 'VERY LOW';
+    }
 
     // Note tier by odour life
     String noteTier;
-    if (ol <= 8)
+    if (ol <= 8) {
       noteTier = 'TOP';
-    else if (ol <= 48)
+    } else if (ol <= 48) {
       noteTier = 'HEART';
-    else
+    } else {
       noteTier = 'BASE';
+    }
 
     // Tier colour
     Color tierColor;
@@ -255,7 +258,7 @@ class CompoundProfileCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppTheme.bgCard,
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: tierColor.withOpacity(0.3)),
+        border: Border.all(color: tierColor.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -269,9 +272,9 @@ class CompoundProfileCard extends StatelessWidget {
                 height: 26,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: tierColor.withOpacity(0.15),
+                  color: tierColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: tierColor.withOpacity(0.5)),
+                  border: Border.all(color: tierColor.withValues(alpha: 0.5)),
                 ),
                 child: Text(
                   abc,
@@ -307,9 +310,9 @@ class CompoundProfileCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                 decoration: BoxDecoration(
-                  color: tierColor.withOpacity(0.1),
+                  color: tierColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(3),
-                  border: Border.all(color: tierColor.withOpacity(0.4)),
+                  border: Border.all(color: tierColor.withValues(alpha: 0.4)),
                 ),
                 child: Text(
                   noteTier,
@@ -427,7 +430,7 @@ class CompoundProfileCard extends StatelessWidget {
               child: Container(
                 height: 5,
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.7),
+                  color: color.withValues(alpha: 0.7),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -448,10 +451,10 @@ class BlendProfilePanel extends StatelessWidget {
   final List<double> moleFractions;
 
   const BlendProfilePanel({
-    Key? key,
+    super.key,
     required this.compounds,
     required this.moleFractions,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -521,10 +524,10 @@ class AbcWheelWidget extends StatelessWidget {
   final List<double> moleFractions;
 
   const AbcWheelWidget({
-    Key? key,
+    super.key,
     required this.compounds,
     required this.moleFractions,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -659,7 +662,7 @@ class AbcWheelWidget extends StatelessWidget {
                           child: Container(
                             height: 6,
                             decoration: BoxDecoration(
-                              color: AppTheme.green400.withOpacity(0.7),
+                              color: AppTheme.green400.withValues(alpha: 0.7),
                               borderRadius: BorderRadius.circular(2),
                             ),
                           ),

@@ -10,8 +10,6 @@
 //     future recommendation / generative perfumery AI.
 // ============================================================
 
-import 'dart:convert';
-import 'package:askreatif_app/Compound.dart';
 
 // ── Formula Record ─────────────────────────────────────────
 class FormulaRecord {

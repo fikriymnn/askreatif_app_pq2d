@@ -8,7 +8,7 @@
 // ============================================================
 
 import 'dart:math';
-import 'package:askreatif_app/Compound.dart';
+import 'package:askreatif_app/compound.dart';
 
 // ════════════════════════════════════════════════════════════
 // PHASE 4 — STEVENS' POWER LAW
@@ -46,7 +46,7 @@ List<double> intensityVector({
     for (int i = 0; i < compounds.length; i++)
       stevensIntensity(
         concentration: headspaceConc[i],
-        threshold: compounds[i].Thr,
+        threshold: compounds[i].thr,
         k: k,
         n: n,
       )

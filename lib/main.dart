@@ -1,5 +1,5 @@
-import 'package:askreatif_app/welcomePage.dart';
-import 'package:flutter/material.dart';
+import 'package:askreatif_app/welcome_page.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -8,6 +8,8 @@ void main() {
 }
 
 class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(

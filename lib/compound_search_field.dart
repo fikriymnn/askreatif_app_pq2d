@@ -7,9 +7,9 @@
 // (or a separate file and import it).
 // ============================================================
 
-import 'package:flutter/material.dart';
-import 'package:askreatif_app/Compound.dart';
-import 'package:askreatif_app/colorTheme.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:askreatif_app/compound.dart';
+import 'package:askreatif_app/color_theme.dart';
 
 class CompoundSearchField extends StatefulWidget {
   final int index;
@@ -18,12 +18,12 @@ class CompoundSearchField extends StatefulWidget {
   final ValueChanged<String> onSelected;
 
   const CompoundSearchField({
-    Key? key,
+    super.key,
     required this.index,
     required this.selectedValue,
     required this.controller,
     required this.onSelected,
-  }) : super(key: key);
+  });
 
   @override
   State<CompoundSearchField> createState() => _CompoundSearchFieldState();
@@ -110,7 +110,7 @@ class _CompoundSearchFieldState extends State<CompoundSearchField> {
                         border: Border.all(color: AppTheme.border),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.5),
+                            color: Colors.black.withValues(alpha: 0.5),
                             blurRadius: 12,
                             offset: const Offset(0, 4),
                           ),
@@ -252,9 +252,9 @@ class _DropdownItemState extends State<_DropdownItem> {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           color:
               widget.isSelected
-                  ? AppTheme.green900.withOpacity(0.6)
+                  ? AppTheme.green900.withValues(alpha: 0.6)
                   : _hovered
-                  ? AppTheme.green900.withOpacity(0.3)
+                  ? AppTheme.green900.withValues(alpha: 0.3)
                   : Colors.transparent,
           child: Row(
             children: [

@@ -8,7 +8,7 @@
 // ============================================================
 
 import 'dart:math';
-import 'package:askreatif_app/Compound.dart';
+import 'package:askreatif_app/compound.dart';
 
 // ── Default densities (g/mL) at 25 °C ────────────────────
 const Map<String, double> _defaultDensities = {
@@ -69,7 +69,7 @@ class FormulationEntry {
   final double volumeMl; // mL in batch
   final double concentrationPct; // w/w percent (0–100)
   final double density; // g/mL
-  final double MW;
+  final double mw;
 
   const FormulationEntry({
     required this.name,
@@ -80,7 +80,7 @@ class FormulationEntry {
     required this.volumeMl,
     required this.concentrationPct,
     required this.density,
-    required this.MW,
+    required this.mw,
   });
 }
 
@@ -108,7 +108,7 @@ List<FormulationEntry> buildFormulation({
 
   // MW-weighted mass fractions: w_i ∝ x_i × MW_i
   final List<double> wMW = [
-    for (int i = 0; i < allComps.length; i++) allFractions[i] * allComps[i].MW,
+    for (int i = 0; i < allComps.length; i++) allFractions[i] * allComps[i].mw,
   ];
 
   double totalWMW = wMW.fold(0.0, (a, b) => a + b);
@@ -132,7 +132,7 @@ List<FormulationEntry> buildFormulation({
         volumeMl: volMl,
         concentrationPct: massFrac * 100.0,
         density: density,
-        MW: allComps[i].MW,
+        mw: allComps[i].mw,
       ),
     );
   }
@@ -239,8 +239,8 @@ double projectedLongevityHours({
 
   double kEff = 0.0;
   for (int i = 0; i < compounds.length; i++) {
-    final double psat = compounds[i].Psat;
-    final double mw = compounds[i].MW;
+    final double psat = compounds[i].psat;
+    final double mw = compounds[i].mw;
     if (psat <= 0 || mw <= 0) continue;
 
     // First-order evaporation constant from Graham-law model

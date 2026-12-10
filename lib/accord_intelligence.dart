@@ -13,8 +13,8 @@
 // ============================================================
 
 import 'dart:math';
-import 'package:askreatif_app/Compound.dart';
-import 'package:askreatif_app/Roi.dart';
+import 'package:askreatif_app/compound.dart';
+import 'package:askreatif_app/roi.dart';
 
 // ── Accord Archetype Definitions (unchanged) ──────────────
 class AccordProfile {
@@ -492,14 +492,16 @@ List<double> _moleFractionsAtTime({
   List<double> xt = List.filled(n, 0.0);
   for (int i = 0; i < n; i++) {
     final double k =
-        compounds[i].Psat > 0
-            ? alpha * compounds[i].Psat / sqrt(compounds[i].MW)
+        compounds[i].psat > 0
+            ? alpha * compounds[i].psat / sqrt(compounds[i].mw)
             : 1e-6;
     xt[i] = x0[i] * exp(-k * t);
   }
   double sum = xt.reduce((a, b) => a + b);
   if (sum < 1e-30) return List.filled(n, 1.0 / n);
-  for (int i = 0; i < n; i++) xt[i] /= sum;
+  for (int i = 0; i < n; i++) {
+    xt[i] /= sum;
+  }
   return xt;
 }
 

@@ -16,10 +16,9 @@
 // ============================================================
 
 import 'dart:math';
-import 'package:askreatif_app/Compound.dart';
-import 'package:askreatif_app/Evaporation.dart';
-import 'package:askreatif_app/PsychoOdor.dart';
-import 'package:askreatif_app/Roi.dart';
+import 'package:askreatif_app/compound.dart';
+import 'package:askreatif_app/evaporation.dart';
+import 'package:askreatif_app/psycho_odor.dart';
 
 // ── Continuous Note Score ─────────────────────────────────
 /// A compound can simultaneously contribute to multiple notes.
@@ -77,10 +76,10 @@ double _adaptationRate(Compound c) {
   // λ_adapt [h⁻¹]: empirically derived from psychophysics literature
   // High Psat → fast adaptation (top notes)
   // Low Psat → slow adaptation (base notes)
-  if (c.Psat >= 10.0) return 3.0; // top: full adapt ~20 min
-  if (c.Psat >= 1.0) return 1.2; // top-mid: ~50 min
-  if (c.Psat >= 0.1) return 0.5; // heart: ~2h
-  if (c.Psat >= 0.01) return 0.15; // heart-base: ~7h
+  if (c.psat >= 10.0) return 3.0; // top: full adapt ~20 min
+  if (c.psat >= 1.0) return 1.2; // top-mid: ~50 min
+  if (c.psat >= 0.1) return 0.5; // heart: ~2h
+  if (c.psat >= 0.01) return 0.15; // heart-base: ~7h
   return 0.05; // base: ~20h
 }
 
@@ -129,18 +128,18 @@ class UnifiedPerceptualState {
 /// Heart score: bell curve centered at log(Psat) = 0.0 (Psat~1)
 /// Base score:  logistic centered at log(Psat) = -1.5 (Psat~0.03)
 ContinuousNoteScore continuousNoteScore(Compound c) {
-  final double lp = log(c.Psat.clamp(1e-6, 1e6)) / ln10;
+  final double lp = log(c.psat.clamp(1e-6, 1e6)) / ln10;
 
   // Sigmoid functions
-  double _sig(double x, double center, double width) {
+  double sig(double x, double center, double width) {
     return 1.0 / (1.0 + exp(-(x - center) / width));
   }
 
   // Top: high Psat compounds
-  final double topScore = _sig(lp, 0.7, 0.6);
+  final double topScore = sig(lp, 0.7, 0.6);
 
   // Base: low Psat compounds
-  final double baseScore = 1.0 - _sig(lp, -1.2, 0.6);
+  final double baseScore = 1.0 - sig(lp, -1.2, 0.6);
 
   // Heart: bell curve (neither extreme)
   final double heartScore = (1.0 - topScore) * (1.0 - baseScore) * 2.5;

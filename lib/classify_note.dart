@@ -1,27 +1,23 @@
 import 'dart:math';
 
-import 'package:askreatif_app/Compound.dart';
-import 'package:askreatif_app/OctonaryPainter.dart';
-import 'package:askreatif_app/TernaryPainter.dart';
-import 'package:askreatif_app/AccordIntelligence.dart';
-import 'package:askreatif_app/ClimateModel.dart';
+import 'package:askreatif_app/compound.dart';
+import 'package:askreatif_app/octonary_painter.dart';
+import 'package:askreatif_app/ternary_painter.dart';
+import 'package:askreatif_app/accord_intelligence.dart';
+import 'package:askreatif_app/climate_model.dart';
 import 'package:askreatif_app/pw_roi_database.dart';
 import 'package:askreatif_app/pw_roi_integration.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // =========================================================
 // THEME (copy of AppTheme for use in classifyNote)
 // =========================================================
 class _T {
   static const Color bg = Color(0xFF0D2818);
-  static const Color bgSurface = Color(0xFF122B1D);
   static const Color bgCard = Color(0xFF173322);
   static const Color green900 = Color(0xFF1B5E20);
   static const Color green800 = Color(0xFF2E7D32);
-  static const Color green600 = Color(0xFF43A047);
   static const Color green400 = Color(0xFF66BB6A);
-  static const Color green200 = Color(0xFF81C784);
-  static const Color green100 = Color(0xFFA5D6A7);
   static const Color textPrimary = Color(0xFFF0F7F0);
   static const Color textSecondary = Color(0xFF8BAE8B);
   static const Color textMuted = Color(0xFF4D7A54);
@@ -33,7 +29,7 @@ Map<String, List<int>> groupNoteIndices(List<Compound> comps) {
   Map<String, List<int>> groups = {"Top": [], "Middle": [], "Base": []};
 
   for (int i = 0; i < comps.length; i++) {
-    double psat = comps[i].Psat;
+    double psat = comps[i].psat;
     if (psat > 1.0) {
       groups["Top"]!.add(i);
     } else if (psat > 0.01) {
@@ -46,7 +42,7 @@ Map<String, List<int>> groupNoteIndices(List<Compound> comps) {
   // === TAHAP 2: Fallback jika ada group yang kosong ===
   // Urutkan semua index berdasarkan Psat descending
   List<int> sortedByPsat = List.generate(comps.length, (i) => i);
-  sortedByPsat.sort((a, b) => comps[b].Psat.compareTo(comps[a].Psat));
+  sortedByPsat.sort((a, b) => comps[b].psat.compareTo(comps[a].psat));
 
   // Jika Top kosong → ambil senyawa dengan Psat tertinggi
   if (groups["Top"]!.isEmpty) {
@@ -80,7 +76,7 @@ Map<String, List<int>> groupNoteIndices(List<Compound> comps) {
     if (groups[donorGroup]!.length > 1) {
       // Ambil senyawa paling "tengah" dari donor group
       List<int> donorSorted = List.from(groups[donorGroup]!);
-      donorSorted.sort((a, b) => comps[b].Psat.compareTo(comps[a].Psat));
+      donorSorted.sort((a, b) => comps[b].psat.compareTo(comps[a].psat));
 
       // Dari Top ambil yang Psat-nya paling rendah (paling mendekati Middle)
       // Dari Base ambil yang Psat-nya paling tinggi (paling mendekati Middle)
@@ -103,9 +99,15 @@ Widget buildNotesAndTernary(
   final noteGroups = groupNoteIndices(selectedList);
 
   double topFrac = 0, middleFrac = 0, baseFrac = 0;
-  for (int i in noteGroups["Top"]!) topFrac += optimizedFractions[i];
-  for (int i in noteGroups["Middle"]!) middleFrac += optimizedFractions[i];
-  for (int i in noteGroups["Base"]!) baseFrac += optimizedFractions[i];
+  for (int i in noteGroups["Top"]!) {
+    topFrac += optimizedFractions[i];
+  }
+  for (int i in noteGroups["Middle"]!) {
+    middleFrac += optimizedFractions[i];
+  }
+  for (int i in noteGroups["Base"]!) {
+    baseFrac += optimizedFractions[i];
+  }
 
   double totalFrac = topFrac + middleFrac + baseFrac;
   if (totalFrac <= 0) totalFrac = 1.0;
@@ -249,9 +251,9 @@ Widget _buildNotesCard(
     return Container(
       padding: EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: bgColor.withOpacity(0.4),
+        color: bgColor.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: accentColor.withOpacity(0.2)),
+        border: Border.all(color: accentColor.withValues(alpha: 0.2)),
       ),
       child: Text(
         "$title\n—",
@@ -263,9 +265,9 @@ Widget _buildNotesCard(
   return Container(
     padding: EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: bgColor.withOpacity(0.5),
+      color: bgColor.withValues(alpha: 0.5),
       borderRadius: BorderRadius.circular(4),
-      border: Border.all(color: accentColor.withOpacity(0.3)),
+      border: Border.all(color: accentColor.withValues(alpha: 0.3)),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -279,7 +281,7 @@ Widget _buildNotesCard(
                 shape: BoxShape.circle,
                 color: accentColor,
                 boxShadow: [
-                  BoxShadow(color: accentColor.withOpacity(0.5), blurRadius: 4),
+                  BoxShadow(color: accentColor.withValues(alpha: 0.5), blurRadius: 4),
                 ],
               ),
             ),
@@ -301,7 +303,7 @@ Widget _buildNotesCard(
             margin: EdgeInsets.only(bottom: 8),
             padding: EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.15),
+              color: Colors.black.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(3),
             ),
             child: Column(
@@ -328,7 +330,7 @@ Widget _buildNotesCard(
                       value: ovValues[i].toStringAsExponential(2),
                     ),
                     SizedBox(width: 6),
-                    _DataBadge(label: 'Psat', value: '${comps[i].Psat}'),
+                    _DataBadge(label: 'Psat', value: '${comps[i].psat}'),
                   ],
                 ),
               ],
@@ -364,7 +366,7 @@ Widget buildOctonaryDiagram(
 ) {
   final noteGroups = groupNoteIndices(selectedList);
 
-  Color _colorForCompound(int idx) {
+  Color colorForCompound(int idx) {
     if (noteGroups["Top"]!.contains(idx)) return Color(0xFF43A047);
     if (noteGroups["Middle"]!.contains(idx)) return Color(0xFFAB47BC);
     return Color(0xFF8D6E63);
@@ -377,10 +379,10 @@ Widget buildOctonaryDiagram(
   for (String note in ["Top", "Middle", "Base"]) {
     for (int idx in noteGroups[note]!) {
       String name = selectedList[idx].name;
-      if (name.length > 12) name = name.substring(0, 10) + "..";
+      if (name.length > 12) name = "${name.substring(0, 10)}..";
       labels.add(name);
       rawOVs.add(ovValues[idx]);
-      colors.add(_colorForCompound(idx));
+      colors.add(colorForCompound(idx));
     }
   }
 
@@ -607,11 +609,11 @@ class _AccordDominantCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: _T.bgCard,
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: _T.green800.withOpacity(0.5)),
+        border: Border.all(color: _T.green800.withValues(alpha: 0.5)),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [_T.bgCard, _T.green900.withOpacity(0.3)],
+          colors: [_T.bgCard, _T.green900.withValues(alpha: 0.3)],
         ),
       ),
       child: Column(
@@ -658,7 +660,7 @@ class _AccordDominantCard extends StatelessWidget {
           Container(
             padding: EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.2),
+              color: Colors.black.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(3),
             ),
             child: Text(
@@ -751,7 +753,7 @@ class _HarmonyScoreCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        '${(score * 100).toStringAsFixed(0)}',
+                        (score * 100).toStringAsFixed(0),
                         style: TextStyle(
                           color: _harmonyColor,
                           fontSize: 22,
@@ -947,7 +949,7 @@ class _AccordBar extends StatelessWidget {
                     borderRadius: BorderRadius.circular(3),
                     boxShadow: [
                       BoxShadow(
-                        color: _roleColor.withOpacity(0.4),
+                        color: _roleColor.withValues(alpha: 0.4),
                         blurRadius: 4,
                       ),
                     ],
@@ -976,9 +978,9 @@ class _AccordBar extends StatelessWidget {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                 decoration: BoxDecoration(
-                  color: _roleColor.withOpacity(0.15),
+                  color: _roleColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(2),
-                  border: Border.all(color: _roleColor.withOpacity(0.4)),
+                  border: Border.all(color: _roleColor.withValues(alpha: 0.4)),
                 ),
                 child: Text(
                   _roleLabel(score.role),
@@ -1090,9 +1092,9 @@ class _InteractionChip extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(3),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Text(label, style: TextStyle(color: color, fontSize: 10)),
     );
@@ -1271,20 +1273,20 @@ class _TimelineCell extends StatelessWidget {
       child: Container(
         height: 22,
         decoration: BoxDecoration(
-          color: _cellColor.withOpacity(score.clamp(0.0, 1.0) * 0.7),
+          color: _cellColor.withValues(alpha: score.clamp(0.0, 1.0) * 0.7),
           borderRadius: BorderRadius.circular(2),
           border:
               score > 0.1
-                  ? Border.all(color: _cellColor.withOpacity(0.4))
+                  ? Border.all(color: _cellColor.withValues(alpha: 0.4))
                   : null,
         ),
         child:
             score > 0.1
                 ? Center(
                   child: Text(
-                    '${(score * 100).toStringAsFixed(0)}',
+                    (score * 100).toStringAsFixed(0),
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.8),
+                      color: Colors.white.withValues(alpha: 0.8),
                       fontSize: 8,
                       fontFamily: 'Courier',
                     ),
@@ -1500,9 +1502,9 @@ class _ClimateMetric extends StatelessWidget {
       margin: EdgeInsets.symmetric(horizontal: 3),
       padding: EdgeInsets.symmetric(vertical: 8, horizontal: 6),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
+        color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(3),
-        border: Border.all(color: color.withOpacity(0.2)),
+        border: Border.all(color: color.withValues(alpha: 0.2)),
       ),
       child: Column(
         children: [
@@ -1559,12 +1561,12 @@ class _LongevityBar extends StatelessWidget {
                   height: 4,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [barColor.withOpacity(0.6), barColor],
+                      colors: [barColor.withValues(alpha: 0.6), barColor],
                     ),
                     borderRadius: BorderRadius.circular(2),
                     boxShadow: [
                       BoxShadow(
-                        color: barColor.withOpacity(0.4),
+                        color: barColor.withValues(alpha: 0.4),
                         blurRadius: 4,
                       ),
                     ],
@@ -1660,9 +1662,9 @@ class _AccordRoleBadge extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
-        color: _color.withOpacity(0.12),
+        color: _color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(3),
-        border: Border.all(color: _color.withOpacity(0.35)),
+        border: Border.all(color: _color.withValues(alpha: 0.35)),
       ),
       child: Text(
         '${score.accord.icon} ${score.accord.name}',
@@ -1712,9 +1714,9 @@ class _FractionChip extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 14, vertical: 7),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
+        color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.4)),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
       child: Row(
         children: [
@@ -1744,7 +1746,7 @@ class _DataBadge extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.2),
+        color: Colors.black.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(2),
       ),
       child: RichText(
@@ -2054,9 +2056,9 @@ class _PwCompoundRow extends StatelessWidget {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: _noteColor.withOpacity(0.15),
+                  color: _noteColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(3),
-                  border: Border.all(color: _noteColor.withOpacity(0.4)),
+                  border: Border.all(color: _noteColor.withValues(alpha: 0.4)),
                 ),
                 child: Text(
                   noteState.classicNote.toUpperCase(),
@@ -2075,9 +2077,9 @@ class _PwCompoundRow extends StatelessWidget {
                 width: 24,
                 height: 24,
                 decoration: BoxDecoration(
-                  color: _impactColor.withOpacity(0.15),
+                  color: _impactColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: _impactColor.withOpacity(0.4)),
+                  border: Border.all(color: _impactColor.withValues(alpha: 0.4)),
                 ),
                 child: Center(
                   child: Text(
@@ -2164,7 +2166,7 @@ class _PwCompoundRow extends StatelessWidget {
                           borderRadius: BorderRadius.circular(3),
                           boxShadow: [
                             BoxShadow(
-                              color: _impactColor.withOpacity(0.4),
+                              color: _impactColor.withValues(alpha: 0.4),
                               blurRadius: 4,
                             ),
                           ],
@@ -2275,7 +2277,7 @@ class _PwCompoundRow extends StatelessWidget {
                           borderRadius: BorderRadius.circular(3),
                           boxShadow: [
                             BoxShadow(
-                              color: _T.green400.withOpacity(0.4),
+                              color: _T.green400.withValues(alpha: 0.4),
                               blurRadius: 4,
                             ),
                           ],
@@ -2316,7 +2318,7 @@ class _PwCompoundRow extends StatelessWidget {
               ),
               SizedBox(width: 12),
               Text(
-                'MW = ${compound.MW.toStringAsFixed(1)} g/mol',
+                'MW = ${compound.mw.toStringAsFixed(1)} g/mol',
                 style: TextStyle(
                   color: _T.textMuted,
                   fontSize: 10,
@@ -2325,7 +2327,7 @@ class _PwCompoundRow extends StatelessWidget {
               ),
               SizedBox(width: 12),
               Text(
-                'Psat = ${compound.Psat} kPa',
+                'Psat = ${compound.psat} kPa',
                 style: TextStyle(
                   color: _T.textMuted,
                   fontSize: 10,
@@ -2432,9 +2434,9 @@ class _LegBadge extends StatelessWidget {
         Container(
           padding: EdgeInsets.symmetric(horizontal: 5, vertical: 1),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.15),
+            color: color.withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(3),
-            border: Border.all(color: color.withOpacity(0.4)),
+            border: Border.all(color: color.withValues(alpha: 0.4)),
           ),
           child: Text(
             label,
@@ -2561,16 +2563,17 @@ MixtureRoiSummary computeMixtureRoiSummary({
 
   // Impact level from effective RI
   String impactLevel;
-  if (effectiveRI <= 10)
+  if (effectiveRI <= 10) {
     impactLevel = 'ULTRA HIGH';
-  else if (effectiveRI <= 50)
+  } else if (effectiveRI <= 50) {
     impactLevel = 'HIGH';
-  else if (effectiveRI <= 150)
+  } else if (effectiveRI <= 150) {
     impactLevel = 'MEDIUM';
-  else if (effectiveRI <= 500)
+  } else if (effectiveRI <= 500) {
     impactLevel = 'LOW';
-  else
+  } else {
     impactLevel = 'VERY LOW';
+  }
 
   return MixtureRoiSummary(
     totalPwRoi: totalRoi,
@@ -2627,11 +2630,11 @@ class _MixtureRoiSummaryCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: _T.bgCard,
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: _impactColor.withOpacity(0.4)),
+        border: Border.all(color: _impactColor.withValues(alpha: 0.4)),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [_T.bgCard, _impactColor.withOpacity(0.05)],
+          colors: [_T.bgCard, _impactColor.withValues(alpha: 0.05)],
         ),
       ),
       child: Column(
@@ -2655,9 +2658,9 @@ class _MixtureRoiSummaryCard extends StatelessWidget {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: _impactColor.withOpacity(0.12),
+                  color: _impactColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(3),
-                  border: Border.all(color: _impactColor.withOpacity(0.4)),
+                  border: Border.all(color: _impactColor.withValues(alpha: 0.4)),
                 ),
                 child: Text(
                   summary.impactLevel,
@@ -2832,7 +2835,7 @@ class _MixtureRoiSummaryCard extends StatelessWidget {
           Container(
             padding: EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.15),
+              color: Colors.black.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(3),
             ),
             child: Text(
@@ -2876,9 +2879,9 @@ class _RoiMetricBox extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
+        color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(3),
-        border: Border.all(color: color.withOpacity(0.2)),
+        border: Border.all(color: color.withValues(alpha: 0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2954,11 +2957,11 @@ class _GaugeRow extends StatelessWidget {
                   height: 7,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [color.withOpacity(0.6), color],
+                      colors: [color.withValues(alpha: 0.6), color],
                     ),
                     borderRadius: BorderRadius.circular(4),
                     boxShadow: [
-                      BoxShadow(color: color.withOpacity(0.35), blurRadius: 4),
+                      BoxShadow(color: color.withValues(alpha: 0.35), blurRadius: 4),
                     ],
                   ),
                 ),
@@ -3001,9 +3004,9 @@ class _AbcChip extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: col.withOpacity(0.1),
+        color: col.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(3),
-        border: Border.all(color: col.withOpacity(0.35)),
+        border: Border.all(color: col.withValues(alpha: 0.35)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

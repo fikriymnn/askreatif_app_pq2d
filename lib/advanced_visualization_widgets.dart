@@ -10,12 +10,12 @@
 // ============================================================
 
 import 'dart:math';
-import 'package:askreatif_app/AccordIntelligence.dart';
-import 'package:askreatif_app/Evaporation.dart';
-import 'package:askreatif_app/Roi.dart';
-import 'package:flutter/material.dart';
-import 'package:askreatif_app/Compound.dart';
-import 'package:askreatif_app/colorTheme.dart';
+import 'package:askreatif_app/accord_intelligence.dart';
+import 'package:askreatif_app/evaporation.dart';
+import 'package:askreatif_app/roi.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:askreatif_app/compound.dart';
+import 'package:askreatif_app/color_theme.dart';
 
 
 import 'ifra_safety.dart';
@@ -29,10 +29,10 @@ class EvolutionChartWidget extends StatefulWidget {
   final List<Compound> compounds;
 
   const EvolutionChartWidget({
-    Key? key,
+    super.key,
     required this.trajectory,
     required this.compounds,
-  }) : super(key: key);
+  });
 
   @override
   State<EvolutionChartWidget> createState() => _EvolutionChartWidgetState();
@@ -97,7 +97,7 @@ class _EvolutionChartWidgetState extends State<EvolutionChartWidget> {
                     activeTrackColor: AppTheme.green400,
                     inactiveTrackColor: AppTheme.border,
                     thumbColor: AppTheme.green400,
-                    overlayColor: AppTheme.green400.withOpacity(0.12),
+                    overlayColor: AppTheme.green400.withValues(alpha: 0.12),
                     thumbShape:
                         const RoundSliderThumbShape(enabledThumbRadius: 6),
                   ),
@@ -212,7 +212,7 @@ class _EvolutionCurvePainter extends CustomPainter {
 
     // Grid lines
     final Paint gridPaint = Paint()
-      ..color = AppTheme.border.withOpacity(0.4)
+      ..color = AppTheme.border.withValues(alpha: 0.4)
       ..strokeWidth = 0.5;
     for (int h in [2, 4, 8, 12, 24]) {
       final double x = tx(h.toDouble());
@@ -246,7 +246,7 @@ class _EvolutionCurvePainter extends CustomPainter {
 
     // Current-time vertical line
     final Paint tLine = Paint()
-      ..color = AppTheme.green400.withOpacity(0.7)
+      ..color = AppTheme.green400.withValues(alpha: 0.7)
       ..strokeWidth = 1.0
       ..style = PaintingStyle.stroke;
     final double cx = tx(currentT);
@@ -312,7 +312,7 @@ class _OvSnapshotBars extends StatelessWidget {
                           height: 8,
                           decoration: BoxDecoration(
                             color: palette[i % palette.length]
-                                .withOpacity(0.75),
+                                .withValues(alpha: 0.75),
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
@@ -347,7 +347,7 @@ class _OvSnapshotBars extends StatelessWidget {
 class AccordRadarWidget extends StatelessWidget {
   final List<AccordScore> scores;
 
-  const AccordRadarWidget({Key? key, required this.scores}) : super(key: key);
+  const AccordRadarWidget({super.key, required this.scores});
 
   @override
   Widget build(BuildContext context) {
@@ -449,7 +449,7 @@ class _RadarPainter extends CustomPainter {
 
     // Data polygon
     final Paint fillPaint = Paint()
-      ..color = AppTheme.green400.withOpacity(0.15)
+      ..color = AppTheme.green400.withValues(alpha: 0.15)
       ..style = PaintingStyle.fill;
     final Paint strokePaint = Paint()
       ..color = AppTheme.green400
@@ -494,7 +494,7 @@ class _RadarPainter extends CustomPainter {
 class SafetyAlertsPanel extends StatelessWidget {
   final List<SafetyAlert> alerts;
 
-  const SafetyAlertsPanel({Key? key, required this.alerts}) : super(key: key);
+  const SafetyAlertsPanel({super.key, required this.alerts});
 
   @override
   Widget build(BuildContext context) {
@@ -578,7 +578,7 @@ class SafetyAlertsPanel extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(3),
-        border: Border.all(color: border.withOpacity(0.4)),
+        border: Border.all(color: border.withValues(alpha: 0.4)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -605,10 +605,10 @@ class DynamicNoteBadgesWidget extends StatelessWidget {
   final List<Compound> compounds;
 
   const DynamicNoteBadgesWidget({
-    Key? key,
+    super.key,
     required this.notes,
     required this.compounds,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -641,9 +641,9 @@ class _NoteBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: col.withOpacity(0.1),
+        color: col.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(3),
-        border: Border.all(color: col.withOpacity(0.4)),
+        border: Border.all(color: col.withValues(alpha: 0.4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

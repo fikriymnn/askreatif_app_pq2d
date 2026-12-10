@@ -14,7 +14,7 @@
 // ============================================================
 
 import 'dart:math';
-import 'package:askreatif_app/Compound.dart';
+import 'package:askreatif_app/compound.dart';
 
 // ── Climate Conditions ────────────────────────────────────
 class ClimateCondition {
@@ -123,16 +123,17 @@ double _estimateDeltaHvap(double psatKpa, double mwGmol) {
   // Calibrated against NIST data for terpenoids, esters, alcohols
   // Range: ~30–80 kJ/mol for typical fragrance materials
   double dh = 50000.0; // default 50 kJ/mol
-  if (psatKpa >= 10.0)
+  if (psatKpa >= 10.0) {
     dh = 35000.0; // very volatile
-  else if (psatKpa >= 1.0)
+  } else if (psatKpa >= 1.0) {
     dh = 45000.0; // moderately volatile
-  else if (psatKpa >= 0.1)
+  } else if (psatKpa >= 0.1) {
     dh = 55000.0; // low volatility
-  else if (psatKpa >= 0.01)
+  } else if (psatKpa >= 0.01) {
     dh = 65000.0; // very low
-  else
+  } else {
     dh = 75000.0; // base note level
+  }
   // MW correction: larger molecules have higher ΔHvap
   dh *= (1.0 + 0.002 * (mwGmol - 150.0).clamp(-100.0, 200.0));
   return dh;
@@ -154,16 +155,16 @@ double climateEvaporationConstant({
   double alphaBase = 0.0012,
 }) {
   // Base constant (Graham's law model)
-  if (c.Psat <= 0) return 1e-6;
-  final double kBase = alphaBase * c.Psat / sqrt(c.MW);
+  if (c.psat <= 0) return 1e-6;
+  final double kBase = alphaBase * c.psat / sqrt(c.mw);
 
   // Temperature correction via Clausius-Clapeyron
   final double psatSkin = psatAtTemperature(
-    psatRef: c.Psat,
-    mw: c.MW,
+    psatRef: c.psat,
+    mw: c.mw,
     tC: climate.skinTempC,
   );
-  final double fTemp = psatSkin / c.Psat;
+  final double fTemp = psatSkin / c.psat;
 
   // Humidity correction: polar compounds (OH, COOH groups) are
   // retained more in humid conditions
@@ -211,9 +212,9 @@ double _skinRetentionFactor(Compound c) {
   // Base notes and high-MW compounds are adsorbed by skin/hair
   // Retention factor < 1 means slower effective evaporation
   // Based on octanol-water partitioning heuristics
-  if (c.MW > 250) return 0.4;
-  if (c.MW > 200 && c.Psat < 0.1) return 0.6;
-  if (c.MW > 150 && c.Psat < 0.05) return 0.75;
+  if (c.mw > 250) return 0.4;
+  if (c.mw > 200 && c.psat < 0.1) return 0.6;
+  if (c.mw > 150 && c.psat < 0.05) return 0.75;
   return 1.0;
 }
 
@@ -262,7 +263,7 @@ ClimatePerformanceReport evaluateClimatePerformance({
   // at t=5min normalized
   double projSum = 0.0;
   for (int i = 0; i < fragranceComps.length; i++) {
-    if (fragranceComps[i].Psat > 1.0) {
+    if (fragranceComps[i].psat > 1.0) {
       projSum += odorValues[i] * exp(-kValues[i] * (5.0 / 60.0));
     }
   }
@@ -292,12 +293,13 @@ ClimatePerformanceReport evaluateClimatePerformance({
 
   // Summary
   String summary = '${climate.name}: ';
-  if (longevity > 8)
+  if (longevity > 8) {
     summary += 'Excellent longevity. ';
-  else if (longevity > 4)
+  } else if (longevity > 4) {
     summary += 'Good longevity. ';
-  else
+  } else {
     summary += 'Short-lived. ';
+  }
 
   if (climate.ambientTempC > 30) {
     summary += 'Hot conditions amplify top notes and reduce drydown. ';

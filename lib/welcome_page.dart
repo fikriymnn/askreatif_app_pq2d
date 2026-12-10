@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
-import 'dart:math' as math;
-import 'package:askreatif_app/SolverPage.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:askreatif_app/solver_page.dart';
 
 class WelcomePage extends StatefulWidget {
+  const WelcomePage({super.key});
+
   @override
-  _WelcomePageState createState() => _WelcomePageState();
+  State<WelcomePage> createState() => _WelcomePageState();
 }
 
 class _WelcomePageState extends State<WelcomePage>
@@ -106,7 +107,7 @@ class _WelcomePageState extends State<WelcomePage>
                     decoration: BoxDecoration(
                       border: Border(
                         right: BorderSide(
-                          color: Color(0xFF4CAF50).withOpacity(0.2),
+                          color: Color(0xFF4CAF50).withValues(alpha: 0.2),
                           width: 1,
                         ),
                       ),
@@ -161,7 +162,7 @@ class _WelcomePageState extends State<WelcomePage>
                             'Health and Beauty',
                             style: TextStyle(
                               fontSize: 13,
-                              color: Colors.white.withOpacity(0.5),
+                              color: Colors.white.withValues(alpha: 0.5),
                               letterSpacing: 4,
                             ),
                           ),
@@ -172,7 +173,7 @@ class _WelcomePageState extends State<WelcomePage>
                           Container(
                             width: 80,
                             height: 1,
-                            color: Color(0xFF4CAF50).withOpacity(0.5),
+                            color: Color(0xFF4CAF50).withValues(alpha: 0.5),
                           ),
 
                           SizedBox(height: 48),
@@ -184,7 +185,7 @@ class _WelcomePageState extends State<WelcomePage>
                               fontFamily: 'Georgia',
                               fontSize: 32,
                               fontWeight: FontWeight.w400,
-                              color: Colors.white.withOpacity(0.9),
+                              color: Colors.white.withValues(alpha: 0.9),
                               height: 1.3,
                             ),
                           ),
@@ -193,7 +194,7 @@ class _WelcomePageState extends State<WelcomePage>
                             'Formulasikan parfum sempurna dengan\nkalkulator UNIFAC & Perfumery Octonary System(POS) canggih.',
                             style: TextStyle(
                               fontSize: 15,
-                              color: Colors.white.withOpacity(0.55),
+                              color: Colors.white.withValues(alpha: 0.55),
                               height: 1.7,
                               letterSpacing: 0.3,
                             ),
@@ -270,8 +271,8 @@ class _WelcomePageState extends State<WelcomePage>
                               onPressed: () {
                                 Navigator.of(context).pushReplacement(
                                   PageRouteBuilder(
-                                    pageBuilder: (_, anim, __) => SolverPage(),
-                                    transitionsBuilder: (_, anim, __, child) {
+                                    pageBuilder: (_, anim, _) => SolverPage(),
+                                    transitionsBuilder: (_, anim, _, child) {
                                       return FadeTransition(
                                         opacity: anim,
                                         child: child,
@@ -294,7 +295,7 @@ class _WelcomePageState extends State<WelcomePage>
                           'POS Calculator v2.0  ·  © ASKREATIF Essential Oil',
                           style: TextStyle(
                             fontSize: 11,
-                            color: Colors.white.withOpacity(0.25),
+                            color: Colors.white.withValues(alpha: 0.25),
                             letterSpacing: 1,
                           ),
                         ),
@@ -345,14 +346,14 @@ class __CTAButtonState extends State<_CTAButton> {
                 _hovered
                     ? [
                       BoxShadow(
-                        color: Color(0xFF2E7D32).withOpacity(0.5),
+                        color: Color(0xFF2E7D32).withValues(alpha: 0.5),
                         blurRadius: 20,
                         offset: Offset(0, 6),
                       ),
                     ]
                     : [],
             border: Border.all(
-              color: Color(0xFF4CAF50).withOpacity(_hovered ? 0.8 : 0.4),
+              color: Color(0xFF4CAF50).withValues(alpha: _hovered ? 0.8 : 0.4),
               width: 1,
             ),
           ),
@@ -413,14 +414,14 @@ class __FeatureCardState extends State<_FeatureCard> {
         decoration: BoxDecoration(
           color:
               _hovered
-                  ? Colors.white.withOpacity(0.08)
-                  : Colors.white.withOpacity(0.04),
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : Colors.white.withValues(alpha: 0.04),
           borderRadius: BorderRadius.circular(4),
           border: Border.all(
             color:
                 _hovered
-                    ? Color(0xFF4CAF50).withOpacity(0.4)
-                    : Colors.white.withOpacity(0.08),
+                    ? Color(0xFF4CAF50).withValues(alpha: 0.4)
+                    : Colors.white.withValues(alpha: 0.08),
             width: 1,
           ),
         ),
@@ -430,7 +431,7 @@ class __FeatureCardState extends State<_FeatureCard> {
             Container(
               padding: EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Color(0xFF2E7D32).withOpacity(0.4),
+                color: Color(0xFF2E7D32).withValues(alpha: 0.4),
                 borderRadius: BorderRadius.circular(3),
               ),
               child: Icon(widget.icon, color: Color(0xFF81C784), size: 18),
@@ -443,7 +444,7 @@ class __FeatureCardState extends State<_FeatureCard> {
                   Text(
                     widget.title,
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.9),
+                      color: Colors.white.withValues(alpha: 0.9),
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.5,
@@ -453,7 +454,7 @@ class __FeatureCardState extends State<_FeatureCard> {
                   Text(
                     widget.desc,
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.45),
+                      color: Colors.white.withValues(alpha: 0.45),
                       fontSize: 11,
                       height: 1.5,
                     ),
@@ -478,17 +479,17 @@ class _LogoWidget extends StatelessWidget {
         shape: BoxShape.circle,
         gradient: RadialGradient(
           colors: [
-            Color(0xFF2E7D32).withOpacity(0.6),
-            Color(0xFF1B5E20).withOpacity(0.3),
+            Color(0xFF2E7D32).withValues(alpha: 0.6),
+            Color(0xFF1B5E20).withValues(alpha: 0.3),
           ],
         ),
         border: Border.all(
-          color: Color(0xFF4CAF50).withOpacity(0.5),
+          color: Color(0xFF4CAF50).withValues(alpha: 0.5),
           width: 1.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: Color(0xFF2E7D32).withOpacity(0.4),
+            color: Color(0xFF2E7D32).withValues(alpha: 0.4),
             blurRadius: 24,
             spreadRadius: 4,
           ),
@@ -501,7 +502,7 @@ class _LogoWidget extends StatelessWidget {
             fontFamily: 'Georgia',
             fontSize: 28,
             fontWeight: FontWeight.w400,
-            color: Colors.white.withOpacity(0.95),
+            color: Colors.white.withValues(alpha: 0.95),
             fontStyle: FontStyle.italic,
           ),
         ),
@@ -556,7 +557,7 @@ class _LeafPatternPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final paint =
         Paint()
-          ..color = Color(0xFF4CAF50).withOpacity(0.04)
+          ..color = Color(0xFF4CAF50).withValues(alpha: 0.04)
           ..strokeWidth = 1
           ..style = PaintingStyle.stroke;
 
