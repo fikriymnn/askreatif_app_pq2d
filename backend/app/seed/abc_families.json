@@ -1,0 +1,158 @@
+[
+ {
+  "code": "A",
+  "name": "Aliphatic",
+  "description": "Fatty, waxy, soapy, clean",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ },
+ {
+  "code": "B",
+  "name": "iceBerg",
+  "description": "Cooling, mint, camphor, borneol",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ },
+ {
+  "code": "C",
+  "name": "Citrus",
+  "description": "Sour, sharp citrus",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ },
+ {
+  "code": "D",
+  "name": "Dairy",
+  "description": "Milky, cream, butter, cheese",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ },
+ {
+  "code": "E",
+  "name": "Edible",
+  "description": "Vegetable, nut, fish, meat",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ },
+ {
+  "code": "F",
+  "name": "Fruit",
+  "description": "Sweet & sour, berry to banana",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ },
+ {
+  "code": "G",
+  "name": "Green",
+  "description": "Cut grass, leaves, galbanum",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ },
+ {
+  "code": "H",
+  "name": "Herb",
+  "description": "Cool herbal, balancing",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ },
+ {
+  "code": "I",
+  "name": "Iris",
+  "description": "Violet, ionones, orris",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ },
+ {
+  "code": "J",
+  "name": "Jasmine",
+  "description": "Flowery, heady (see Narcotic)",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ },
+ {
+  "code": "K",
+  "name": "Konifer",
+  "description": "Pine, pine needle, juniper",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ },
+ {
+  "code": "L",
+  "name": "Linalool",
+  "description": "Fresh, crisp floral, chemical",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ },
+ {
+  "code": "M",
+  "name": "Muguet",
+  "description": "Lily of the valley, flowery green",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ },
+ {
+  "code": "N",
+  "name": "Narcotic",
+  "description": "Heavy, sweet white florals",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ },
+ {
+  "code": "O",
+  "name": "Orchid",
+  "description": "Aromatic, deep floral, salicylates",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ },
+ {
+  "code": "P",
+  "name": "Phenol",
+  "description": "Medicinal, honey, cresol",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ },
+ {
+  "code": "Q",
+  "name": "Queen (Oriental)",
+  "description": "Exotic resins, balsams",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ },
+ {
+  "code": "R",
+  "name": "Rose",
+  "description": "Damascena, tea rose, geranium",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ },
+ {
+  "code": "S",
+  "name": "Spice",
+  "description": "Warming, hot, clove, cinnamon, pepper",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ },
+ {
+  "code": "T",
+  "name": "Tar",
+  "description": "Smoke, burnt, asphalt",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ },
+ {
+  "code": "U",
+  "name": "Animal",
+  "description": "Urine-fecal, fur, indole, leather",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ },
+ {
+  "code": "V",
+  "name": "Vanilla",
+  "description": "Sweet, as if you can eat, notes",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ },
+ {
+  "code": "W",
+  "name": "Wood",
+  "description": "Cedar, sandal, vetivert, patchouli",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ },
+ {
+  "code": "X",
+  "name": "Musk",
+  "description": "Sexy, musky, sensual, skin-like",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ },
+ {
+  "code": "Y",
+  "name": "Yeast",
+  "description": "Mossy, fungal, marine, ozone",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ },
+ {
+  "code": "Z",
+  "name": "Zolvent",
+  "description": "Bases, solvents, additives",
+  "source": "PerfumersWorld — The ABCs of Perfumery, https://www.perfumersworld.com/material-by-abc.php"
+ }
+]

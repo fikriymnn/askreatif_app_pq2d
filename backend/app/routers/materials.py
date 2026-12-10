@@ -1,0 +1,75 @@
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from ..db import get_session
+from ..models import AbcFamily, Material
+from ..schemas import AbcFamilyOut, MaterialCreate, MaterialOut, MaterialUpdate
+
+router = APIRouter(tags=["materials"])
+
+
+@router.get("/abc-families", response_model=list[AbcFamilyOut])
+def list_families(db: Session = Depends(get_session)):
+    return db.scalars(select(AbcFamily).order_by(AbcFamily.code)).all()
+
+
+@router.get("/materials", response_model=list[MaterialOut])
+def list_materials(
+    q: str | None = Query(None, description="name contains"),
+    family: str | None = Query(None, min_length=1, max_length=1),
+    solvent: bool | None = None,
+    in_stock: bool | None = None,
+    db: Session = Depends(get_session),
+):
+    stmt = select(Material).order_by(Material.name)
+    if q:
+        stmt = stmt.where(Material.name.ilike(f"%{q}%"))
+    if family:
+        stmt = stmt.where(Material.abc_family == family.upper())
+    if solvent is not None:
+        stmt = stmt.where(Material.is_solvent == solvent)
+    if in_stock is not None:
+        stmt = stmt.where(Material.in_stock == in_stock)
+    return db.scalars(stmt).all()
+
+
+def _get(db: Session, material_id: int) -> Material:
+    m = db.get(Material, material_id)
+    if m is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "material not found")
+    return m
+
+
+def _check_family(db: Session, code: str | None) -> None:
+    if code is not None and db.get(AbcFamily, code) is None:
+        raise HTTPException(422, f"unknown ABC family '{code}'")
+
+
+@router.get("/materials/{material_id}", response_model=MaterialOut)
+def get_material(material_id: int, db: Session = Depends(get_session)):
+    return _get(db, material_id)
+
+
+@router.post("/materials", response_model=MaterialOut, status_code=status.HTTP_201_CREATED)
+def create_material(body: MaterialCreate, db: Session = Depends(get_session)):
+    if db.scalar(select(Material).where(Material.name == body.name)):
+        raise HTTPException(status.HTTP_409_CONFLICT, "a material with this name already exists")
+    _check_family(db, body.abc_family)
+    m = Material(**body.model_dump())
+    db.add(m)
+    db.commit()
+    db.refresh(m)
+    return m
+
+
+@router.patch("/materials/{material_id}", response_model=MaterialOut)
+def update_material(material_id: int, body: MaterialUpdate, db: Session = Depends(get_session)):
+    m = _get(db, material_id)
+    changes = body.model_dump(exclude_unset=True)
+    _check_family(db, changes.get("abc_family"))
+    for k, v in changes.items():
+        setattr(m, k, v)
+    db.commit()
+    db.refresh(m)
+    return m

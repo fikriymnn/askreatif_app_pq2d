@@ -1002,10 +1002,10 @@ final Map<String, Map<String, double?>> amn = {
 
   // Group 10: ACH (Aromatic CH)
   "ACH": {
-    "CH3": 61.63,
-    "CH2": 61.63,
-    "CH": 61.63,
-    "C": 61.63,
+    "CH3": 61.13,
+    "CH2": 61.13,
+    "CH": 61.13,
+    "C": 61.13,
     "CH2=CH": 38.81,
     "CH=CH": 38.81,
     "CH2=C": 38.81,
@@ -1113,10 +1113,10 @@ final Map<String, Map<String, double?>> amn = {
 
   // Group 11: AC (Aromatic C)
   "AC": {
-    "CH3": 61.63,
-    "CH2": 61.63,
-    "CH": 61.63,
-    "C": 61.63,
+    "CH3": 61.13,
+    "CH2": 61.13,
+    "CH": 61.13,
+    "C": 61.13,
     "CH2=CH": 38.81,
     "CH=CH": 38.81,
     "CH2=C": 38.81,

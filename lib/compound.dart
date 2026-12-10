@@ -26,8 +26,8 @@ final List<Compound> compounds = [
   Compound(
     name: "Geraniol",
     mw: 154.25,
-    psat: 2.67, // Using values closer to MATLAB
-    thr: 0.0000248,
+    psat: 2.67, // Pa — Mata et al., AIChE J 52 (2006) Table 5
+    thr: 0.0000248, // g/m³ — Mata et al., AIChE J 52 (2006) Table 5
     groups: {"CH3": 3, "CH2": 3, "CH=C": 2, "OH": 1},
   ),
   Compound(
@@ -61,8 +61,8 @@ final List<Compound> compounds = [
   Compound(
     name: "Vanillin",
     mw: 152.15,
-    psat: 0.016,
-    thr: 1.87e-7,
+    psat: 0.016, // Pa — Mata et al., AIChE J 52 (2006) Table 5
+    thr: 1.87e-7, // g/m³ — Mata et al., AIChE J 52 (2006) Table 5
     groups: {"ACH": 3, "AC": 2, "ACOH": 1, "CHO": 1, "CH3O": 1},
   ),
   Compound(
@@ -96,15 +96,15 @@ final List<Compound> compounds = [
   Compound(
     name: "Benzaldehyde",
     mw: 106.12,
-    psat: 0.8,
-    thr: 0.042,
+    psat: 106, // Pa — Mata et al., Ind Eng Chem Res 44 (2005) Table 1
+    thr: 1.99e-4, // g/m³ — Mata et al., Ind Eng Chem Res 44 (2005) Table 1
     groups: {"ACH": 5, "AC": 1, "CHO": 1},
   ),
   Compound(
     name: "Eugenol",
     mw: 164.2,
-    psat: 0.00985,
-    thr: 0.011,
+    psat: 1.3, // Pa — Mata et al., Ind Eng Chem Res 44 (2005) Table 1
+    thr: 8.06e-5, // g/m³ — Mata et al., Ind Eng Chem Res 44 (2005) Table 1
     groups: {"ACH": 3, "AC": 1, "ACOH": 1, "CH3O": 1, "ACCH2": 1, "CH2=CH": 1},
   ),
   Compound(
@@ -153,8 +153,8 @@ final List<Compound> compounds = [
   Compound(
     name: "Limonene",
     mw: 136.23,
-    psat: 2e2,
-    thr: 5.57e-5,
+    psat: 205, // Pa — Mata et al., AIChE J 52 (2006) Table 5
+    thr: 2.45e-3, // g/m³ — Mata et al., AIChE J 52 (2006) Table 5
     groups: {"CH3": 2, "CH2": 3, "CH": 1, "CH2=C": 1, "CH=C": 1},
   ),
   Compound(
@@ -288,8 +288,8 @@ final List<Compound> compounds = [
   Compound(
     name: "Linalool",
     mw: 154.25,
-    psat: 0.21e2,
-    thr: 3.78e-5,
+    psat: 31, // Pa — Mata et al., Ind Eng Chem Res 44 (2005) Table 1
+    thr: 3.72e-4, // g/m³ — Mata et al., Ind Eng Chem Res 44 (2005) Table 1
     groups: {"CH3": 3, "CH2": 2, "C": 1, "CH2=CH": 1, "CH=C": 1, "OH": 1},
   ),
   Compound(
@@ -338,8 +338,8 @@ final List<Compound> compounds = [
   Compound(
     name: "Ethanol",
     mw: 46.07,
-    psat: 7870, // Pa at 25 °C (was 0.727)
-    thr: 0.0533,
+    psat: 7270, // Pa — Mata et al., AIChE J 52 (2006) Table 5
+    thr: 5.53e-2, // g/m³ — Mata et al., AIChE J 52 (2006) Table 5
     groups: {"CH3": 1, "CH2": 1, "OH": 1},
   ),
   Compound(
