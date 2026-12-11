@@ -1,0 +1,193 @@
+import 'package:askreatif_app/consultant/api/api_client.dart';
+import 'package:askreatif_app/consultant/controller.dart';
+import 'package:askreatif_app/consultant/consultant_scope.dart';
+import 'package:askreatif_app/consultant/pages/consultant_shell.dart';
+import 'package:askreatif_app/consultant/pages/formula_page.dart';
+import 'package:askreatif_app/consultant/pages/new_session_page.dart';
+import 'package:askreatif_app/consultant/theme.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'fake_api.dart';
+
+Future<(FakeBackend, ConsultantController)> _pumpShell(WidgetTester tester, Size size) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final backend = FakeBackend();
+  final controller = ConsultantController(
+    clientFactory: (url) => ApiClient(url, httpClient: backend.client),
+  );
+  addTearDown(controller.dispose);
+  await tester.pumpWidget(MaterialApp(home: ConsultantShell(controller: controller)));
+  await tester.pumpAndSettle();
+  return (backend, controller);
+}
+
+void main() {
+  testWidgets('phone: empty sessions, then catalogue lists materials', (tester) async {
+    await _pumpShell(tester, const Size(390, 844));
+    expect(find.text('Belum ada sesi'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
+
+    await tester.tap(find.text('Katalog'));
+    await tester.pumpAndSettle();
+    expect(find.text('Limonene'), findsOneWidget);
+    expect(find.text('Ethanol'), findsNothing); // solvents behind the chip
+
+    await tester.ensureVisible(find.text('V · Vanilla'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('V · Vanilla'));
+    await tester.pumpAndSettle();
+    expect(find.text('Vanillin'), findsOneWidget);
+    expect(find.text('Limonene'), findsNothing);
+  });
+
+  testWidgets('tablet uses a navigation rail', (tester) async {
+    await _pumpShell(tester, const Size(1280, 800));
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+  });
+
+  testWidgets('material detail shows the cited source', (tester) async {
+    await _pumpShell(tester, const Size(1280, 800));
+    await tester.tap(find.text('Katalog').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Limonene'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mata et al. 2006'), findsOneWidget);
+    expect(find.text('Parchem'), findsOneWidget);
+  });
+
+  testWidgets('new session creates customer and consultation', (tester) async {
+    final (backend, _) = await _pumpShell(tester, const Size(1280, 900));
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(NewSessionPage), findsOneWidget);
+
+    // Fill the fields through their controllers (no test keyboard needed).
+    final name = find.byKey(const Key('session-name'));
+    final brief = find.byKey(const Key('session-brief'));
+    expect(name, findsOneWidget);
+    expect(brief, findsOneWidget);
+    tester.widget<TextFormField>(name).controller!.text = 'Rina';
+    tester.widget<TextFormField>(brief).controller!.text = 'manis dan elegan';
+    await tester.pump();
+    await tester.ensureVisible(find.text('V · Vanilla'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('V · Vanilla'));
+    await tester.pump();
+    await tester.tap(find.text('Mulai mencium bahan'));
+    await tester.pumpAndSettle();
+
+    expect(backend.customers.single['name'], 'Rina');
+    expect(backend.consultations.single['brief'], 'manis dan elegan');
+    expect(backend.consultations.single['suggested_families'], ['V']);
+    expect(find.text('Cium bahan'), findsOneWidget);
+    expect(find.text('Vanillin'), findsOneWidget);
+  });
+
+  testWidgets('settings: connection test reports success', (tester) async {
+    await _pumpShell(tester, const Size(1280, 800));
+    await tester.tap(find.text('Pengaturan').last);
+    await tester.pumpAndSettle();
+    expect(find.text('http://localhost:8000'), findsOneWidget);
+    await tester.tap(find.text('Tes koneksi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Terhubung ke http://localhost:8000'), findsOneWidget);
+  });
+
+  // Phone width with a tall viewport so the whole one-column page is built.
+  for (final size in const [Size(390, 1800), Size(1280, 900)]) {
+    testWidgets('formula: compute, recipe and save (${size.width.toInt()} px)', (tester) async {
+      final backend = await _pumpFormula(tester, size);
+      await tester.scrollUntilVisible(find.text('Belum dihitung'), 300, scrollable: find.byType(Scrollable).first);
+      expect(find.text('Belum dihitung'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Hitung komposisi'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hitung komposisi'));
+      await tester.pumpAndSettle();
+
+      final sent = backend.requests.lastWhere((r) => r.url.path.endsWith('/calc/solve')).body;
+      expect(sent, contains('"concentration_pct":18'));
+      expect(sent, contains('"volume_ml":50'));
+      expect(find.text('Resep'), findsOneWidget);
+      expect(find.text('timbang'), findsOneWidget); // Vanillin is solid
+      expect(find.textContaining('Bahan padat ditimbang'), findsOneWidget);
+      expect(find.text('Perkiraan dry-down'), findsOneWidget);
+      expect(find.text('Seimbang'), findsOneWidget);
+
+      // Changing an input marks the result stale.
+      // Results auto-scrolled into view; the inputs are above, maybe unbuilt.
+      await _reveal(tester, find.text('EDT 10%'));
+      await tester.tap(find.text('EDT 10%'));
+      await tester.pump();
+      expect(find.textContaining('Input berubah'), findsOneWidget);
+      await _reveal(tester, find.text('Hitung ulang'));
+      await tester.tap(find.text('Hitung ulang'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Input berubah'), findsNothing);
+
+      await _reveal(tester, find.text('Simpan formula'));
+      await tester.tap(find.text('Simpan formula'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Simpan'));
+      await tester.pumpAndSettle();
+      expect(backend.formulations, hasLength(1));
+      expect(backend.formulations.single['components'], hasLength(4));
+      expect(find.textContaining('Tersimpan'), findsOneWidget);
+    });
+  }
+
+  testWidgets('formula: role override is sent to the solver', (tester) async {
+    final backend = await _pumpFormula(tester, const Size(1280, 900));
+    await tester.tap(find.text('Top · auto').first); // Limonene
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Base').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hitung komposisi'));
+    await tester.pumpAndSettle();
+    final sent = backend.requests.lastWhere((r) => r.url.path.endsWith('/calc/solve')).body;
+    expect(sent, contains('"roles":{"1":"base"}'));
+  });
+}
+
+Future<FakeBackend> _pumpFormula(WidgetTester tester, Size size) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final backend = FakeBackend();
+  final controller = ConsultantController(
+    clientFactory: (url) => ApiClient(url, httpClient: backend.client),
+  );
+  addTearDown(controller.dispose);
+  controller.loadReferenceData();
+  await tester.pumpWidget(MaterialApp(
+    home: ConsultantScope(
+      controller: controller,
+      child: Theme(
+        data: consultantTheme(),
+        child: const FormulaPage(initialMaterialIds: [1, 2, 3]),
+      ),
+    ),
+  ));
+  await tester.pumpAndSettle();
+  return backend;
+}
+
+/// Brings [f] on screen in the page's main list, scrolling up or down as
+/// needed (ListView only builds children near the viewport).
+Future<void> _reveal(WidgetTester tester, Finder f) async {
+  final list = find.byType(Scrollable).first;
+  for (final delta in const [-300.0, 300.0]) {
+    if (f.evaluate().isNotEmpty) break;
+    try {
+      await tester.scrollUntilVisible(f, delta, scrollable: list, maxScrolls: 15);
+    } on StateError {
+      // not in this direction
+    }
+  }
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
+}

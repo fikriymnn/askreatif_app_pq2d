@@ -1,0 +1,883 @@
+import 'dart:math' as math;
+
+import 'package:askreatif_app/color_theme.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../api/api_client.dart';
+import '../api/models.dart';
+import '../consultant_scope.dart';
+import '../format.dart';
+import '../theme.dart';
+import '../widgets/common.dart';
+import 'order_actions.dart';
+import 'smelling_page.dart';
+
+/// Product strength presets (fragrance materials, mass % of the product).
+const concentrationPresets = <(String, double)>[
+  ('Extrait', 25),
+  ('EDP', 18),
+  ('EDT', 10),
+  ('EDC', 4),
+];
+
+const volumePresets = <double>[30, 50, 100];
+
+/// Step 3: any number of materials → solver v2 → recipe in grams and ml,
+/// odour balance, dry-down and warnings; then save and order.
+class FormulaPage extends StatefulWidget {
+  const FormulaPage({super.key, this.session, this.customer, this.initialMaterialIds = const []});
+
+  final Consultation? session;
+  final Customer? customer;
+  final List<int> initialMaterialIds;
+
+  @override
+  State<FormulaPage> createState() => _FormulaPageState();
+}
+
+class _FormulaPageState extends State<FormulaPage> {
+  late final List<int> _ids = [...widget.initialMaterialIds];
+  final Map<int, NoteRole> _roles = {};
+  int? _solventId;
+  double _concentration = 18;
+  double _volume = 50;
+  final Map<NoteRole, double> _weights = {NoteRole.top: 2, NoteRole.heart: 1, NoteRole.base: 1};
+  final _volumeCtl = TextEditingController(text: '50');
+
+  SolveResult? _result;
+  SolveRequest? _resultFor;
+  bool _computing = false;
+  String? _error;
+  Customer? _customer;
+  Formulation? _saved;
+  final _resultsKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _customer = widget.customer;
+    if (_customer == null && widget.session != null) _loadCustomer();
+  }
+
+  Future<void> _loadCustomer() async {
+    try {
+      final c = await ConsultantScope.read(context).api.customer(widget.session!.customerId);
+      if (mounted) setState(() => _customer = c);
+    } on ApiException {
+      // The name is only used for labels; the page still works without it.
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final solvents = ConsultantScope.of(context).solventMaterials;
+    if (_solventId == null && solvents.isNotEmpty) {
+      _solventId = solvents
+          .firstWhere((m) => m.name.toLowerCase() == 'ethanol', orElse: () => solvents.first)
+          .id;
+    }
+  }
+
+  @override
+  void dispose() {
+    _volumeCtl.dispose();
+    super.dispose();
+  }
+
+  SolveRequest? get _request {
+    if (_ids.length < 2 || _solventId == null) return null;
+    return SolveRequest(
+      fragranceIds: [..._ids],
+      solvents: [SolventPart(_solventId!)],
+      concentrationPct: _concentration,
+      volumeMl: _volume,
+      roles: {..._roles},
+      roleWeights: {..._weights},
+    );
+  }
+
+  bool get _stale {
+    final r = _request;
+    if (r == null || _resultFor == null) return _result != null;
+    return _key(r) != _key(_resultFor!);
+  }
+
+  static String _key(SolveRequest r) => r.toJson().toString();
+
+  void _changed(VoidCallback fn) => setState(() {
+        fn();
+        _saved = null;
+      });
+
+  Future<void> _compute() async {
+    final req = _request;
+    if (req == null) return;
+    setState(() {
+      _computing = true;
+      _error = null;
+    });
+    try {
+      final res = await ConsultantScope.read(context).api.solve(req);
+      if (!mounted) return;
+      setState(() {
+        _result = res;
+        _resultFor = req;
+      });
+      // On one-column layouts the results sit below the inputs: bring them
+      // into view so the consultant sees that something happened.
+      if (windowSizeOf(context) != WindowSize.expanded) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final ctx = _resultsKey.currentContext;
+          if (ctx != null && ctx.mounted) {
+            Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic);
+          }
+        });
+      }
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _computing = false);
+    }
+  }
+
+  Future<void> _addMaterials() async {
+    final picked = await pickMaterials(context, exclude: {..._ids}, title: 'Tambah bahan ke formula');
+    if (picked.isNotEmpty) _changed(() => _ids.addAll(picked));
+  }
+
+  Future<void> _save() async {
+    final req = _resultFor;
+    if (req == null) return;
+    final api = ConsultantScope.read(context).api;
+    final name = await _askName();
+    if (name == null || !mounted) return;
+    try {
+      final f = await api.createFormulation(req, name: name, consultationId: widget.session?.id);
+      if (!mounted) return;
+      setState(() => _saved = f);
+      showInfo(context, 'Formula “${f.name}” disimpan');
+    } on ApiException catch (e) {
+      if (mounted) showError(context, e);
+    }
+  }
+
+  Future<String?> _askName() {
+    final who = _customer?.name;
+    final ctl = TextEditingController(text: '${who ?? 'Formula'} · ${fmtDate(DateTime.now())}');
+    return showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Simpan formula'),
+        content: TextField(
+          controller: ctl,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Nama formula', border: OutlineInputBorder()),
+          onSubmitted: (v) => Navigator.of(context).pop(v.trim().isEmpty ? null : v.trim()),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Batal')),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(ctl.text.trim().isEmpty ? null : ctl.text.trim()),
+            child: const Text('Simpan'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _order() async {
+    final f = _saved;
+    final customer = _customer;
+    if (f == null || customer == null) return;
+    final order = await showCreateOrderDialog(
+      context,
+      customer: customer,
+      formulation: f,
+      volumeMl: _volume,
+      concentrationPct: _concentration,
+    );
+    if (order != null && mounted) {
+      showInfo(context, 'Order #${order.id} dibuat — lihat di tab Order');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final size = windowSizeOf(context);
+    final inputs = _Inputs(state: this);
+    final results = _ResultsPane(key: _resultsKey, state: this);
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: AppTheme.bg,
+        surfaceTintColor: Colors.transparent,
+        title: Text(_customer == null ? 'Susun formula' : 'Formula · ${_customer!.name}'),
+      ),
+      body: size == WindowSize.expanded
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 420,
+                  child: ListView(padding: const EdgeInsets.fromLTRB(24, 12, 12, 24), children: [inputs]),
+                ),
+                const VerticalDivider(width: 1, color: AppTheme.border),
+                Expanded(
+                  child: ListView(padding: const EdgeInsets.fromLTRB(12, 12, 24, 24), children: [results]),
+                ),
+              ],
+            )
+          : PageFrame(
+              maxWidth: 760,
+              child: ListView(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                children: [inputs, const SizedBox(height: 16), results, const SizedBox(height: 24)],
+              ),
+            ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- inputs
+class _Inputs extends StatelessWidget {
+  const _Inputs({required this.state});
+
+  final _FormulaPageState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = state;
+    final c = ConsultantScope.of(context);
+    final byId = c.materialById;
+    final solvents = c.solventMaterials;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionCard(
+          title: 'Bahan',
+          subtitle: '${s._ids.length} bahan · minimal 2',
+          trailing: IconButton.filledTonal(
+            tooltip: 'Tambah bahan',
+            onPressed: s._addMaterials,
+            icon: const Icon(Icons.add),
+          ),
+          padding: const EdgeInsets.fromLTRB(16, 16, 8, 8),
+          child: s._ids.isEmpty
+              ? const Padding(
+                  padding: EdgeInsets.only(bottom: 8, right: 8),
+                  child: Text(
+                    'Tambahkan bahan dari katalog, atau mulai dari bahan yang disukai pelanggan.',
+                    style: TextStyle(color: AppTheme.textSecondary),
+                  ),
+                )
+              : Column(
+                  children: [
+                    for (final id in s._ids)
+                      if (byId[id] case final m?)
+                        _IngredientRow(
+                          material: m,
+                          role: s._roles[id],
+                          onRole: (r) => s._changed(() => r == null ? s._roles.remove(id) : s._roles[id] = r),
+                          onRemove: () => s._changed(() {
+                            s._ids.remove(id);
+                            s._roles.remove(id);
+                          }),
+                        ),
+                  ],
+                ),
+        ),
+        const SizedBox(height: 12),
+        SectionCard(
+          title: 'Produk',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Konsentrasi', style: TextStyle(color: AppTheme.textSecondary)),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final (label, pct) in concentrationPresets)
+                    ChoiceChip(
+                      label: Text('$label ${fmtNum(pct, digits: 0)}%'),
+                      selected: s._concentration == pct,
+                      onSelected: (_) => s._changed(() => s._concentration = pct),
+                    ),
+                ],
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Slider(
+                      value: s._concentration,
+                      min: 2,
+                      max: 40,
+                      divisions: 38,
+                      label: fmtPct(s._concentration, digits: 0),
+                      onChanged: (v) => s._changed(() => s._concentration = v.roundToDouble()),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 48,
+                    child: Text(fmtPct(s._concentration, digits: 0), textAlign: TextAlign.end),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              const Text('Volume botol', style: TextStyle(color: AppTheme.textSecondary)),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final v in volumePresets)
+                          ChoiceChip(
+                            label: Text('${fmtNum(v, digits: 0)} ml'),
+                            selected: s._volume == v,
+                            onSelected: (_) => s._changed(() {
+                              s._volume = v;
+                              s._volumeCtl.text = fmtNum(v, digits: 0);
+                            }),
+                          ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(
+                    width: 96,
+                    child: TextField(
+                      controller: s._volumeCtl,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      textAlign: TextAlign.end,
+                      decoration: const InputDecoration(suffixText: 'ml', isDense: true, border: OutlineInputBorder()),
+                      onChanged: (t) {
+                        final v = double.tryParse(t.replaceAll(',', '.'));
+                        if (v != null && v > 0 && v <= 5000) s._changed(() => s._volume = v);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              if (solvents.length > 1) ...[
+                const SizedBox(height: 16),
+                const Text('Pelarut', style: TextStyle(color: AppTheme.textSecondary)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final m in solvents)
+                      ChoiceChip(
+                        label: Text(m.name),
+                        selected: s._solventId == m.id,
+                        onSelected: (_) => s._changed(() => s._solventId = m.id),
+                      ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Material(
+          color: AppTheme.bgCard,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: const BorderSide(color: AppTheme.border),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Theme(
+            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+            child: ExpansionTile(
+              title: const Text('Bobot peran'),
+              subtitle: Text(
+                'Top ${fmtNum(s._weights[NoteRole.top]!, digits: 1)} : '
+                'Heart ${fmtNum(s._weights[NoteRole.heart]!, digits: 1)} : '
+                'Base ${fmtNum(s._weights[NoteRole.base]!, digits: 1)}',
+                style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+              ),
+              childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              children: [
+                const Text(
+                  'Target OV relatif tiap peran. 2 : 1 : 1 artinya top note dibuat dua kali lebih '
+                  'tercium daripada heart dan base saat baru disemprot.',
+                  style: TextStyle(fontSize: 12, color: AppTheme.textSecondary, height: 1.4),
+                ),
+                for (final r in NoteRole.values)
+                  Row(
+                    children: [
+                      SizedBox(width: 56, child: Text(r.label, style: TextStyle(color: roleColor(r.api)))),
+                      Expanded(
+                        child: Slider(
+                          value: s._weights[r]!,
+                          min: 0.5,
+                          max: 4,
+                          divisions: 7,
+                          label: fmtNum(s._weights[r]!, digits: 1),
+                          onChanged: (v) => s._changed(() => s._weights[r] = v),
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        FilledButton.icon(
+          onPressed: s._request == null || s._computing ? null : s._compute,
+          icon: s._computing
+              ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.calculate_outlined),
+          label: Text(s._result == null ? 'Hitung komposisi' : 'Hitung ulang'),
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+        ),
+      ],
+    );
+  }
+}
+
+class _IngredientRow extends StatelessWidget {
+  const _IngredientRow({required this.material, required this.role, required this.onRole, required this.onRemove});
+
+  final Ingredient material;
+  final NoteRole? role;
+  final ValueChanged<NoteRole?> onRole;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final effective = role ?? material.effectiveRole;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          FamilyBadge(code: material.abcFamily),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(material.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
+          // String values: a null item would count as "menu cancelled".
+          PopupMenuButton<String>(
+            tooltip: 'Peran',
+            initialValue: role?.api ?? 'auto',
+            onSelected: (v) => onRole(NoteRole.parse(v)),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'auto',
+                child: Text('Otomatis (${material.effectiveRole.label})'),
+              ),
+              for (final r in NoteRole.values) PopupMenuItem(value: r.api, child: Text(r.label)),
+            ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+              child: RoleChip(role: effective, auto: role == null && material.noteRole == null),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Hapus',
+            visualDensity: VisualDensity.compact,
+            onPressed: onRemove,
+            icon: const Icon(Icons.close, size: 18, color: AppTheme.textSecondary),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// --------------------------------------------------------------- results
+class _ResultsPane extends StatelessWidget {
+  const _ResultsPane({super.key, required this.state});
+
+  final _FormulaPageState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = state;
+    final r = s._result;
+    if (s._error != null) {
+      return NoticeBox(text: s._error!, icon: Icons.error_outline, color: const Color(0xFFE57373));
+    }
+    if (r == null) {
+      return const SectionCard(
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 24),
+          child: MessagePanel(
+            icon: Icons.science_outlined,
+            title: 'Belum dihitung',
+            message: 'Pilih bahan, konsentrasi dan volume, lalu tekan “Hitung komposisi”. '
+                'Hasilnya resep dalam gram dan ml, keseimbangan bau, dan perkiraan dry-down.',
+          ),
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (s._stale) ...[
+          NoticeBox(
+            text: 'Input berubah sejak perhitungan terakhir. Tekan “Hitung ulang” agar resep sesuai.',
+            icon: Icons.update,
+          ),
+          const SizedBox(height: 12),
+        ],
+        _Summary(result: r),
+        const SizedBox(height: 12),
+        for (final w in r.warnings) ...[NoticeBox(text: w), const SizedBox(height: 8)],
+        _Recipe(result: r),
+        const SizedBox(height: 12),
+        _OdourBalance(result: r),
+        if (r.dryDown.isNotEmpty) ...[const SizedBox(height: 12), _DryDown(result: r)],
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          alignment: WrapAlignment.end,
+          children: [
+            if (s._saved == null)
+              FilledButton.icon(
+                onPressed: s._stale ? null : s._save,
+                icon: const Icon(Icons.save_outlined),
+                label: const Text('Simpan formula'),
+              )
+            else ...[
+              OutlinedButton.icon(
+                onPressed: null,
+                icon: const Icon(Icons.check),
+                label: Text('Tersimpan · ${s._saved!.name}'),
+              ),
+              FilledButton.icon(
+                onPressed: s._customer == null ? null : s._order,
+                icon: const Icon(Icons.shopping_bag_outlined),
+                label: const Text('Buat order'),
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _Summary extends StatelessWidget {
+  const _Summary({required this.result});
+
+  final SolveResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = result;
+    final tiles = [
+      ('Konsentrasi', fmtPct(r.concentrationPct), 'bahan wangi / total berat'),
+      ('Isi', r.volumeMl == null ? '—' : fmtMl(r.volumeMl!), 'total ${fmtGram(r.batchGram)}'),
+      (
+        'Densitas campuran',
+        r.mixtureDensityGMl == null ? '—' : '${fmtNum(r.mixtureDensityGMl!, digits: 3)} g/mL',
+        'perkiraan',
+      ),
+      (
+        'Keseimbangan',
+        r.converged ? 'Seimbang' : 'Belum seimbang',
+        'skor ${fmtNum(r.ovBalance, digits: 2)} (0 = tepat target)',
+      ),
+    ];
+    return LayoutBuilder(
+      builder: (context, box) {
+        final cols = box.maxWidth >= 640 ? 4 : 2;
+        final w = (box.maxWidth - (cols - 1) * 10) / cols;
+        return Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            for (final (label, value, hint) in tiles)
+              Container(
+                width: w,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppTheme.bgCard,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: label == 'Keseimbangan' && !r.converged
+                        ? const Color(0xFFFFCA28).withValues(alpha: 0.5)
+                        : AppTheme.border,
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                    const SizedBox(height: 4),
+                    Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 2),
+                    Text(hint, style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _Recipe extends StatelessWidget {
+  const _Recipe({required this.result});
+
+  final SolveResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = [...result.fragrances]..sort((a, b) => b.massGram.compareTo(a.massGram));
+    final all = [...rows, ...result.solvents];
+    final concentrateG = rows.fold<double>(0, (a, c) => a + c.massGram);
+    return SectionCard(
+      title: 'Resep',
+      subtitle: 'Timbang bahan wangi dulu (konsentrat ${fmtGram(concentrateG)}), lalu tambahkan pelarut',
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: Column(
+        children: [
+          const Padding(
+            padding: EdgeInsets.only(bottom: 6),
+            child: Row(
+              children: [
+                Expanded(child: Text('Bahan', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary))),
+                SizedBox(
+                  width: 84,
+                  child: Text('Gram', textAlign: TextAlign.end, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                ),
+                SizedBox(
+                  width: 84,
+                  child: Text('ml', textAlign: TextAlign.end, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                ),
+              ],
+            ),
+          ),
+          for (final c in all)
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppTheme.border))),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(c.name, style: TextStyle(fontWeight: c.isSolvent ? FontWeight.w400 : FontWeight.w600)),
+                        if (c.role != null) RoleChip(role: c.role!),
+                        if (c.isSolvent)
+                          const Text('pelarut', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                      ],
+                    ),
+                  ),
+                  SizedBox(
+                    width: 84,
+                    child: Text(
+                      fmtGram(c.massGram),
+                      textAlign: TextAlign.end,
+                      style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 84,
+                    child: Text(
+                      c.volumeMl != null ? fmtMl(c.volumeMl!) : (c.isSolid ? 'timbang' : '—'),
+                      textAlign: TextAlign.end,
+                      style: TextStyle(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                        color: c.volumeMl == null ? AppTheme.textSecondary : null,
+                        fontStyle: c.volumeMl == null ? FontStyle.italic : null,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Odour value per material against its role target, as a share of the
+/// strongest one (log scale, because OVs span orders of magnitude).
+class _OdourBalance extends StatelessWidget {
+  const _OdourBalance({required this.result});
+
+  final SolveResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = result.fragrances;
+    final weighted = [for (final c in rows) c.odorValue / (c.targetWeight ?? 1)];
+    final logs = [for (final v in weighted) math.log(math.max(v, 1e-6))];
+    final maxLog = logs.reduce(math.max);
+    final minLog = math.min(logs.reduce(math.min), maxLog - 1);
+    return SectionCard(
+      title: 'Keseimbangan bau saat disemprot',
+      subtitle: 'Panjang batang = OV ÷ bobot peran. Sama panjang berarti tepat target.',
+      child: Column(
+        children: [
+          for (var i = 0; i < rows.length; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 140,
+                    child: Text(rows[i].name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ),
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        value: ((logs[i] - minLog) / (maxLog - minLog)).clamp(0.03, 1.0),
+                        minHeight: 10,
+                        backgroundColor: AppTheme.bgCardHover,
+                        color: roleColor(rows[i].role?.api ?? 'heart'),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 64,
+                    child: Text(
+                      fmtOv(rows[i].odorValue),
+                      textAlign: TextAlign.end,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: rows[i].odorValue < 1 ? const Color(0xFFE57373) : AppTheme.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Which materials lead at each moment of the dry-down.
+class _DryDown extends StatelessWidget {
+  const _DryDown({required this.result});
+
+  final SolveResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final names = {for (final c in result.fragrances) c.name};
+    final roleOf = {for (final c in result.fragrances) c.name: c.role};
+    return SectionCard(
+      title: 'Perkiraan dry-down',
+      subtitle: 'Bahan yang paling tercium di kulit/blotter seiring waktu (model penguapan, bukan pengukuran)',
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final horizontal = box.maxWidth >= 620;
+          final steps = [
+            for (final step in result.dryDown)
+              _DryDownStepView(
+                step: step,
+                fragranceNames: names,
+                roleOf: roleOf,
+                width: horizontal ? (box.maxWidth - 8 * (result.dryDown.length - 1)) / result.dryDown.length : null,
+              ),
+          ];
+          if (horizontal) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < steps.length; i++) ...[if (i > 0) const SizedBox(width: 8), steps[i]],
+              ],
+            );
+          }
+          return Column(
+            children: [
+              for (var i = 0; i < steps.length; i++) ...[if (i > 0) const SizedBox(height: 8), steps[i]],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _DryDownStepView extends StatelessWidget {
+  const _DryDownStepView({required this.step, required this.fragranceNames, required this.roleOf, this.width});
+
+  final DryDownStep step;
+  final Set<String> fragranceNames;
+  final Map<String, NoteRole?> roleOf;
+  final double? width;
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = step.odorValues.entries
+        .where((e) => fragranceNames.contains(e.key) && e.value >= 1)
+        .toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final top = entries.take(3).toList();
+    final total = entries.fold<double>(0, (a, e) => a + e.value);
+    final solventLeads = !fragranceNames.contains(step.dominant);
+    return Container(
+      width: width,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppTheme.bgSurface,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(step.label, style: const TextStyle(fontWeight: FontWeight.w700)),
+              const Spacer(),
+              Text(
+                'sisa ${fmtPct(step.remainingMassPct, digits: 0)}',
+                style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (solventLeads)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text(
+                '${step.dominant} masih dominan',
+                style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary, fontStyle: FontStyle.italic),
+              ),
+            ),
+          if (top.isEmpty)
+            const Text('Hampir tidak tercium', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary))
+          else
+            for (final e in top)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(e.key, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
+                    const SizedBox(height: 3),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(3),
+                      child: LinearProgressIndicator(
+                        value: total == 0 ? 0 : e.value / total,
+                        minHeight: 6,
+                        backgroundColor: AppTheme.bgCardHover,
+                        color: roleColor(roleOf[e.key]?.api ?? 'heart'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+}

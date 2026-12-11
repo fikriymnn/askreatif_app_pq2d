@@ -38,6 +38,8 @@ dependencies:
   dropdown_search: ^7.0.0
 
   material_ui: ^1.13.0
+  http: ^1.2.0
+  shared_preferences: ^2.3.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

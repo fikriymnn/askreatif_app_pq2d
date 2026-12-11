@@ -1,0 +1,175 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+/// In-memory stand-in for the FastAPI backend, enough for widget tests.
+class FakeBackend {
+  final requests = <http.Request>[];
+  final customers = <Map<String, dynamic>>[];
+  final consultations = <Map<String, dynamic>>[];
+  final orders = <Map<String, dynamic>>[];
+  final formulations = <Map<String, dynamic>>[];
+
+  static const families = [
+    {'code': 'C', 'name': 'Citrus', 'description': 'Segar jeruk', 'source': 'PerfumersWorld ABC'},
+    {'code': 'V', 'name': 'Vanilla', 'description': 'Manis vanila', 'source': 'PerfumersWorld ABC'},
+    {'code': 'W', 'name': 'Woody', 'description': 'Kayu', 'source': 'PerfumersWorld ABC'},
+  ];
+
+  static Map<String, dynamic> material(int id, String name, String? family, double psat,
+          {bool solvent = false, String state = 'liquid', double? density = 0.9}) =>
+      {
+        'id': id,
+        'name': name,
+        'cas': '0-0-$id',
+        'mw': 150.0,
+        'psat_pa': psat,
+        'odor_threshold_g_m3': 1e-5,
+        'density_g_ml': state == 'solid' ? null : density,
+        'physical_state': state,
+        'unifac_groups': {'CH3': 1},
+        'abc_family': family,
+        'relative_impact': null,
+        'odor_life_hours': null,
+        'note_role': null,
+        'is_solvent': solvent,
+        'in_stock': true,
+        'verified': true,
+        'sources': {'psat_pa': 'Mata et al. 2006', 'density_g_ml': 'Parchem'},
+        'notes': null,
+      };
+
+  final materials = [
+    material(1, 'Limonene', 'C', 205),
+    material(2, 'Vanillin', 'V', 0.016, state: 'solid'),
+    material(3, 'Iso E Super', 'W', 0.07),
+    material(4, 'Ethanol', null, 7270, solvent: true, density: 0.785),
+  ];
+
+  Map<String, dynamic> solveResult(Map<String, dynamic> body) {
+    final ids = (body['fragrance_ids'] as List).cast<int>();
+    final byId = {for (final m in materials) m['id'] as int: m};
+    final comps = [
+      for (final id in ids)
+        {
+          'material_id': id,
+          'name': byId[id]!['name'],
+          'is_solvent': false,
+          'role': 'top',
+          'target_weight': 2.0,
+          'physical_state': byId[id]!['physical_state'],
+          'mole_fraction': 0.02,
+          'gamma': 1.5,
+          'odor_value': 120.0,
+          'mass_fraction': 0.09,
+          'mass_gram': 3.5,
+          'volume_ml': byId[id]!['physical_state'] == 'solid' ? null : 3.9,
+        },
+      {
+        'material_id': 4,
+        'name': 'Ethanol',
+        'is_solvent': true,
+        'role': null,
+        'target_weight': null,
+        'physical_state': 'liquid',
+        'mole_fraction': 0.96,
+        'gamma': 1.0,
+        'odor_value': 2300.0,
+        'mass_fraction': 0.82,
+        'mass_gram': 33.0,
+        'volume_ml': 42.0,
+      },
+    ];
+    return {
+      'components': comps,
+      'ov_balance': 0.04,
+      'converged': true,
+      'iterations': 12,
+      'total_solvent_fraction': 0.96,
+      'concentration_pct': body['concentration_pct'] ?? 18.0,
+      'batch_gram': 40.0,
+      'volume_ml': body['volume_ml'] ?? 50.0,
+      'mixture_density_g_ml': 0.81,
+      'solvent_dominates': true,
+      'suggested_solvent_fraction': 0.3,
+      'dry_down': [
+        {
+          't_seconds': 0,
+          'label': '0 min',
+          'remaining_mass_pct': 100.0,
+          'odor_values': {'Limonene': 120.0, 'Iso E Super': 100.0, 'Ethanol': 2300.0},
+          'dominant': 'Ethanol',
+          'ov_balance': 0.1,
+        },
+        {
+          't_seconds': 900,
+          'label': '15 min',
+          'remaining_mass_pct': 18.0,
+          'odor_values': {'Limonene': 80.0, 'Iso E Super': 400.0, 'Ethanol': 0.1},
+          'dominant': 'Iso E Super',
+          'ov_balance': 0.9,
+        },
+      ],
+      'warnings': ['Bahan padat ditimbang (gram), bukan diukur ml: Vanillin.'],
+      'engine_version': '2.0.0',
+    };
+  }
+
+  late final client = MockClient((req) async {
+    requests.add(req);
+    final path = req.url.path.replaceFirst('/api/v1', '');
+    final body = req.body.isEmpty ? null : jsonDecode(req.body);
+    http.Response ok(Object data, [int code = 200]) => http.Response(
+          jsonEncode(data),
+          code,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+    final now = DateTime(2026, 12, 11).toIso8601String();
+    switch ((req.method, path)) {
+      case ('GET', '/health'):
+        return ok({'status': 'ok'});
+      case ('GET', '/abc-families'):
+        return ok(families);
+      case ('GET', '/materials'):
+        return ok(materials);
+      case ('GET', '/customers'):
+        return ok(customers);
+      case ('POST', '/customers'):
+        final c = {...(body as Map<String, dynamic>), 'id': customers.length + 1, 'created_at': now};
+        customers.add(c);
+        return ok(c, 201);
+      case ('GET', '/consultations'):
+        return ok(consultations);
+      case ('POST', '/consultations'):
+        final c = {...(body as Map<String, dynamic>), 'id': consultations.length + 1, 'created_at': now, 'ratings': []};
+        consultations.add(c);
+        return ok(c, 201);
+      case ('POST', '/calc/solve'):
+        return ok(solveResult(body as Map<String, dynamic>));
+      case ('POST', '/formulations'):
+        final r = solveResult(body as Map<String, dynamic>);
+        final f = {
+          'id': formulations.length + 1,
+          'consultation_id': body['consultation_id'],
+          'name': body['name'],
+          'total_solvent_fraction': r['total_solvent_fraction'],
+          'components': r['components'],
+          'score': r['ov_balance'],
+          'engine_version': '2.0.0',
+          'created_at': now,
+        };
+        formulations.add(f);
+        return ok(f, 201);
+      case ('GET', '/formulations'):
+        return ok(formulations);
+      case ('GET', '/orders'):
+        return ok(orders);
+    }
+    final m = RegExp(r'^/customers/(\d+)$').firstMatch(path);
+    if (req.method == 'GET' && m != null) {
+      return ok(customers.firstWhere((c) => c['id'] == int.parse(m.group(1)!)));
+    }
+    return http.Response(jsonEncode({'detail': 'not found: ${req.method} $path'}), 404);
+  });
+}

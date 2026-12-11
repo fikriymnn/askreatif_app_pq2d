@@ -1,3 +1,4 @@
+import 'package:askreatif_app/consultant/pages/consultant_shell.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:askreatif_app/solver_page.dart';
 
@@ -336,6 +337,21 @@ class _WelcomePageState extends State<WelcomePage>
           },
         ),
 
+        SizedBox(height: 12),
+        _ConsultantButton(
+          onPressed: () {
+            Navigator.of(context).push(
+              PageRouteBuilder(
+                pageBuilder: (_, anim, _) => const ConsultantShell(),
+                transitionsBuilder: (_, anim, _, child) {
+                  return FadeTransition(opacity: anim, child: child);
+                },
+                transitionDuration: Duration(milliseconds: 400),
+              ),
+            );
+          },
+        ),
+
         SizedBox(height: 24),
 
         // Version info
@@ -647,4 +663,62 @@ class _LeafPatternPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_LeafPatternPainter old) => false;
+}
+
+
+/// Secondary entry: the consultant workflow (sessions, formulas, orders)
+/// backed by the ASKREATIF API.
+class _ConsultantButton extends StatefulWidget {
+  final VoidCallback onPressed;
+  const _ConsultantButton({required this.onPressed});
+
+  @override
+  State<_ConsultantButton> createState() => _ConsultantButtonState();
+}
+
+class _ConsultantButtonState extends State<_ConsultantButton> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: Semantics(
+        button: true,
+        label: 'Mode konsultan',
+        child: GestureDetector(
+          onTap: widget.onPressed,
+          child: AnimatedContainer(
+            duration: Duration(milliseconds: 250),
+            width: double.infinity,
+            height: 52,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: _hovered ? 0.06 : 0.0),
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(
+                color: Color(0xFF66BB6A).withValues(alpha: _hovered ? 0.8 : 0.45),
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.forum_outlined, color: Color(0xFFA5D6A7), size: 18),
+                SizedBox(width: 12),
+                Text(
+                  'MODE KONSULTAN',
+                  style: TextStyle(
+                    color: Color(0xFFA5D6A7),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 3,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
