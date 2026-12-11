@@ -528,3 +528,164 @@ class OrderFeedback {
         if (comments != null && comments!.isNotEmpty) 'comments': comments,
       };
 }
+
+// ------------------------------------------------------------ phase 4: insights
+
+class FamilySuggestion {
+  const FamilySuggestion({
+    required this.code,
+    required this.name,
+    required this.score,
+    required this.confidence,
+    this.reasons = const [],
+  });
+
+  final String code;
+  final String name;
+  final double score;
+
+  /// Relative to the top suggestion, 0–1.
+  final double confidence;
+  final List<String> reasons;
+
+  factory FamilySuggestion.fromJson(Map<String, dynamic> j) => FamilySuggestion(
+        code: j['code'] as String,
+        name: j['name'] as String,
+        score: _d(j['score']),
+        confidence: _d(j['confidence']),
+        reasons: (j['reasons'] as List? ?? const []).cast<String>(),
+      );
+}
+
+class BriefSuggestions {
+  const BriefSuggestions({
+    this.families = const [],
+    this.avoid = const [],
+    this.matched = const [],
+    this.negated = const [],
+    this.historySessions = 0,
+  });
+
+  final List<FamilySuggestion> families;
+  final List<FamilySuggestion> avoid;
+  final List<String> matched;
+  final List<String> negated;
+  final int historySessions;
+
+  bool get isEmpty => families.isEmpty && avoid.isEmpty;
+
+  factory BriefSuggestions.fromJson(Map<String, dynamic> j) => BriefSuggestions(
+        families: _list(j['families']).map(FamilySuggestion.fromJson).toList(),
+        avoid: _list(j['avoid']).map(FamilySuggestion.fromJson).toList(),
+        matched: (j['matched'] as List? ?? const []).cast<String>(),
+        negated: (j['negated'] as List? ?? const []).cast<String>(),
+        historySessions: j['history_sessions'] as int? ?? 0,
+      );
+}
+
+class MaterialRank {
+  const MaterialRank({
+    required this.materialId,
+    required this.name,
+    this.abcFamily,
+    required this.inStock,
+    required this.liked,
+    required this.disliked,
+    this.avgScore,
+    required this.rank,
+  });
+
+  final int materialId;
+  final String name;
+  final String? abcFamily;
+  final bool inStock;
+  final int liked;
+  final int disliked;
+  final double? avgScore;
+  final double rank;
+
+  int get rated => liked + disliked;
+
+  factory MaterialRank.fromJson(Map<String, dynamic> j) => MaterialRank(
+        materialId: j['material_id'] as int,
+        name: j['name'] as String,
+        abcFamily: j['abc_family'] as String?,
+        inStock: j['in_stock'] as bool? ?? true,
+        liked: j['liked'] as int,
+        disliked: j['disliked'] as int,
+        avgScore: _dn(j['avg_score']),
+        rank: _d(j['rank']),
+      );
+}
+
+class CountItem {
+  const CountItem(this.key, this.label, this.count);
+  final String key;
+  final String label;
+  final int count;
+
+  factory CountItem.fromJson(Map<String, dynamic> j) =>
+      CountItem(j['key'] as String, j['label'] as String, j['count'] as int);
+}
+
+class Stats {
+  const Stats({
+    required this.customers,
+    required this.consultations,
+    required this.formulations,
+    required this.ordersTotal,
+    required this.ordersByStatus,
+    required this.revenue,
+    required this.consultations30d,
+    required this.orders30d,
+    required this.feedbackCount,
+    this.avgRating,
+    this.avgLongevity,
+    this.avgMatchesBrief,
+    this.wouldReorderPct,
+    this.topMaterials = const [],
+    this.familiesLiked = const [],
+    this.briefTerms = const [],
+  });
+
+  final int customers;
+  final int consultations;
+  final int formulations;
+  final int ordersTotal;
+  final Map<OrderStatus, int> ordersByStatus;
+  final double revenue;
+  final int consultations30d;
+  final int orders30d;
+  final int feedbackCount;
+  final double? avgRating;
+  final double? avgLongevity;
+  final double? avgMatchesBrief;
+  final double? wouldReorderPct;
+  final List<MaterialRank> topMaterials;
+  final List<CountItem> familiesLiked;
+  final List<CountItem> briefTerms;
+
+  int get openOrders => ordersByStatus.entries.where((e) => e.key.isOpen).fold(0, (a, e) => a + e.value);
+
+  factory Stats.fromJson(Map<String, dynamic> j) {
+    final fb = _m(j['feedback']);
+    return Stats(
+      customers: j['customers'] as int,
+      consultations: j['consultations'] as int,
+      formulations: j['formulations'] as int,
+      ordersTotal: j['orders_total'] as int,
+      ordersByStatus: _m(j['orders_by_status']).map((k, v) => MapEntry(OrderStatus.parse(k), v as int)),
+      revenue: _d(j['revenue']),
+      consultations30d: j['consultations_30d'] as int,
+      orders30d: j['orders_30d'] as int,
+      feedbackCount: fb['count'] as int,
+      avgRating: _dn(fb['avg_rating']),
+      avgLongevity: _dn(fb['avg_longevity']),
+      avgMatchesBrief: _dn(fb['avg_matches_brief']),
+      wouldReorderPct: _dn(fb['would_reorder_pct']),
+      topMaterials: _list(j['top_materials']).map(MaterialRank.fromJson).toList(),
+      familiesLiked: _list(j['families_liked']).map(CountItem.fromJson).toList(),
+      briefTerms: _list(j['brief_terms']).map(CountItem.fromJson).toList(),
+    );
+  }
+}

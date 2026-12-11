@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from ..db import SessionLocal
 from ..migrate import run_migrations
-from ..models import AbcFamily, Material
+from ..models import AbcFamily, BriefKeyword, Material
 
 HERE = Path(__file__).parent
 
@@ -35,6 +35,17 @@ def _fill_missing(row: Material, data: dict) -> bool:
     return changed
 
 
+def seed_brief_keywords(db: Session) -> int:
+    """Adds rules that are missing; never changes an existing rule's weight."""
+    have = {(k.keyword, k.family) for k in db.scalars(select(BriefKeyword))}
+    added = 0
+    for r in json.loads((HERE / "brief_keywords.json").read_text(encoding="utf-8")):
+        if (r["keyword"], r["family"]) not in have:
+            db.add(BriefKeyword(**r))
+            added += 1
+    return added
+
+
 def seed(db: Session) -> tuple[int, int]:
     """Returns (ABC families added, materials added or filled in)."""
     added_f = touched_m = 0
@@ -51,6 +62,7 @@ def seed(db: Session) -> tuple[int, int]:
             touched_m += 1
         elif _fill_missing(row, m):
             touched_m += 1
+    seed_brief_keywords(db)
     db.commit()
     return added_f, touched_m
 

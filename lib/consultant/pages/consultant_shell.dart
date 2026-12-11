@@ -8,6 +8,7 @@ import 'catalog_page.dart';
 import 'orders_page.dart';
 import 'sessions_page.dart';
 import 'settings_page.dart';
+import 'stats_page.dart';
 
 /// Entry point of the consultant module: sessions, catalogue, orders and
 /// settings. Bottom navigation on phones, a side rail on tablets/desktop.
@@ -29,6 +30,7 @@ class _ConsultantShellState extends State<ConsultantShell> {
     (Icons.forum_outlined, Icons.forum, 'Sesi'),
     (Icons.local_florist_outlined, Icons.local_florist, 'Katalog'),
     (Icons.receipt_long_outlined, Icons.receipt_long, 'Order'),
+    (Icons.insights_outlined, Icons.insights, 'Data'),
     (Icons.tune_outlined, Icons.tune, 'Pengaturan'),
   ];
 
@@ -58,6 +60,7 @@ class _ConsultantShellState extends State<ConsultantShell> {
       SessionsPage(onOpenOrders: () => _select(2)),
       const CatalogPage(),
       const OrdersPage(),
+      const StatsPage(),
       const SettingsPage(),
     ];
     final body = IndexedStack(index: _index, children: pages);

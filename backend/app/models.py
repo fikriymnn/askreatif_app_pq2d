@@ -9,7 +9,7 @@ from __future__ import annotations
 import enum
 from datetime import date, datetime
 
-from sqlalchemy import JSON, Boolean, Date, DateTime, Enum, Float, ForeignKey, Integer, String, Text, func
+from sqlalchemy import JSON, Boolean, Date, DateTime, Enum, Float, ForeignKey, Integer, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -29,6 +29,22 @@ class AbcFamily(Base):
     code: Mapped[str] = mapped_column(String(1), primary_key=True)
     name: Mapped[str] = mapped_column(String(60))
     description: Mapped[str] = mapped_column(String(200))
+    source: Mapped[str] = mapped_column(String(300))
+
+
+class BriefKeyword(TimestampMixin, Base):
+    """Word or phrase in a customer brief → ABC family (phase 4 suggestions).
+
+    weight 0 switches a rule off; rules are never deleted, so a reseed does
+    not bring back one the consultant turned off.
+    """
+
+    __tablename__ = "brief_keywords"
+    __table_args__ = (UniqueConstraint("keyword", "family", name="uq_brief_keyword_family"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    keyword: Mapped[str] = mapped_column(String(60), index=True)
+    family: Mapped[str] = mapped_column(ForeignKey("abc_families.code"))
+    weight: Mapped[float] = mapped_column(Float, comment="1.0 descriptor, ~0.6 mood word, 0 = off")
     source: Mapped[str] = mapped_column(String(300))
 
 

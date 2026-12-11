@@ -233,6 +233,21 @@ class ApiClient {
     await _send('POST', _uri('/orders/$orderId/feedback'), feedback.toJson());
   }
 
+  // ------------------------------------------------------------- insights
+  Future<BriefSuggestions> suggestFamilies(String brief, {int limit = 6}) async =>
+      BriefSuggestions.fromJson(await _json('POST', '/suggest/families', {'brief': brief, 'limit': limit}));
+
+  Future<List<MaterialRank>> suggestMaterials({List<String> families = const []}) async {
+    // repeated ?families=V&families=W
+    final uri = _uri('/suggest/materials').replace(
+      queryParameters: families.isEmpty ? null : {'families': families},
+    );
+    final data = await _send('GET', uri);
+    return (data as List).map((e) => MaterialRank.fromJson((e as Map).cast<String, dynamic>())).toList();
+  }
+
+  Future<Stats> stats() async => Stats.fromJson(await _json('GET', '/stats'));
+
   /// null when the customer has not given feedback yet.
   Future<OrderFeedback?> feedback(int orderId) async {
     try {

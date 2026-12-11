@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:askreatif_app/color_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -32,8 +34,57 @@ class _NewSessionPageState extends State<NewSessionPage> {
   final Set<String> _families = {};
   bool _saving = false;
 
+  // Phase 4: families suggested from the brief. They are applied only until
+  // the consultant picks families by hand.
+  BriefSuggestions? _suggestions;
+  bool _familiesTouched = false;
+  bool _suggesting = false;
+  Timer? _debounce;
+  int _suggestSeq = 0;
+
+  static const _autoPickConfidence = 0.5;
+  static const _autoPickMax = 4;
+
+  void _onBriefChanged(String text) {
+    _debounce?.cancel();
+    if (text.trim().length < 3) {
+      setState(() => _suggestions = null);
+      if (!_familiesTouched) setState(_families.clear);
+      return;
+    }
+    _debounce = Timer(const Duration(milliseconds: 450), () => _fetchSuggestions(text.trim()));
+  }
+
+  Future<void> _fetchSuggestions(String brief) async {
+    final seq = ++_suggestSeq;
+    setState(() => _suggesting = true);
+    try {
+      final s = await ConsultantScope.read(context).api.suggestFamilies(brief);
+      if (!mounted || seq != _suggestSeq) return;
+      setState(() {
+        _suggestions = s;
+        if (!_familiesTouched) _applySuggestions();
+      });
+    } on ApiException {
+      // Suggestions are a convenience; the consultant can still pick by hand.
+    } finally {
+      if (mounted && seq == _suggestSeq) setState(() => _suggesting = false);
+    }
+  }
+
+  void _applySuggestions() {
+    _families
+      ..clear()
+      ..addAll(_suggestions?.families
+              .where((f) => f.confidence >= _autoPickConfidence)
+              .take(_autoPickMax)
+              .map((f) => f.code) ??
+          const <String>[]);
+  }
+
   @override
   void dispose() {
+    _debounce?.cancel();
     _brief.dispose();
     _name.dispose();
     _phone.dispose();
@@ -174,6 +225,7 @@ class _NewSessionPageState extends State<NewSessionPage> {
       child: TextFormField(
         key: const Key('session-brief'),
         controller: _brief,
+        onChanged: _onBriefChanged,
         minLines: 2,
         maxLines: 4,
         textCapitalization: TextCapitalization.sentences,
@@ -185,33 +237,74 @@ class _NewSessionPageState extends State<NewSessionPage> {
       ),
     );
 
+    final suggested = {for (final f in _suggestions?.families ?? const <FamilySuggestion>[]) f.code};
+    final avoided = {for (final f in _suggestions?.avoid ?? const <FamilySuggestion>[]) f.code};
     final familyCard = SectionCard(
       title: 'Famili ABC untuk dicium',
       subtitle: _families.isEmpty
           ? 'Pilih satu atau lebih famili yang cocok dengan brief'
-          : '${_families.length} dipilih',
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
+          : _familiesTouched
+              ? '${_families.length} dipilih'
+              : '${_families.length} dipilih otomatis dari brief',
+      trailing: _familiesTouched && _suggestions != null && _suggestions!.families.isNotEmpty
+          ? TextButton.icon(
+              onPressed: () => setState(() {
+                _familiesTouched = false;
+                _applySuggestions();
+              }),
+              icon: const Icon(Icons.auto_awesome, size: 18),
+              label: const Text('Pakai saran'),
+            )
+          : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final f in families)
-            Tooltip(
-              message: f.description,
-              waitDuration: const Duration(milliseconds: 400),
-              child: FilterChip(
-                label: Text('${f.code} · ${f.name}'),
-                selected: _families.contains(f.code),
-                selectedColor: familyColor(f.code).withValues(alpha: 0.25),
-                checkmarkColor: familyColor(f.code),
-                onSelected: (v) => setState(() {
-                  if (v) {
-                    _families.add(f.code);
-                  } else {
-                    _families.remove(f.code);
-                  }
-                }),
-              ),
+          if (_suggesting && _suggestions == null)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 12),
+              child: LinearProgressIndicator(minHeight: 2),
             ),
+          if (_suggestions != null && !_suggestions!.isEmpty) ...[
+            SuggestionPanel(suggestions: _suggestions!),
+            const SizedBox(height: 14),
+          ] else if (_suggestions != null && _brief.text.trim().length >= 3) ...[
+            const Text(
+              'Belum ada kata di brief yang dikenali. Pilih famili secara manual.',
+              style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+            ),
+            const SizedBox(height: 12),
+          ],
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final f in families)
+                Tooltip(
+                  message: avoided.contains(f.code) ? '${f.description} — dihindari menurut brief' : f.description,
+                  waitDuration: const Duration(milliseconds: 400),
+                  child: FilterChip(
+                    avatar: suggested.contains(f.code) && !_families.contains(f.code)
+                        ? Icon(Icons.auto_awesome, size: 16, color: familyColor(f.code))
+                        : null,
+                    label: Text('${f.code} · ${f.name}'),
+                    selected: _families.contains(f.code),
+                    selectedColor: familyColor(f.code).withValues(alpha: 0.25),
+                    checkmarkColor: familyColor(f.code),
+                    side: avoided.contains(f.code)
+                        ? const BorderSide(color: Color(0xFFE57373))
+                        : null,
+                    onSelected: (v) => setState(() {
+                      _familiesTouched = true;
+                      if (v) {
+                        _families.add(f.code);
+                      } else {
+                        _families.remove(f.code);
+                      }
+                    }),
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
     );
@@ -268,6 +361,92 @@ class _NewSessionPageState extends State<NewSessionPage> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Suggested families with a confidence bar and the words behind them.
+class SuggestionPanel extends StatelessWidget {
+  const SuggestionPanel({super.key, required this.suggestions});
+
+  final BriefSuggestions suggestions;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = suggestions;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppTheme.bgSurface,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.auto_awesome, size: 16, color: AppTheme.green400),
+              const SizedBox(width: 6),
+              const Expanded(
+                child: Text('Saran dari brief', style: TextStyle(fontWeight: FontWeight.w600)),
+              ),
+              if (s.historySessions > 0)
+                Text(
+                  'belajar dari ${s.historySessions} sesi',
+                  style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          for (final f in s.families)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(width: 30, child: FamilyBadge(code: f.code)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(child: Text(f.name, style: const TextStyle(fontWeight: FontWeight.w600))),
+                            SizedBox(
+                              width: 72,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(3),
+                                child: LinearProgressIndicator(
+                                  value: f.confidence.clamp(0.05, 1.0),
+                                  minHeight: 5,
+                                  backgroundColor: AppTheme.bgCardHover,
+                                  color: familyColor(f.code),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          f.reasons.join(' · '),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary, height: 1.3),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          if (s.avoid.isNotEmpty)
+            Text(
+              'Dihindari: ${s.avoid.map((f) => '${f.code} ${f.name}').join(', ')}',
+              style: const TextStyle(fontSize: 12, color: Color(0xFFE57373)),
+            ),
+        ],
       ),
     );
   }

@@ -276,3 +276,83 @@ class FeedbackOut(FeedbackIn):
     id: int
     order_id: int
     created_at: datetime
+
+
+# ------------------------------------------------------------ phase 4: insights
+
+class BriefKeywordIn(BaseModel):
+    keyword: str = Field(min_length=1, max_length=60)
+    family: str = Field(min_length=1, max_length=1)
+    weight: float = Field(default=0.6, ge=0, le=3)
+    source: str = Field(default="Ditambahkan konsultan", max_length=300)
+
+
+class BriefKeywordUpdate(BaseModel):
+    weight: float = Field(ge=0, le=3, description="0 switches the rule off")
+
+
+class BriefKeywordOut(BriefKeywordIn):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+
+
+class SuggestFamiliesIn(BaseModel):
+    brief: str = Field(min_length=1, max_length=2000)
+    limit: int = Field(default=5, ge=1, le=26)
+    use_history: bool = True
+
+
+class FamilySuggestion(BaseModel):
+    code: str
+    name: str
+    score: float
+    confidence: float = Field(description="score relative to the top family, 0–1")
+    reasons: list[str]
+
+
+class SuggestFamiliesOut(BaseModel):
+    families: list[FamilySuggestion]
+    avoid: list[FamilySuggestion]
+    matched: list[str]
+    negated: list[str]
+    history_sessions: int = Field(description="past sessions with liked materials the history layer could use")
+
+
+class MaterialRank(BaseModel):
+    material_id: int
+    name: str
+    abc_family: str | None
+    in_stock: bool
+    liked: int
+    disliked: int
+    avg_score: float | None
+    rank: float = Field(description="smoothed like rate; 0.5 = no data yet")
+
+
+class CountItem(BaseModel):
+    key: str
+    label: str
+    count: int
+
+
+class FeedbackSummary(BaseModel):
+    count: int
+    avg_rating: float | None
+    avg_longevity: float | None
+    avg_matches_brief: float | None
+    would_reorder_pct: float | None
+
+
+class StatsOut(BaseModel):
+    customers: int
+    consultations: int
+    formulations: int
+    orders_total: int
+    orders_by_status: dict[str, int]
+    revenue: float = Field(description="sum of prices of orders that were paid (paid onwards, not cancelled)")
+    consultations_30d: int
+    orders_30d: int
+    feedback: FeedbackSummary
+    top_materials: list[MaterialRank]
+    families_liked: list[CountItem]
+    brief_terms: list[CountItem]

@@ -30,7 +30,7 @@ def test_legacy_create_all_database_is_stamped(tmp_path, monkeypatch):
     migrate.run_migrations()  # stamps 0001, then applies later migrations only
     with engine.connect() as conn:
         assert "alembic_version" in inspect(conn).get_table_names()
-        assert conn.exec_driver_sql("select version_num from alembic_version").scalar() == "0003"
+        assert conn.exec_driver_sql("select version_num from alembic_version").scalar() == "0004"
         assert "physical_state" in {c["name"] for c in inspect(conn).get_columns("materials")}
 
 

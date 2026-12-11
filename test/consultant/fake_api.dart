@@ -43,6 +43,7 @@ class FakeBackend {
   final materials = [
     material(1, 'Limonene', 'C', 205),
     material(2, 'Vanillin', 'V', 0.016, state: 'solid'),
+    material(5, 'Coumarin', 'V', 0.13, state: 'solid'),
     material(3, 'Iso E Super', 'W', 0.07),
     material(4, 'Ethanol', null, 7270, solvent: true, density: 0.785),
   ];
@@ -165,6 +166,45 @@ class FakeBackend {
         return ok(formulations);
       case ('GET', '/orders'):
         return ok(orders);
+      case ('POST', '/suggest/families'):
+        final brief = ((body as Map)['brief'] as String).toLowerCase();
+        if (!brief.contains('manis')) {
+          return ok({'families': [], 'avoid': [], 'matched': [], 'negated': [], 'history_sessions': 0});
+        }
+        return ok({
+          'families': [
+            {'code': 'V', 'name': 'Vanilla', 'score': 1.0, 'confidence': 1.0, 'reasons': ['“manis” → V Vanilla']},
+            {'code': 'W', 'name': 'Woody', 'score': 0.3, 'confidence': 0.3, 'reasons': ['riwayat: 2 sesi']},
+          ],
+          'avoid': [
+            {'code': 'C', 'name': 'Citrus', 'score': -0.6, 'confidence': 0.0, 'reasons': ['“asam” dihindari → C']},
+          ],
+          'matched': ['manis'],
+          'negated': [],
+          'history_sessions': 2,
+        });
+      case ('GET', '/suggest/materials'):
+        return ok([
+          {'material_id': 5, 'name': 'Coumarin', 'abc_family': 'V', 'in_stock': true, 'liked': 3, 'disliked': 1, 'avg_score': 4.5, 'rank': 0.67},
+          {'material_id': 2, 'name': 'Vanillin', 'abc_family': 'V', 'in_stock': true, 'liked': 1, 'disliked': 2, 'avg_score': 2.5, 'rank': 0.4},
+        ]);
+      case ('GET', '/stats'):
+        return ok({
+          'customers': 3,
+          'consultations': 4,
+          'formulations': 2,
+          'orders_total': 2,
+          'orders_by_status': {'pending': 1, 'paid': 0, 'macerating': 1, 'ready': 0, 'delivered': 0, 'cancelled': 0},
+          'revenue': 350000.0,
+          'consultations_30d': 4,
+          'orders_30d': 2,
+          'feedback': {'count': 0, 'avg_rating': null, 'avg_longevity': null, 'avg_matches_brief': null, 'would_reorder_pct': null},
+          'top_materials': [
+            {'material_id': 5, 'name': 'Coumarin', 'abc_family': 'V', 'in_stock': true, 'liked': 3, 'disliked': 1, 'avg_score': 4.5, 'rank': 0.67},
+          ],
+          'families_liked': [{'key': 'V', 'label': 'Vanilla', 'count': 4}],
+          'brief_terms': [{'key': 'manis', 'label': 'manis', 'count': 3}],
+        });
     }
     final m = RegExp(r'^/customers/(\d+)$').firstMatch(path);
     if (req.method == 'GET' && m != null) {

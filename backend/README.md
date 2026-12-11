@@ -106,6 +106,24 @@ out-smells the materials, the dry-down table, and `warnings` (in Indonesian,
 for the consultant): solids to weigh, materials below their odour threshold,
 materials near the 50 % ceiling, missing densities.
 
+### Phase 4 — suggestions and data
+
+| Endpoint | What it does |
+|---|---|
+| `POST /api/v1/suggest/families` | Brief → ranked ABC families, each with the reasons (matched words, history) and families to avoid ("tidak terlalu manis") |
+| `GET /api/v1/suggest/materials?families=V&families=W` | Fragrance materials ranked by how often customers liked them (smoothed like rate) |
+| `GET /api/v1/stats` | Dashboard numbers: sessions, orders by status, revenue, feedback, favourite materials and families, frequent brief words |
+| `GET/POST /api/v1/brief-keywords`, `PATCH /api/v1/brief-keywords/{id}` | Keyword rules; weight 0 switches a rule off (rules are never deleted, so a reseed does not bring them back) |
+
+Rules (`app/seed/brief_keywords.json`, table `brief_keywords`, migration 0004):
+PerfumersWorld family descriptors and their Indonesian translations at
+weight 1.0; customer mood words ("elegan", "segar", "malam") at about 0.6,
+marked as ASKREATIF judgement in `source`. Multi-word keywords match first
+("kayu manis" is Spice, not Vanilla), negation flips a word to "avoid",
+and Indonesian reduplication/suffixes are handled (bunga-bunga, mawarnya).
+Past sessions that share a word with the brief add the families their
+customers liked, once a word has at least 2 sessions.
+
 ## Data sources
 
 - PTD / odour value: Mata, Gomes & Rodrigues, *Flavour Fragr. J.* 20 (2005) 465;

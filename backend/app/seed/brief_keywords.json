@@ -1,0 +1,2516 @@
+[
+ {
+  "keyword": "fatty",
+  "family": "A",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "waxy",
+  "family": "A",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "soapy",
+  "family": "A",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "clean",
+  "family": "A",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "aldehydic",
+  "family": "A",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "sabun",
+  "family": "A",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "lilin",
+  "family": "A",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "aldehida",
+  "family": "A",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "cooling",
+  "family": "B",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "mint",
+  "family": "B",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "minty",
+  "family": "B",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "camphor",
+  "family": "B",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "menthol",
+  "family": "B",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "icy",
+  "family": "B",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "dingin",
+  "family": "B",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "sejuk",
+  "family": "B",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "kamper",
+  "family": "B",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "mentol",
+  "family": "B",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "citrus",
+  "family": "C",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "lemon",
+  "family": "C",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "orange",
+  "family": "C",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "lime",
+  "family": "C",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "bergamot",
+  "family": "C",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "grapefruit",
+  "family": "C",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "zesty",
+  "family": "C",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "jeruk",
+  "family": "C",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "limau",
+  "family": "C",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "sitrus",
+  "family": "C",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "jeruk nipis",
+  "family": "C",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "milky",
+  "family": "D",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "milk",
+  "family": "D",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "cream",
+  "family": "D",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "creamy",
+  "family": "D",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "butter",
+  "family": "D",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "buttery",
+  "family": "D",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "cheese",
+  "family": "D",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "susu",
+  "family": "D",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "krim",
+  "family": "D",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "mentega",
+  "family": "D",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "keju",
+  "family": "D",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "vegetable",
+  "family": "E",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "nut",
+  "family": "E",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "nutty",
+  "family": "E",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "kacang",
+  "family": "E",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "sayur",
+  "family": "E",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "fruit",
+  "family": "F",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "fruity",
+  "family": "F",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "berry",
+  "family": "F",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "banana",
+  "family": "F",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "apple",
+  "family": "F",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "pear",
+  "family": "F",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "peach",
+  "family": "F",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "strawberry",
+  "family": "F",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "buah",
+  "family": "F",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "buahan",
+  "family": "F",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "beri",
+  "family": "F",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "pisang",
+  "family": "F",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "apel",
+  "family": "F",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "pir",
+  "family": "F",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "persik",
+  "family": "F",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "stroberi",
+  "family": "F",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "mangga",
+  "family": "F",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "nanas",
+  "family": "F",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "green",
+  "family": "G",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "grass",
+  "family": "G",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "leaf",
+  "family": "G",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "leaves",
+  "family": "G",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "galbanum",
+  "family": "G",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "hijau",
+  "family": "G",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "rumput",
+  "family": "G",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "daun",
+  "family": "G",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "dedaunan",
+  "family": "G",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "herb",
+  "family": "H",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "herbal",
+  "family": "H",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "jamu",
+  "family": "H",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "violet",
+  "family": "I",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "iris",
+  "family": "I",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "orris",
+  "family": "I",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "ionone",
+  "family": "I",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "jasmine",
+  "family": "J",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "heady",
+  "family": "J",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "melati",
+  "family": "J",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "pine",
+  "family": "K",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "juniper",
+  "family": "K",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "conifer",
+  "family": "K",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "fir",
+  "family": "K",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "pinus",
+  "family": "K",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "cemara",
+  "family": "K",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "crisp floral",
+  "family": "L",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "lavender",
+  "family": "L",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "muguet",
+  "family": "M",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "lily of the valley",
+  "family": "M",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "lily",
+  "family": "M",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "lili",
+  "family": "M",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "tuberose",
+  "family": "N",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "gardenia",
+  "family": "N",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "white floral",
+  "family": "N",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "ylang",
+  "family": "N",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "narcotic",
+  "family": "N",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "sedap malam",
+  "family": "N",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "kenanga",
+  "family": "N",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "bunga putih",
+  "family": "N",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "orchid",
+  "family": "O",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "salicylate",
+  "family": "O",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "anggrek",
+  "family": "O",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "medicinal",
+  "family": "P",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "honey",
+  "family": "P",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "phenolic",
+  "family": "P",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "madu",
+  "family": "P",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "obat",
+  "family": "P",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "oriental",
+  "family": "Q",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "resin",
+  "family": "Q",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "balsam",
+  "family": "Q",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "amber",
+  "family": "Q",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "incense",
+  "family": "Q",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "benzoin",
+  "family": "Q",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "dupa",
+  "family": "Q",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "kemenyan",
+  "family": "Q",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "rose",
+  "family": "R",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "geranium",
+  "family": "R",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "tea rose",
+  "family": "R",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "mawar",
+  "family": "R",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "spice",
+  "family": "S",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "spicy",
+  "family": "S",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "warming",
+  "family": "S",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "clove",
+  "family": "S",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "cinnamon",
+  "family": "S",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "pepper",
+  "family": "S",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "rempah",
+  "family": "S",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "pedas",
+  "family": "S",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "cengkeh",
+  "family": "S",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "kayu manis",
+  "family": "S",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "lada",
+  "family": "S",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "merica",
+  "family": "S",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "smoke",
+  "family": "T",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "smoky",
+  "family": "T",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "burnt",
+  "family": "T",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "tar",
+  "family": "T",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "asphalt",
+  "family": "T",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "asap",
+  "family": "T",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "berasap",
+  "family": "T",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "gosong",
+  "family": "T",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "animal",
+  "family": "U",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "animalic",
+  "family": "U",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "leather",
+  "family": "U",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "fur",
+  "family": "U",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "indole",
+  "family": "U",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "hewani",
+  "family": "U",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "kulit binatang",
+  "family": "U",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "vanilla",
+  "family": "V",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "sweet",
+  "family": "V",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "edible",
+  "family": "V",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "vanila",
+  "family": "V",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "manis",
+  "family": "V",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "wood",
+  "family": "W",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "woody",
+  "family": "W",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "cedar",
+  "family": "W",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "sandalwood",
+  "family": "W",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "sandal",
+  "family": "W",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "vetiver",
+  "family": "W",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "patchouli",
+  "family": "W",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "kayu",
+  "family": "W",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "cendana",
+  "family": "W",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "nilam",
+  "family": "W",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "akar wangi",
+  "family": "W",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "musk",
+  "family": "X",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "musky",
+  "family": "X",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "sexy",
+  "family": "X",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "sensual",
+  "family": "X",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "skin",
+  "family": "X",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "kesturi",
+  "family": "X",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "seksi",
+  "family": "X",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "mossy",
+  "family": "Y",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "moss",
+  "family": "Y",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "fungal",
+  "family": "Y",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "marine",
+  "family": "Y",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "ozone",
+  "family": "Y",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "ozonic",
+  "family": "Y",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "lumut",
+  "family": "Y",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "laut",
+  "family": "Y",
+  "weight": 1.0,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "sweet",
+  "family": "F",
+  "weight": 0.5,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "manis",
+  "family": "F",
+  "weight": 0.5,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "kulit",
+  "family": "X",
+  "weight": 0.8,
+  "source": "Terjemahan Indonesia dari deskripsi famili PerfumersWorld (https://www.perfumersworld.com/material-by-abc.php)"
+ },
+ {
+  "keyword": "kulit",
+  "family": "U",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "elegan",
+  "family": "R",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "elegant",
+  "family": "R",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "mewah",
+  "family": "R",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "luxury",
+  "family": "R",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "classy",
+  "family": "R",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "berkelas",
+  "family": "R",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "elegan",
+  "family": "I",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "elegant",
+  "family": "I",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "mewah",
+  "family": "I",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "luxury",
+  "family": "I",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "classy",
+  "family": "I",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "berkelas",
+  "family": "I",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "elegan",
+  "family": "X",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "elegant",
+  "family": "X",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "mewah",
+  "family": "X",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "luxury",
+  "family": "X",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "classy",
+  "family": "X",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "berkelas",
+  "family": "X",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "elegan",
+  "family": "Q",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "elegant",
+  "family": "Q",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "mewah",
+  "family": "Q",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "luxury",
+  "family": "Q",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "classy",
+  "family": "Q",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "berkelas",
+  "family": "Q",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "romantis",
+  "family": "R",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "romantic",
+  "family": "R",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "romantis",
+  "family": "J",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "romantic",
+  "family": "J",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "romantis",
+  "family": "X",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "romantic",
+  "family": "X",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "feminin",
+  "family": "R",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "feminine",
+  "family": "R",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "wanita",
+  "family": "R",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "cewek",
+  "family": "R",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "perempuan",
+  "family": "R",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "feminin",
+  "family": "J",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "feminine",
+  "family": "J",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "wanita",
+  "family": "J",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "cewek",
+  "family": "J",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "perempuan",
+  "family": "J",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "feminin",
+  "family": "M",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "feminine",
+  "family": "M",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "wanita",
+  "family": "M",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "cewek",
+  "family": "M",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "perempuan",
+  "family": "M",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "feminin",
+  "family": "F",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "feminine",
+  "family": "F",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "wanita",
+  "family": "F",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "cewek",
+  "family": "F",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "perempuan",
+  "family": "F",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "maskulin",
+  "family": "W",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "masculine",
+  "family": "W",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "pria",
+  "family": "W",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "cowok",
+  "family": "W",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "laki-laki",
+  "family": "W",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "maskulin",
+  "family": "S",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "masculine",
+  "family": "S",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "pria",
+  "family": "S",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "cowok",
+  "family": "S",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "laki-laki",
+  "family": "S",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "maskulin",
+  "family": "H",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "masculine",
+  "family": "H",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "pria",
+  "family": "H",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "cowok",
+  "family": "H",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "laki-laki",
+  "family": "H",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "maskulin",
+  "family": "U",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "masculine",
+  "family": "U",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "pria",
+  "family": "U",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "cowok",
+  "family": "U",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "laki-laki",
+  "family": "U",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "segar",
+  "family": "C",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "seger",
+  "family": "C",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "fresh",
+  "family": "C",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "segar",
+  "family": "G",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "seger",
+  "family": "G",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "fresh",
+  "family": "G",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "segar",
+  "family": "B",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "seger",
+  "family": "B",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "fresh",
+  "family": "B",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "segar",
+  "family": "Y",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "seger",
+  "family": "Y",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "fresh",
+  "family": "Y",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "segar",
+  "family": "L",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "seger",
+  "family": "L",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "fresh",
+  "family": "L",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "bersih",
+  "family": "A",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "bersih",
+  "family": "X",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "bersih",
+  "family": "L",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "lembut",
+  "family": "X",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "soft",
+  "family": "X",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "kalem",
+  "family": "X",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "calm",
+  "family": "X",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "tenang",
+  "family": "X",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "lembut",
+  "family": "I",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "soft",
+  "family": "I",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "kalem",
+  "family": "I",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "calm",
+  "family": "I",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "tenang",
+  "family": "I",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "lembut",
+  "family": "D",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "soft",
+  "family": "D",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "kalem",
+  "family": "D",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "calm",
+  "family": "D",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "tenang",
+  "family": "D",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "hangat",
+  "family": "S",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "warm",
+  "family": "S",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "hangat",
+  "family": "Q",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "warm",
+  "family": "Q",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "hangat",
+  "family": "V",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "warm",
+  "family": "V",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "hangat",
+  "family": "W",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "warm",
+  "family": "W",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "kuat",
+  "family": "W",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "strong",
+  "family": "W",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "bold",
+  "family": "W",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "berani",
+  "family": "W",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "tegas",
+  "family": "W",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "kuat",
+  "family": "U",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "strong",
+  "family": "U",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "bold",
+  "family": "U",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "berani",
+  "family": "U",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "tegas",
+  "family": "U",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "kuat",
+  "family": "Q",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "strong",
+  "family": "Q",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "bold",
+  "family": "Q",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "berani",
+  "family": "Q",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "tegas",
+  "family": "Q",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "kuat",
+  "family": "S",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "strong",
+  "family": "S",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "bold",
+  "family": "S",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "berani",
+  "family": "S",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "tegas",
+  "family": "S",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "malam",
+  "family": "Q",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "night",
+  "family": "Q",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "evening",
+  "family": "Q",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "pesta",
+  "family": "Q",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "party",
+  "family": "Q",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "malam",
+  "family": "N",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "night",
+  "family": "N",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "evening",
+  "family": "N",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "pesta",
+  "family": "N",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "party",
+  "family": "N",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "malam",
+  "family": "X",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "night",
+  "family": "X",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "evening",
+  "family": "X",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "pesta",
+  "family": "X",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "party",
+  "family": "X",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "malam",
+  "family": "U",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "night",
+  "family": "U",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "evening",
+  "family": "U",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "pesta",
+  "family": "U",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "party",
+  "family": "U",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "siang",
+  "family": "C",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "kantor",
+  "family": "C",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "office",
+  "family": "C",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "kerja",
+  "family": "C",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "harian",
+  "family": "C",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "daily",
+  "family": "C",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "siang",
+  "family": "L",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "kantor",
+  "family": "L",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "office",
+  "family": "L",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "kerja",
+  "family": "L",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "harian",
+  "family": "L",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "daily",
+  "family": "L",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "siang",
+  "family": "M",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "kantor",
+  "family": "M",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "office",
+  "family": "M",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "kerja",
+  "family": "M",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "harian",
+  "family": "M",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "daily",
+  "family": "M",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "siang",
+  "family": "G",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "kantor",
+  "family": "G",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "office",
+  "family": "G",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "kerja",
+  "family": "G",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "harian",
+  "family": "G",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "daily",
+  "family": "G",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "santai",
+  "family": "C",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "casual",
+  "family": "C",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "santai",
+  "family": "F",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "casual",
+  "family": "F",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "santai",
+  "family": "G",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "casual",
+  "family": "G",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "misterius",
+  "family": "Q",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "mysterious",
+  "family": "Q",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "misterius",
+  "family": "U",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "mysterious",
+  "family": "U",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "misterius",
+  "family": "X",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "mysterious",
+  "family": "X",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "misterius",
+  "family": "T",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "mysterious",
+  "family": "T",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "bedak",
+  "family": "I",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "powdery",
+  "family": "I",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "bedak",
+  "family": "X",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "powdery",
+  "family": "X",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "bedak",
+  "family": "V",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "powdery",
+  "family": "V",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "bunga",
+  "family": "R",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "floral",
+  "family": "R",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "flower",
+  "family": "R",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "flowery",
+  "family": "R",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "bunga",
+  "family": "J",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "floral",
+  "family": "J",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "flower",
+  "family": "J",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "flowery",
+  "family": "J",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "bunga",
+  "family": "M",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "floral",
+  "family": "M",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "flower",
+  "family": "M",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "flowery",
+  "family": "M",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "bunga",
+  "family": "N",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "floral",
+  "family": "N",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "flower",
+  "family": "N",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "flowery",
+  "family": "N",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "bunga",
+  "family": "L",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "floral",
+  "family": "L",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "flower",
+  "family": "L",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "flowery",
+  "family": "L",
+  "weight": 0.5,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "tropis",
+  "family": "F",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "tropical",
+  "family": "F",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "tropis",
+  "family": "N",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "tropical",
+  "family": "N",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "sporty",
+  "family": "C",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "sport",
+  "family": "C",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "olahraga",
+  "family": "C",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "sporty",
+  "family": "B",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "sport",
+  "family": "B",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "olahraga",
+  "family": "B",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "sporty",
+  "family": "Y",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "sport",
+  "family": "Y",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "olahraga",
+  "family": "Y",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "cokelat",
+  "family": "V",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "coklat",
+  "family": "V",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "chocolate",
+  "family": "V",
+  "weight": 0.6,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "cokelat",
+  "family": "D",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "coklat",
+  "family": "D",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "chocolate",
+  "family": "D",
+  "weight": 0.4,
+  "source": "Aturan ASKREATIF v1 — kata suasana dari pelanggan, penilaian konsultan; sesuaikan bila perlu"
+ },
+ {
+  "keyword": "citrusy",
+  "family": "C",
+  "weight": 1.0,
+  "source": "PerfumersWorld, The ABCs of Perfumery — family description (https://www.perfumersworld.com/material-by-abc.php)"
+ }
+]

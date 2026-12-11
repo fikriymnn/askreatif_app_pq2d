@@ -151,6 +151,65 @@ void main() {
     final sent = backend.requests.lastWhere((r) => r.url.path.endsWith('/calc/solve')).body;
     expect(sent, contains('"roles":{"1":"base"}'));
   });
+
+  testWidgets('brief suggestions pre-select families until the consultant picks', (tester) async {
+    await _pumpShell(tester, const Size(1280, 900));
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('session-brief')), 'manis dan elegan');
+    await tester.pump(const Duration(milliseconds: 500)); // debounce
+    await tester.pumpAndSettle();
+
+    expect(find.text('Saran dari brief'), findsOneWidget);
+    expect(find.text('belajar dari 2 sesi'), findsOneWidget);
+    expect(find.textContaining('Dihindari: C Citrus'), findsOneWidget);
+    FilterChip chip(String label) => tester.widget<FilterChip>(find.widgetWithText(FilterChip, label));
+    expect(chip('V · Vanilla').selected, isTrue); // confidence 1.0
+    expect(chip('W · Woody').selected, isFalse); // confidence 0.3 < 0.5
+    expect(find.textContaining('dipilih otomatis dari brief'), findsOneWidget);
+
+    // A manual pick wins over later suggestions.
+    await tester.tap(find.widgetWithText(FilterChip, 'W · Woody'));
+    await tester.pump();
+    await tester.enterText(find.byKey(const Key('session-brief')), 'manis sekali');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    expect(chip('W · Woody').selected, isTrue);
+    expect(find.text('Pakai saran'), findsOneWidget);
+
+    await tester.tap(find.text('Pakai saran'));
+    await tester.pump();
+    expect(chip('W · Woody').selected, isFalse);
+    expect(chip('V · Vanilla').selected, isTrue);
+  });
+
+  testWidgets('smelling page lists liked materials first with history', (tester) async {
+    await _pumpShell(tester, const Size(1280, 900));
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    tester.widget<TextFormField>(find.byKey(const Key('session-name'))).controller!.text = 'Ani';
+    tester.widget<TextFormField>(find.byKey(const Key('session-brief'))).controller!.text = 'lembut';
+    await tester.tap(find.widgetWithText(FilterChip, 'V · Vanilla'));
+    await tester.pump();
+    await tester.tap(find.text('Mulai mencium bahan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('disukai 3 dari 4 sesi'), findsOneWidget);
+    final coumarin = tester.getTopLeft(find.text('Coumarin'));
+    final vanillin = tester.getTopLeft(find.text('Vanillin'));
+    expect(coumarin.dy < vanillin.dy || coumarin.dx < vanillin.dx, isTrue);
+  });
+
+  testWidgets('data tab shows the dashboard', (tester) async {
+    await _pumpShell(tester, const Size(1280, 900));
+    await tester.tap(find.text('Data').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Bahan paling disukai'), findsOneWidget);
+    expect(find.text('Coumarin'), findsOneWidget);
+    expect(find.text('Rp 350.000'), findsOneWidget);
+    expect(find.text('manis · 3'), findsOneWidget);
+  });
 }
 
 Future<FakeBackend> _pumpFormula(WidgetTester tester, Size size) async {

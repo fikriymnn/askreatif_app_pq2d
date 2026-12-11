@@ -33,11 +33,25 @@ class _SmellingPageState extends State<SmellingPage> {
   late final Map<int, Rating> _previous = {for (final r in widget.session.ratings) r.materialId: r};
   bool _saving = false;
 
+  /// How earlier customers rated each material (phase 4). Empty until loaded
+  /// or when the server is unreachable; the page works without it.
+  Map<int, MaterialRank> _history = const {};
+
   @override
   void initState() {
     super.initState();
     for (final r in widget.session.ratings) {
       _marks[r.materialId] = _Mark(liked: r.liked, score: r.score);
+    }
+    _loadHistory();
+  }
+
+  Future<void> _loadHistory() async {
+    try {
+      final ranks = await ConsultantScope.read(context).api.suggestMaterials();
+      if (mounted) setState(() => _history = {for (final r in ranks) r.materialId: r});
+    } on ApiException {
+      // ordering by history is optional
     }
   }
 
@@ -105,6 +119,14 @@ class _SmellingPageState extends State<SmellingPage> {
     final groups = <String, List<Ingredient>>{};
     for (final m in mats) {
       groups.putIfAbsent(m.abcFamily ?? '?', () => []).add(m);
+    }
+    // Most-liked first within each family; unrated materials keep A–Z order.
+    for (final list in groups.values) {
+      list.sort((a, b) {
+        final ra = _history[a.id]?.rank ?? 0.5;
+        final rb = _history[b.id]?.rank ?? 0.5;
+        return ra != rb ? rb.compareTo(ra) : a.name.compareTo(b.name);
+      });
     }
     final order = [
       ...widget.session.suggestedFamilies.where(groups.containsKey),
@@ -184,6 +206,7 @@ class _SmellingPageState extends State<SmellingPage> {
                     final mark = _mark(m.id);
                     return _SmellCard(
                       material: m,
+                      history: _history[m.id],
                       liked: mark.liked,
                       score: mark.score,
                       onLiked: (v) => setState(() {
@@ -242,6 +265,7 @@ class _SmellingPageState extends State<SmellingPage> {
 class _SmellCard extends StatelessWidget {
   const _SmellCard({
     required this.material,
+    this.history,
     required this.liked,
     required this.score,
     required this.onLiked,
@@ -249,6 +273,7 @@ class _SmellCard extends StatelessWidget {
   });
 
   final Ingredient material;
+  final MaterialRank? history;
   final bool? liked;
   final int? score;
   final ValueChanged<bool> onLiked;
@@ -293,7 +318,22 @@ class _SmellCard extends StatelessWidget {
               ),
             ],
           ),
-          RoleChip(role: material.effectiveRole, auto: material.noteRole == null),
+          Row(
+            children: [
+              RoleChip(role: material.effectiveRole, auto: material.noteRole == null),
+              if (history != null && history!.rated > 0) ...[
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    'disukai ${history!.liked} dari ${history!.rated} sesi',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+                  ),
+                ),
+              ],
+            ],
+          ),
           const Spacer(),
           Row(
             children: [
