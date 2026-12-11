@@ -41,6 +41,7 @@ class Material(TimestampMixin, Base):
     psat_pa: Mapped[float] = mapped_column(Float, comment="Pa at 25 °C")
     odor_threshold_g_m3: Mapped[float] = mapped_column(Float, comment="g/m³ in air")
     density_g_ml: Mapped[float | None] = mapped_column(Float, comment="g/mL at 25 °C, for ml output")
+    physical_state: Mapped[str | None] = mapped_column(String(10), comment="liquid | solid at 25 °C")
     unifac_groups: Mapped[dict] = mapped_column(JSON)
     abc_family: Mapped[str | None] = mapped_column(ForeignKey("abc_families.code"))
     relative_impact: Mapped[float | None] = mapped_column(Float, comment="RI (PerfumersWorld)")

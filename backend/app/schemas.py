@@ -23,6 +23,7 @@ class MaterialBase(BaseModel):
     psat_pa: float = Field(gt=0, description="Pa at 25 °C")
     odor_threshold_g_m3: float = Field(gt=0, description="g/m³ in air")
     density_g_ml: float | None = Field(default=None, gt=0)
+    physical_state: str | None = Field(default=None, pattern="^(liquid|solid)$")
     unifac_groups: dict[str, int]
     abc_family: str | None = Field(default=None, min_length=1, max_length=1)
     relative_impact: float | None = None
@@ -58,6 +59,7 @@ class MaterialUpdate(BaseModel):
     psat_pa: float | None = Field(default=None, gt=0)
     odor_threshold_g_m3: float | None = Field(default=None, gt=0)
     density_g_ml: float | None = Field(default=None, gt=0)
+    physical_state: str | None = Field(default=None, pattern="^(liquid|solid)$")
     unifac_groups: dict[str, int] | None = None
     abc_family: str | None = None
     relative_impact: float | None = None
@@ -88,15 +90,40 @@ class SolventPart(BaseModel):
 class SolveRequest(BaseModel):
     fragrance_ids: list[int] = Field(min_length=2)
     solvents: list[SolventPart] = Field(min_length=1)
-    total_solvent_fraction: float = Field(gt=0, lt=1, description="mole fraction")
+    total_solvent_fraction: float | None = Field(
+        default=None, gt=0, lt=1, description="solvent mole fraction; give this or concentration_pct"
+    )
+    concentration_pct: float | None = Field(
+        default=None, gt=0, lt=100,
+        description="fragrance materials as mass % of the finished product (e.g. EDP 15–20, EDT 5–15)",
+    )
     batch_gram: float = Field(default=100, gt=0)
+    volume_ml: float | None = Field(
+        default=None, gt=0, description="finished volume; when set, overrides batch_gram"
+    )
+    roles: dict[int, str] = Field(
+        default_factory=dict,
+        description="material_id → top|heart|base; else the material's note_role, else from Psat",
+    )
+    role_weights: dict[str, float] = Field(
+        default_factory=dict, description="target OV ratio per role; defaults top 2, heart 1, base 1"
+    )
+    dry_down: bool = True
 
     @model_validator(mode="after")
-    def _ratios_sum_to_one(self) -> SolveRequest:
+    def _check(self) -> SolveRequest:
         if abs(sum(s.ratio for s in self.solvents) - 1) > 1e-6:
             raise ValueError("solvent ratios must sum to 1")
         if len(set(self.fragrance_ids)) != len(self.fragrance_ids):
             raise ValueError("fragrance_ids must be unique")
+        if (self.total_solvent_fraction is None) == (self.concentration_pct is None):
+            raise ValueError("give exactly one of total_solvent_fraction or concentration_pct")
+        for mid, role in self.roles.items():
+            if role not in ("top", "heart", "base"):
+                raise ValueError(f"role for material {mid} must be top, heart or base")
+        for role, w in self.role_weights.items():
+            if role not in ("top", "heart", "base") or not w > 0:
+                raise ValueError("role_weights keys are top/heart/base with positive values")
         return self
 
 
@@ -104,19 +131,45 @@ class ComponentResult(BaseModel):
     material_id: int
     name: str
     is_solvent: bool
+    role: str | None = Field(default=None, description="top | heart | base (fragrances only)")
+    target_weight: float | None = None
+    physical_state: str | None = None
     mole_fraction: float
     gamma: float
     odor_value: float
     mass_fraction: float
     mass_gram: float
+    volume_ml: float | None = Field(
+        default=None, description="only for liquids with a known density; solids are weighed"
+    )
+
+
+class DryDownStep(BaseModel):
+    t_seconds: float
+    label: str
+    remaining_mass_pct: float
+    odor_values: dict[str, float] = Field(description="material name → OV in the remaining film")
+    dominant: str
+    ov_balance: float = Field(description="weighted balance of the fragrance materials still present")
 
 
 class SolveResponse(BaseModel):
     components: list[ComponentResult]
-    ov_balance: float
+    ov_balance: float = Field(description="weighted: 0 means every material hits its role target")
     converged: bool
     iterations: int
+    total_solvent_fraction: float
+    concentration_pct: float = Field(description="fragrance materials, mass % of the product")
+    batch_gram: float
+    volume_ml: float | None
+    mixture_density_g_ml: float | None
     solvent_dominates: bool = Field(description="True when a solvent has the highest odour value")
+    suggested_solvent_fraction: float | None = Field(
+        default=None,
+        description="largest solvent mole fraction at which no solvent out-smells the median material",
+    )
+    dry_down: list[DryDownStep] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
     engine_version: str
 
 

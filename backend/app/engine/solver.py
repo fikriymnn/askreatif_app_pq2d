@@ -1,7 +1,9 @@
 """Balance fragrance odour values (generalised Perfumery Ternary Point).
 
-Port of the Flutter app's solver (lib/engine/ov_solver.dart) so both give
-the same answers; Phase 2 of the roadmap replaces the objective.
+Started as a port of the Flutter solver (lib/engine/ov_solver.dart). Phase 2
+adds role weights: the target is OV_i ∝ w_i instead of equal OV, so top notes
+can be set to read stronger than heart and base notes. With every weight 1
+the result is identical to the original equal-OV solver.
 """
 
 from __future__ import annotations
@@ -12,34 +14,59 @@ from typing import Sequence
 
 from .odor import Component, mixture_odor_values, ov_balance
 
-MIN_FRACTION = 0.01
+MIN_FRACTION = 0.01  # absolute mole-fraction floor (Flutter parity)
+MIN_SHARE_OF_CONCENTRATE = 0.02  # floor as a share of the fragrance materials
+# Ceiling per material as a share of the concentrate. Without it one material
+# whose OV cannot reach the target (often a data problem) absorbs the whole
+# formula and every other material ends at the floor.
+MAX_SHARE_OF_CONCENTRATE = 0.5
 
 
-def renormalize(x: Sequence[float], target: float, min_fraction: float = MIN_FRACTION) -> list[float]:
-    """Rescale to sum `target`, every value ≥ min_fraction (iteratively pinned)."""
+def min_fraction_for(fragrant: float) -> float:
+    """Floor per material. At low solvent levels this is the Flutter app's 0.01;
+    at real EDP/EDT dilutions (fragrance ≈ 5 mol %) an absolute 0.01 would pin
+    every material to an equal split, so the floor becomes 2 % of the concentrate."""
+    return min(MIN_FRACTION, MIN_SHARE_OF_CONCENTRATE * fragrant)
+
+
+
+def renormalize(
+    x: Sequence[float],
+    target: float,
+    min_fraction: float = MIN_FRACTION,
+    max_fraction: float | None = None,
+) -> list[float]:
+    """Rescale to sum `target` with every value in [min_fraction, max_fraction].
+
+    Values that fall outside are pinned to the bound and the rest rescaled,
+    repeated until nothing moves."""
     n = len(x)
     if n == 0:
         return []
-    if target <= min_fraction * n:
+    hi = max_fraction if max_fraction is not None else target
+    if target <= min_fraction * n or target >= hi * n:
         return [target / n] * n
-    out = [v if math.isfinite(v) and v > min_fraction else min_fraction for v in x]
-    pinned = [v <= min_fraction for v in out]
-    while True:
-        k = sum(pinned)
-        if k == n:
-            return [target / n] * n
-        remain = target - k * min_fraction
-        free = sum(v for v, p in zip(out, pinned) if not p)
-        changed = False
-        for i in range(n):
-            if pinned[i]:
-                continue
-            out[i] = out[i] / free * remain
-            if out[i] < min_fraction:
-                pinned[i] = changed = True
-        if not changed:
+    out = [v if math.isfinite(v) and v > 0 else min_fraction for v in x]
+    pin: list[float | None] = [None] * n
+    for _ in range(2 * n + 1):
+        free = [i for i in range(n) if pin[i] is None]
+        if not free:
             break
-    return [min_fraction if p else v for v, p in zip(out, pinned)]
+        remain = target - sum(v for v in pin if v is not None)
+        total = sum(out[i] for i in free)
+        for i in free:
+            out[i] = out[i] / total * remain
+        # Pin one direction per pass: capping a large value frees room for the
+        # small ones, so lower-bound pins are only decided once nothing is over.
+        over = [i for i in free if out[i] > hi]
+        under = [] if over else [i for i in free if out[i] < min_fraction]
+        if not over and not under:
+            break
+        for i in over:
+            pin[i] = hi
+        for i in under:
+            pin[i] = min_fraction
+    return [p if p is not None else v for v, p in zip(out, pin)]
 
 
 @dataclass(frozen=True)
@@ -50,6 +77,21 @@ class SolveResult:
     converged: bool
 
 
+def _target_level(log_ov: Sequence[float], x: Sequence[float], ceiling: float) -> float:
+    """Mean weighted log-OV that the materials are steered towards.
+
+    A material already at the ceiling and still below the level cannot rise
+    any further, so it is left out of the mean; otherwise it drags the target
+    down and starves every other material."""
+    active = list(range(len(log_ov)))
+    while True:
+        m = sum(log_ov[i] for i in active) / len(active)
+        stuck = [i for i in active if x[i] >= ceiling * (1 - 1e-9) and log_ov[i] < m]
+        if not stuck or len(stuck) == len(active):
+            return m
+        active = [i for i in active if i not in stuck]
+
+
 def solve_ov_balance(
     fragrances: Sequence[Component],
     solvents: Sequence[Component],
@@ -57,27 +99,35 @@ def solve_ov_balance(
     total_solvent_fraction: float,
     max_iterations: int = 800,
     tolerance: float = 0.05,
+    weights: Sequence[float] | None = None,
 ) -> SolveResult:
+    """Balance ln(OV_i / w_i). `weights` default to 1 (equal odour values)."""
     n = len(fragrances)
     if n < 2:
         raise ValueError("at least two fragrance materials are required")
+    w = list(weights) if weights is not None else [1.0] * n
+    if len(w) != n or any(not (v > 0) for v in w):
+        raise ValueError("weights must be positive, one per fragrance material")
+    log_w = [math.log(v) for v in w]
     fragrant = 1.0 - total_solvent_fraction
     solvent_x = [r * total_solvent_fraction for r in solvent_ratios]
     comps = [*fragrances, *solvents]
 
     # Initial guess inversely proportional to intrinsic odour strength psat/thr
-    logs = [math.log(max(c.psat / c.thr, 1e-10)) for c in fragrances]
+    logs = [math.log(max(c.psat / c.thr, 1e-10)) - lw for c, lw in zip(fragrances, log_w)]
     mean = sum(logs) / n
     x = [math.exp(max(-10.0, min(10.0, -(l - mean)))) for l in logs]
     s = sum(x)
-    x = renormalize([v / s * fragrant for v in x], fragrant)
+    floor = min_fraction_for(fragrant)
+    ceiling = max(MAX_SHARE_OF_CONCENTRATE * fragrant, fragrant / n)
+    x = renormalize([v / s * fragrant for v in x], fragrant, floor, ceiling)
 
     best_x, best = list(x), math.inf
     it = 0
     for it in range(max_iterations):
         _, ov = mixture_odor_values(comps, [*x, *solvent_x])
-        log_ov = [math.log(max(v, 1e-30)) for v in ov[:n]]
-        m = sum(log_ov) / n
+        log_ov = [math.log(max(v, 1e-30)) - lw for v, lw in zip(ov[:n], log_w)]
+        m = _target_level(log_ov, x, ceiling)
         score = max(abs(v - m) for v in log_ov)
         if score < best:
             best, best_x = score, list(x)
@@ -87,8 +137,15 @@ def solve_ov_balance(
         x = renormalize(
             [xi * math.exp(max(-3.0, min(3.0, -alpha * (lv - m)))) for xi, lv in zip(x, log_ov)],
             fragrant,
+            floor,
+            ceiling,
         )
     return SolveResult(best_x, best, it, best < tolerance)
+
+
+def weighted_balance(ov: Sequence[float], weights: Sequence[float]) -> float:
+    """ov_balance of OV_i / w_i: 0 means every material hits its role target."""
+    return ov_balance([v / w for v, w in zip(ov, weights)])
 
 
 def gram_composition(
@@ -102,4 +159,4 @@ def gram_composition(
     ]
 
 
-__all__ = ["MIN_FRACTION", "SolveResult", "gram_composition", "ov_balance", "renormalize", "solve_ov_balance"]
+__all__ = ["MIN_FRACTION", "MAX_SHARE_OF_CONCENTRATE", "MIN_SHARE_OF_CONCENTRATE", "min_fraction_for", "SolveResult", "gram_composition", "ov_balance", "renormalize", "solve_ov_balance", "weighted_balance"]

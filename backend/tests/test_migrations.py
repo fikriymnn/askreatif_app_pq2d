@@ -1,3 +1,4 @@
+import pytest
 from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
@@ -24,10 +25,13 @@ def test_fresh_database_matches_models(tmp_path, monkeypatch):
 def test_legacy_create_all_database_is_stamped(tmp_path, monkeypatch):
     engine = _point_at(monkeypatch, f"sqlite:///{tmp_path/'legacy.db'}")
     Base.metadata.create_all(engine)  # how phase-1 databases were made
-    migrate.run_migrations()  # must not try to create tables again
+    with engine.begin() as conn:  # phase-1 schema had no physical_state yet
+        conn.exec_driver_sql("ALTER TABLE materials DROP COLUMN physical_state")
+    migrate.run_migrations()  # stamps 0001, then applies later migrations only
     with engine.connect() as conn:
         assert "alembic_version" in inspect(conn).get_table_names()
-        assert conn.exec_driver_sql("select version_num from alembic_version").scalar() == migrate.BASELINE
+        assert conn.exec_driver_sql("select version_num from alembic_version").scalar() == "0003"
+        assert "physical_state" in {c["name"] for c in inspect(conn).get_columns("materials")}
 
 
 def test_downgrade_and_upgrade_roundtrip(tmp_path, monkeypatch):
@@ -40,3 +44,22 @@ def test_downgrade_and_upgrade_roundtrip(tmp_path, monkeypatch):
         assert "materials" not in inspect(conn).get_table_names()
         command.upgrade(cfg, "head")
         assert "materials" in inspect(conn).get_table_names()
+
+
+def test_psat_fix_migration_keeps_consultant_edits(tmp_path, monkeypatch):
+    engine = _point_at(monkeypatch, f"sqlite:///{tmp_path/'fix.db'}")
+    migrate.run_migrations()
+    cfg = migrate.alembic_config()
+    with engine.begin() as conn:
+        cfg.attributes["connection"] = conn
+        command.downgrade(cfg, "0002")
+        for name, psat in (("Hedione", 0.00071), ("DPG", 2.5)):  # DPG: edited by a consultant
+            conn.exec_driver_sql(
+                "INSERT INTO materials (name, mw, psat_pa, odor_threshold_g_m3, unifac_groups, "
+                "is_solvent, in_stock, verified, sources) VALUES (?, 1, ?, 1, '{}', 0, 1, 0, '{}')",
+                (name, psat),
+            )
+        command.upgrade(cfg, "head")
+        rows = dict(conn.exec_driver_sql("select name, psat_pa from materials").fetchall())
+    assert rows["Hedione"] == pytest.approx(0.0947, rel=1e-3)
+    assert rows["DPG"] == 2.5

@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
@@ -41,3 +42,31 @@ def test_every_family_has_a_cited_source():
         if m.get("abc_family"):
             src = m["sources"]["abc_family"]
             assert "PerfumersWorld" in src, m["name"]
+
+
+def test_density_state_and_cas_have_sources():
+    import json
+    from pathlib import Path
+
+    mats = json.loads((Path(__file__).parents[1] / "app/seed/materials.json").read_text(encoding="utf-8"))
+    for m in mats:
+        if m["name"] == "b-caryophyllenol":  # identity not confirmed yet
+            continue
+        assert m.get("cas") and m.get("physical_state") in ("liquid", "solid"), m["name"]
+        assert m["sources"].get("physical_state"), m["name"]
+        if m["physical_state"] == "liquid":
+            assert 0.7 < m["density_g_ml"] < 1.2, m["name"]
+            assert m["sources"].get("density_g_ml"), m["name"]
+        else:
+            assert m.get("density_g_ml") is None, m["name"]
+
+
+def test_psat_unit_fixes_are_cited():
+    import json
+    from pathlib import Path
+
+    mats = {m["name"]: m for m in json.loads(
+        (Path(__file__).parents[1] / "app/seed/materials.json").read_text(encoding="utf-8"))}
+    assert mats["Hedione"]["psat_pa"] == pytest.approx(0.0947, rel=1e-3)
+    for name in ("Hedione", "Isoamyl Acetate", "DPG"):
+        assert "mmHg" in mats[name]["sources"]["psat_pa"]

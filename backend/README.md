@@ -66,7 +66,8 @@ alembic revision --autogenerate -m "describe the change"
 | `mw` | g/mol |
 | `psat_pa` | Pa at 25 °C |
 | `odor_threshold_g_m3` | g/m³ in air |
-| `density_g_ml` | g/mL (needed for ml output, phase 2) |
+| `density_g_ml` | g/mL at 25 °C (liquids; from supplier specific gravity × 0.99705) |
+| `physical_state` | `liquid` or `solid` at 25 °C — solids are weighed, never given in ml |
 
 `sources` holds a citation per field; `verified` is true only when Psat
 and threshold come from a cited reference.
@@ -77,8 +78,33 @@ and threshold come from a cited reference.
   `thermo` package (Hansen et al. 1991), not typed by hand.
 - `app/engine/odor.py` — OV_i = γ_i·x_i·Psat_i·M_i / (Thr_i·R·T)
   (Mata, Gomes & Rodrigues, Ind. Eng. Chem. Res. 44 (2005) 4435).
-- `app/engine/solver.py` — balances fragrance OVs (same algorithm as the
-  Flutter app's `lib/engine/ov_solver.dart`).
+- `app/engine/solver.py` — balances ln(OV_i / w_i): each material's OV is
+  steered to its role weight w (default top 2, heart 1, base 1; with all
+  weights 1 it is the Flutter app's equal-OV solver). Bounds per material: a
+  floor of min(0.01, 2 % of the concentrate) and a ceiling of 50 % of the
+  concentrate, so one material whose OV cannot reach the target (usually a
+  data problem) does not take over the formula.
+- `app/engine/notes.py` — roles. A material's role comes from the request,
+  else its `note_role`, else Psat (top > 1 Pa, heart > 0.01 Pa, else base,
+  same thresholds as the Flutter app).
+- `app/engine/drydown.py` — dry-down estimate: Raoult-law evaporation with
+  UNIFAC γ, reported at 0 / 15 min / 1 h / 4 h / 8 h. Calibrated so a film of
+  pure ethanol (7870 Pa) dries in ~10 min; the order in which notes fade is
+  the useful output, absolute times depend on that assumption.
+
+### `POST /calc/solve` (engine 2.0.0)
+
+Give either `total_solvent_fraction` (mole fraction) or `concentration_pct`
+(fragrance materials as mass % of the product, e.g. EDP 15–20), and either
+`batch_gram` or `volume_ml`. Optional: `roles` (`{material_id: top|heart|base}`),
+`role_weights`, `dry_down` (default true).
+
+The response gives per material: role, target weight, mole fraction, γ, OV,
+grams and — for liquids with a density — ml. It also gives the actual
+concentration, mixture density, a suggested solvent fraction when a solvent
+out-smells the materials, the dry-down table, and `warnings` (in Indonesian,
+for the consultant): solids to weigh, materials below their odour threshold,
+materials near the 50 % ceiling, missing densities.
 
 ## Data sources
 
@@ -86,6 +112,13 @@ and threshold come from a cited reference.
   *Ind. Eng. Chem. Res.* 44 (2005) 4435; *AIChE J.* 52 (2006) 2938.
 - UNIFAC parameters: Hansen et al. (1991), via Poling/Reid, *The Properties of
   Gases and Liquids*, and the `thermo` package.
+- Density, CAS and physical state: supplier specifications (Parchem, The Good
+  Scents Company / Perflavory, Tilley, Kao, Monument Chemical, TCI); the exact
+  page is stored per material in `sources`. Ethanol and water: NBS Circular 19.
+- Psat corrections (migration 0003): seven legacy values had been stored in
+  mmHg (Hedione, Isoamyl Acetate, cis-3-Hexenyl Acetate, Fructone, Heptyl
+  Acetate, DPG) or were far off (Oenanthic Ether); each now cites its source.
+  Only rows still holding the legacy value are changed.
 - ABC odour families and RI: PerfumersWorld, *The ABCs of Perfumery*,
   https://www.perfumersworld.com/material-by-abc.php
 
@@ -106,4 +139,5 @@ its UNIFAC groups, and exercise the API on a temporary SQLite database.
 
 ## Next (roadmap)
 
-- Solver v2: OV targets per note role, solvent OV limit, dry-down, ml output
+- Flutter consultant client on this API (dynamic N materials)
+- b-caryophyllenol: identity (CAS) to confirm; no density/state yet
