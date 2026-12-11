@@ -20,6 +20,11 @@ def test_seeded_reference_data(client):
     }
 
 
+def test_filter_by_abc_family(client):
+    names = {m["name"] for m in client.get("/api/v1/materials", params={"family": "v"}).json()}
+    assert {"Vanillin", "Coumarin"} <= names
+
+
 def test_create_and_update_material(client):
     body = {
         "name": "2-Phenylethanol",

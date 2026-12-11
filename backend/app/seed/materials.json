@@ -16,8 +16,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "Mata, Gomes & Rodrigues, AIChE J 52 (2006) 2938, Table 5",
    "odor_threshold_g_m3": "Mata, Gomes & Rodrigues, AIChE J 52 (2006) 2938, Table 5",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3RL00204 Geraniol\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "R"
  },
  {
   "name": "Romandolide",
@@ -37,8 +39,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "Not listed by PerfumersWorld (Catalogue 2017–18). ASKREATIF suggestion from odour description — confirm: musk, clean, slightly fruity (scentverdict.com/note/romandolide)"
+  },
+  "abc_family": "X"
  },
  {
   "name": "Cashmeran",
@@ -59,8 +63,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"4XB00090 Cashmeran\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "X"
  },
  {
   "name": "Javanol",
@@ -80,8 +86,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"4WX10027 Javanol\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "W"
  },
  {
   "name": "Benzyl Acetate",
@@ -99,8 +107,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3JF00052 Benzyl Acetate\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "J"
  },
  {
   "name": "Vanillin",
@@ -120,8 +130,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "Mata, Gomes & Rodrigues, AIChE J 52 (2006) 2938, Table 5",
    "odor_threshold_g_m3": "Mata, Gomes & Rodrigues, AIChE J 52 (2006) 2938, Table 5",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"1VW00456 Vanillin (powder)\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "V"
  },
  {
   "name": "CIS-6-NONEAL",
@@ -140,8 +152,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "Not listed by PerfumersWorld (Catalogue 2017–18). ASKREATIF suggestion from odour description — confirm: melon, cucumber, fresh, green — F (melon) or G (green) (thegoodscentscompany.com/data/rw1031551.html)"
+  },
+  "abc_family": "F"
  },
  {
   "name": "Iso E Super",
@@ -162,8 +176,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3WY00244 Iso E Super\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "W"
  },
  {
   "name": "Isoamyl Acetate",
@@ -182,8 +198,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"9FD00245 Isoamyl Acetate\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "F"
  },
  {
   "name": "Macrolide",
@@ -200,8 +218,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"2XX00186 Exaltolide Pentadecanolide\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "X"
  },
  {
   "name": "Benzaldehyde",
@@ -219,8 +239,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "Mata, Gomes & Rodrigues, Ind. Eng. Chem. Res. 44 (2005) 4435, Table 1",
    "odor_threshold_g_m3": "Mata, Gomes & Rodrigues, Ind. Eng. Chem. Res. 44 (2005) 4435, Table 1",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"4FN00049 Benzaldehyde\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "F"
  },
  {
   "name": "Eugenol",
@@ -241,8 +263,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "Mata, Gomes & Rodrigues, Ind. Eng. Chem. Res. 44 (2005) 4435, Table 1",
    "odor_threshold_g_m3": "Mata, Gomes & Rodrigues, Ind. Eng. Chem. Res. 44 (2005) 4435, Table 1",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3SP00184 Eugenol\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "S"
  },
  {
   "name": "Oenanthic Ether",
@@ -260,8 +284,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "Not listed by PerfumersWorld (Catalogue 2017–18). ASKREATIF suggestion from odour description — confirm: fruity: grape, pineapple, cognac (en.wikipedia.org/wiki/Ethyl_heptanoate)"
+  },
+  "abc_family": "F"
  },
  {
   "name": "Cis-3-Hexenyl Acetate",
@@ -280,8 +306,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"4GF00226 cis-3 Hexenyl Acetate\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "G"
  },
  {
   "name": "Dodecanal",
@@ -299,8 +327,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"4AA00021 Aldehyde C-12 Lauric\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "A"
  },
  {
   "name": "Sandalmysore Core",
@@ -321,8 +351,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "Not listed by PerfumersWorld (Catalogue 2017–18). ASKREATIF suggestion from odour description — confirm: woody, sandalwood mysore character (chemical.kao.com, Sandalmysore Core)"
+  },
+  "abc_family": "W"
  },
  {
   "name": "a- ionone",
@@ -344,8 +376,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3IF00237 alpha-Ionone\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "I"
  },
  {
   "name": "Limonene",
@@ -365,8 +399,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "Mata, Gomes & Rodrigues, AIChE J 52 (2006) 2938, Table 5",
    "odor_threshold_g_m3": "Mata, Gomes & Rodrigues, AIChE J 52 (2006) 2938, Table 5",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3CQ00276 D-Limonene\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "C"
  },
  {
   "name": "Frukton",
@@ -386,8 +422,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3FG00196 Fructone B\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "F"
  },
  {
   "name": "Ambroxan",
@@ -407,8 +445,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"1UW00036 Ambroxan Cetalox (powder)\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "U"
  },
  {
   "name": "Helvetolida",
@@ -429,8 +469,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "Not listed by PerfumersWorld (Catalogue 2017–18). ASKREATIF suggestion from odour description — confirm: olfactive family musk, pear facet (firmenich.com, Helvetolide 947650)"
+  },
+  "abc_family": "X"
  },
  {
   "name": "Hexyl Acetate",
@@ -448,8 +490,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "Legacy value 1.76e-5 corrected to 176 Pa (exponent typo) — verify",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"4FG01284 Hexyl Acetate\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "F"
  },
  {
   "name": "Hedione",
@@ -469,8 +513,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3JJ00218 Hedione\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "J"
  },
  {
   "name": "Nerol",
@@ -489,8 +535,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3CR00317 Nerol\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "C"
  },
  {
   "name": "Citronellol",
@@ -510,8 +558,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3RM00116 Citronellol\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "R"
  },
  {
   "name": "Octyl Acetate",
@@ -529,8 +579,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "Not listed by PerfumersWorld (Catalogue 2017–18). ASKREATIF suggestion from odour description — confirm: fruity, green, waxy-floral, orange (en.wikipedia.com/wiki/Octyl_acetate)"
+  },
+  "abc_family": "F"
  },
  {
   "name": "Cinnamaldehyde",
@@ -549,8 +601,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"4SV00106 Cinnamic aldehyde\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "S"
  },
  {
   "name": "b-caryophyllenol",
@@ -571,7 +625,8 @@
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
    "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+  },
+  "abc_family": null
  },
  {
   "name": "Coumarin",
@@ -590,8 +645,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"1VD00129 Coumarin (powder)\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "V"
  },
  {
   "name": "Evernyl",
@@ -612,8 +669,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"1YP00185 Evernyl Veramoss\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "Y"
  },
  {
   "name": "Bacdanol",
@@ -634,8 +693,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"4WR00045 Bacdanol\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "W"
  },
  {
   "name": "Menthol",
@@ -654,8 +715,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"5BB08460 Menthol Crystals 50% in DPG\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "B"
  },
  {
   "name": "Heptyl Acetate",
@@ -673,8 +736,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "Not listed by PerfumersWorld (Catalogue 2017–18). ASKREATIF suggestion from odour description — confirm: woody, fruity, rum-like, pear (en.wikipedia.org/wiki/Heptyl_acetate)"
+  },
+  "abc_family": "F"
  },
  {
   "name": "Caryophyllene Oxide",
@@ -695,8 +760,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "Not listed by PerfumersWorld (Catalogue 2017–18). ASKREATIF suggestion from odour description — confirm: sweet, woody, dry, spicy (fraterworks.com/products/caryophyllene-oxide)"
+  },
+  "abc_family": "W"
  },
  {
   "name": "Galaxolide",
@@ -719,8 +786,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3XA00199 Galaxolide\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "X"
  },
  {
   "name": "Linalool",
@@ -741,8 +810,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "Mata, Gomes & Rodrigues, Ind. Eng. Chem. Res. 44 (2005) 4435, Table 1",
    "odor_threshold_g_m3": "Mata, Gomes & Rodrigues, Ind. Eng. Chem. Res. 44 (2005) 4435, Table 1",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3LL00278 Linalool Synthetic\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "L"
  },
  {
   "name": "Patchouli Alcohol",
@@ -762,8 +833,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "Not listed by PerfumersWorld (Catalogue 2017–18). ASKREATIF suggestion from odour description — confirm: woody, dry, patchouli (thegoodscentscompany.com/odor/patchouli.html)"
+  },
+  "abc_family": "W"
  },
  {
   "name": "Cedryl Acetate",
@@ -783,8 +856,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"2WW00099 Cedryl Acetate\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "W"
  },
  {
   "name": "Lily Aldehyde",
@@ -806,8 +881,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3MA00273 Lilial\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "M"
  },
  {
   "name": "Alpha Hexyl Cinnamaldehyde",
@@ -828,8 +905,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3JJ00217 HCA (Hexyl Cinnamic Aldehyde)\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "J"
  },
  {
   "name": "Water",
@@ -846,7 +925,8 @@
    "psat_pa": "Saturation pressure of water at 25 °C (3.17 kPa)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
    "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+  },
+  "abc_family": null
  },
  {
   "name": "Ethanol",
@@ -864,8 +944,10 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "Mata, Gomes & Rodrigues, AIChE J 52 (2006) 2938, Table 5",
    "odor_threshold_g_m3": "Mata, Gomes & Rodrigues, AIChE J 52 (2006) 2938, Table 5",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"Alcohol, Ethanol (group Z)\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "Z"
  },
  {
   "name": "DPG",
@@ -885,7 +967,9 @@
    "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
    "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
    "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
-  }
+   "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+   "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"0ZW00165 DPG (Dipropylene Glycol)\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)"
+  },
+  "abc_family": "Z"
  }
 ]
