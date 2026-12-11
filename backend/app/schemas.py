@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+from datetime import date, datetime
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from .engine.unifac import UnknownGroupError, validate_groups
+from .models import OrderStatus
 
 
 class AbcFamilyOut(BaseModel):
@@ -115,3 +118,108 @@ class SolveResponse(BaseModel):
     iterations: int
     solvent_dominates: bool = Field(description="True when a solvent has the highest odour value")
     engine_version: str
+
+
+# ---------------------------------------------------------------- consultant flow
+
+class CustomerIn(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    phone: str | None = Field(default=None, max_length=30)
+    email: str | None = Field(default=None, max_length=120)
+    notes: str | None = None
+
+
+class CustomerUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    phone: str | None = Field(default=None, max_length=30)
+    email: str | None = Field(default=None, max_length=120)
+    notes: str | None = None
+
+
+class CustomerOut(CustomerIn):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    created_at: datetime
+
+
+class RatingIn(BaseModel):
+    material_id: int
+    liked: bool
+    score: int | None = Field(default=None, ge=1, le=5)
+    note: str | None = None
+
+
+class RatingOut(RatingIn):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    created_at: datetime
+
+
+class ConsultationIn(BaseModel):
+    customer_id: int
+    brief: str = Field(min_length=1, description="customer's own words, e.g. 'manis dan elegan'")
+    tags: list[str] = Field(default_factory=list)
+    suggested_families: list[str] = Field(default_factory=list)
+    consultant: str | None = Field(default=None, max_length=120)
+
+
+class ConsultationOut(ConsultationIn):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    created_at: datetime
+    ratings: list[RatingOut] = []
+
+
+class FormulationIn(SolveRequest):
+    name: str = Field(min_length=1, max_length=120)
+    consultation_id: int | None = None
+
+
+class FormulationOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    consultation_id: int | None
+    name: str
+    total_solvent_fraction: float
+    components: list[ComponentResult]
+    score: float | None
+    engine_version: str
+    created_at: datetime
+
+
+class OrderIn(BaseModel):
+    customer_id: int
+    formulation_id: int
+    volume_ml: float = Field(gt=0)
+    concentration_pct: float = Field(gt=0, le=100, description="fragrance oil % in the final product")
+    price: float | None = Field(default=None, ge=0)
+
+
+class OrderStatusUpdate(BaseModel):
+    status: OrderStatus
+    maceration_start: date | None = Field(default=None, description="defaults to today when starting maceration")
+    maceration_days: int = Field(default=7, ge=1, le=90)
+
+
+class OrderOut(OrderIn):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    status: OrderStatus
+    maceration_start: date | None
+    ready_date: date | None
+    created_at: datetime
+
+
+class FeedbackIn(BaseModel):
+    rating: int = Field(ge=1, le=5)
+    longevity_rating: int | None = Field(default=None, ge=1, le=5)
+    matches_brief: int | None = Field(default=None, ge=1, le=5)
+    would_reorder: bool | None = None
+    comments: str | None = None
+
+
+class FeedbackOut(FeedbackIn):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    order_id: int
+    created_at: datetime

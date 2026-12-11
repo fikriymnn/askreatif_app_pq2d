@@ -27,14 +27,37 @@ description and its source, marked "confirm"; 2 are unclassified.
 
 ## Endpoints (v1)
 
-| Method | Path | Purpose |
+Full, interactive list at `/docs`.
+
+| Area | Method & path | Purpose |
 |---|---|---|
-| GET | `/api/v1/abc-families` | Odour families A–Z with source |
-| GET | `/api/v1/materials?q=&family=&solvent=&in_stock=` | Material list / search |
-| GET | `/api/v1/materials/{id}` | One material |
-| POST | `/api/v1/materials` | Add a material (UNIFAC groups validated) |
-| PATCH | `/api/v1/materials/{id}` | Edit fields, e.g. density, ABC family, sources |
-| POST | `/api/v1/calc/solve` | Balance odour values → mole fractions, γ, OV, grams |
+| Materials | `GET /api/v1/abc-families` | Odour families A–Z with source |
+| | `GET /api/v1/materials?q=&family=&solvent=&in_stock=` | Material list / search (filters combine with AND) |
+| | `POST /api/v1/materials`, `PATCH /api/v1/materials/{id}` | Add / edit (UNIFAC groups and ABC family validated) |
+| Calculation | `POST /api/v1/calc/solve` | Preview a formulation (not saved) |
+| Customers | `GET/POST /api/v1/customers`, `GET/PATCH /api/v1/customers/{id}` | Customer records |
+| Consultations | `GET/POST /api/v1/consultations`, `GET /api/v1/consultations/{id}` | Brief in the customer's words, tags, suggested ABC families |
+| | `POST /api/v1/consultations/{id}/ratings` | Materials smelled: liked / score / note (whole session in one call) |
+| Formulations | `POST /api/v1/formulations` | Compute on the server **and save** (optionally linked to a consultation) |
+| | `GET /api/v1/formulations?consultation_id=`, `GET /api/v1/formulations/{id}` | Saved formulations |
+| Orders | `POST /api/v1/orders`, `GET /api/v1/orders?status=&customer_id=` | Volume (ml), concentration %, price |
+| | `POST /api/v1/orders/{id}/status` | pending → paid → macerating → ready → delivered; cancel only before maceration. Starting maceration sets `ready_date` (default 7 days) |
+| Feedback | `POST/GET /api/v1/orders/{id}/feedback` | After-use rating, matches brief, would reorder — the label the recommender learns from |
+
+## Database migrations
+
+Schema changes go through Alembic (`migrations/`); the API applies pending
+migrations on start. Databases created by the first version (with
+`create_all`) are recognised and stamped at revision `0001`, not re-created.
+
+After changing `app/models.py`:
+
+```bash
+alembic revision --autogenerate -m "describe the change"
+# review the generated file in migrations/versions/, then restart the API
+```
+
+`tests/test_migrations.py` fails if the models and the migrations differ.
 
 ## Units
 
@@ -71,8 +94,11 @@ and threshold come from a cited reference.
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
-pytest
+pytest                                   # SQLite
+TEST_DATABASE_URL=postgresql+psycopg://askreatif:PASSWORD@localhost:5432/askreatif_test pytest
 ```
+
+Use an empty, separate database for `TEST_DATABASE_URL`.
 
 Tests check UNIFAC against experimental γ∞ (benzene/water, ethanol/hexane),
 reproduce Mata et al. (2006) Table 8, check every seeded molar mass against
@@ -80,6 +106,4 @@ its UNIFAC groups, and exercise the API on a temporary SQLite database.
 
 ## Next (roadmap)
 
-- Alembic migrations (replace `create_all`) before real customer data
-- Routers for customers, consultations, ratings, orders, feedback
 - Solver v2: OV targets per note role, solvent OV limit, dry-down, ml output

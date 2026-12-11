@@ -14,7 +14,8 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..db import Base, SessionLocal, engine
+from ..db import SessionLocal
+from ..migrate import run_migrations
 from ..models import AbcFamily, Material
 
 HERE = Path(__file__).parent
@@ -55,7 +56,7 @@ def seed(db: Session) -> tuple[int, int]:
 
 
 def main() -> None:
-    Base.metadata.create_all(engine)
+    run_migrations()
     with SessionLocal() as db:
         f, m = seed(db)
     print(f"seeded {f} ABC families; {m} materials added or filled in")

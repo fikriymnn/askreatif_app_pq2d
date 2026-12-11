@@ -4,15 +4,15 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
-from .db import Base, SessionLocal, engine
-from .routers import calc, materials
+from .db import SessionLocal
+from .migrate import run_migrations
+from .routers import calc, consultations, materials, orders
 from .seed.load import seed
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # TODO(phase 1b): replace create_all with Alembic migrations before production data exists.
-    Base.metadata.create_all(engine)
+    run_migrations()
     if settings.seed_on_startup:
         with SessionLocal() as db:
             seed(db)
@@ -28,6 +28,8 @@ app.add_middleware(
 )
 app.include_router(materials.router, prefix="/api/v1")
 app.include_router(calc.router, prefix="/api/v1")
+app.include_router(consultations.router, prefix="/api/v1")
+app.include_router(orders.router, prefix="/api/v1")
 
 
 @app.get("/health", tags=["meta"])

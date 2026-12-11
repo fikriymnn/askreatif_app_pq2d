@@ -13,6 +13,8 @@ RUN pip install -r requirements.txt
 # Own the code as appuser and make it readable regardless of host file modes
 # (files checked out with 0600 on macOS would otherwise be unreadable).
 COPY --chown=appuser:appuser --chmod=755 app ./app
+COPY --chown=appuser:appuser --chmod=755 alembic.ini ./
+COPY --chown=appuser:appuser --chmod=755 migrations ./migrations
 
 USER appuser
 EXPOSE 8000
