@@ -22,7 +22,8 @@ class Compound {
   });
 }
 
-final List<Compound> compounds = [
+/// Data bundled with the app (used until the server catalogue is synced).
+final List<Compound> builtinCompounds = [
   Compound(
     name: "Geraniol",
     mw: 154.25,
@@ -359,3 +360,7 @@ Map<SolventOption, String> solventNames = {
   SolventOption.ethanol: "Ethanol",
   SolventOption.dpg: "DPG",
 };
+
+/// Compounds the calculator uses right now: [builtinCompounds], replaced by
+/// the server catalogue once synced (see compound_sync.dart).
+List<Compound> compounds = List.unmodifiable(builtinCompounds);

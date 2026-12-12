@@ -15,7 +15,7 @@ void main() {
   });
 
   test('profiles only name known compounds', () {
-    final names = compounds.map((c) => c.name).toSet();
+    final names = builtinCompounds.map((c) => c.name).toSet();
     expect(abcProfiles.keys.where((k) => !names.contains(k)), isEmpty);
   });
 

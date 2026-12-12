@@ -95,8 +95,12 @@ const Map<String, Map<String, double>> abcProfiles = {
   'DPG': {'Z': 100},
 };
 
+/// Profiles from the server catalogue (consultant edits); they win over
+/// [abcProfiles]. Filled by compound_sync.dart.
+final Map<String, Map<String, double>> abcProfileOverrides = {};
+
 /// Profile of [name]; empty when unknown.
-Map<String, double> abcProfileOf(String name) => abcProfiles[name] ?? const {};
+Map<String, double> abcProfileOf(String name) => abcProfileOverrides[name] ?? abcProfiles[name] ?? const {};
 
 /// Letter with the largest share, or null.
 String? mainAbcFamily(String name) {

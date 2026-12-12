@@ -78,6 +78,7 @@ class Ingredient {
     this.physicalState,
     this.abcFamily,
     this.abcProfile = const {},
+    this.unifacGroups = const {},
     this.relativeImpact,
     this.odorLifeHours,
     this.noteRole,
@@ -100,6 +101,9 @@ class Ingredient {
 
   /// ABC letter → share of the odour in % (totals 100). Empty if not set.
   final Map<String, double> abcProfile;
+
+  /// UNIFAC subgroup → count (used by the offline calculator).
+  final Map<String, int> unifacGroups;
   final double? relativeImpact;
   final double? odorLifeHours;
   final NoteRole? noteRole;
@@ -138,6 +142,9 @@ class Ingredient {
         physicalState: j['physical_state'] as String?,
         abcFamily: j['abc_family'] as String?,
         abcProfile: _shares(j['abc_profile']),
+        unifacGroups: (j['unifac_groups'] as Map? ?? const {}).map(
+          (k, v) => MapEntry(k as String, (v as num).toInt()),
+        ),
         relativeImpact: _dn(j['relative_impact']),
         odorLifeHours: _dn(j['odor_life_hours']),
         noteRole: NoteRole.parse(j['note_role'] as String?),

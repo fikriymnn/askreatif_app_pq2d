@@ -41,7 +41,8 @@ class _AbcCompoundPickerState extends State<_AbcCompoundPicker> {
   String? _family; // null = all families
   final List<String> _picked = [];
 
-  static final List<Compound> _fragrances =
+  // Read on every build: the catalogue can be refreshed from the server.
+  List<Compound> get _fragrances =>
       compounds.where((c) => !calculatorSolventNames.contains(c.name)).toList();
 
   @override

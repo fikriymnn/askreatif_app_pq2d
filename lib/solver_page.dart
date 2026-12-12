@@ -4,6 +4,8 @@ import 'package:askreatif_app/accord_intelligence.dart';
 import 'package:askreatif_app/advanced_visualization_widgets.dart';
 import 'package:askreatif_app/climate_model.dart';
 import 'package:askreatif_app/compound.dart';
+import 'package:askreatif_app/compound_sync.dart';
+import 'package:askreatif_app/consultant/format.dart' show fmtDate;
 import 'package:askreatif_app/evaporation.dart';
 import 'package:askreatif_app/formulation_engine.dart';
 import 'package:askreatif_app/ml_data_layer.dart';
@@ -90,10 +92,39 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
       value: 1.0,
     );
     _batchController = TextEditingController(text: '100');
+    CompoundCatalog.instance.status.addListener(_onCatalogChanged);
+    _refreshCatalog();
+  }
+
+  /// Server catalogue → this device. Quietly keeps the current data offline.
+  Future<void> _refreshCatalog({bool fromUser = false}) async {
+    final ok = await CompoundCatalog.instance.refresh();
+    if (!mounted || !fromUser) return;
+    final st = CompoundCatalog.instance.status.value;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? 'Data bahan diperbarui dari server (${st.count} bahan).'
+              : '${st.error ?? 'Gagal memperbarui.'} Kalkulator tetap memakai data yang ada.',
+        ),
+        backgroundColor: AppTheme.green800,
+      ),
+    );
+  }
+
+  void _onCatalogChanged() {
+    if (!mounted) return;
+    setState(() {
+      // A compound the new catalogue no longer has cannot stay in the formula.
+      final names = {for (final c in compounds) c.name};
+      selectedCompounds.removeWhere((n) => !names.contains(n));
+    });
   }
 
   @override
   void dispose() {
+    CompoundCatalog.instance.status.removeListener(_onCatalogChanged);
     _batchController.dispose();
     _sidebarController.dispose();
     super.dispose();
@@ -552,6 +583,11 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
                   _SectionLabel(
                     label: 'SENYAWA PEWANGI',
                     icon: Icons.science_outlined,
+                  ),
+                  SizedBox(height: 6),
+                  _CatalogStatusRow(
+                    status: CompoundCatalog.instance.status.value,
+                    onRefresh: () => _refreshCatalog(fromUser: true),
                   ),
                   SizedBox(height: 10),
                   _buildCompoundList(),
@@ -2322,6 +2358,67 @@ class _SelectedCompoundTile extends StatelessWidget {
             visualDensity: VisualDensity.compact,
             onPressed: onRemove,
             icon: Icon(Icons.close, size: 16, color: AppTheme.textSecondary),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Where the compound data comes from, with a refresh button.
+class _CatalogStatusRow extends StatelessWidget {
+  final CatalogStatus status;
+  final VoidCallback onRefresh;
+
+  const _CatalogStatusRow({required this.status, required this.onRefresh});
+
+  static String _when(DateTime? d) {
+    if (d == null) return '';
+    final hh = d.hour.toString().padLeft(2, '0');
+    final mm = d.minute.toString().padLeft(2, '0');
+    return ' · ${fmtDate(d)} $hh:$mm';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final (IconData icon, Color color, String text) = switch (status.source) {
+      CatalogSource.server => (Icons.cloud_done_outlined, AppTheme.green400, 'Data server${_when(status.updatedAt)}'),
+      CatalogSource.cache => (Icons.cloud_off_outlined, AppTheme.textSecondary, 'Salinan tersimpan${_when(status.updatedAt)}'),
+      CatalogSource.builtin => (Icons.inventory_2_outlined, AppTheme.textSecondary, 'Data bawaan aplikasi'),
+    };
+    final details = [
+      '${status.count} bahan',
+      if (status.skipped.isNotEmpty) '${status.skipped.length} dilewati (gugus UNIFAC belum didukung): ${status.skipped.join(', ')}',
+      if (status.error != null) status.error!,
+    ].join('\n');
+    return Tooltip(
+      message: details,
+      child: Row(
+        children: [
+          Icon(icon, size: 14, color: color),
+          SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              status.error != null && status.source != CatalogSource.server ? '$text · offline' : text,
+              style: TextStyle(color: AppTheme.textMuted, fontSize: 10.5),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          SizedBox(
+            width: 28,
+            height: 28,
+            child: status.syncing
+                ? Padding(
+                    padding: EdgeInsets.all(7),
+                    child: CircularProgressIndicator(strokeWidth: 1.5, color: AppTheme.green400),
+                  )
+                : IconButton(
+                    tooltip: 'Perbarui data bahan dari server',
+                    padding: EdgeInsets.zero,
+                    iconSize: 16,
+                    onPressed: onRefresh,
+                    icon: Icon(Icons.refresh, color: AppTheme.textSecondary),
+                  ),
           ),
         ],
       ),
