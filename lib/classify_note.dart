@@ -1771,7 +1771,7 @@ class _DataBadge extends StatelessWidget {
   }
 }
 
-// ── PW ROI Panel ──────────────────────────────────────────
+// ── ROI Panel (model) ──────────────────────────────────────────
 Widget buildPwRoiPanel(
   List<Compound> selectedList,
   List<double> optimizedFractions,
@@ -1786,7 +1786,7 @@ Widget buildPwRoiPanel(
     noteStates: noteStates,
   );
 
-  // Sort by PW ROI weight descending
+  // Sort by ROI weight descending
   final List<int> sortedIdx = List.generate(selectedList.length, (i) => i)
     ..sort((a, b) {
       final double wa = a < noteStates.length ? noteStates[a].pwRoiWeight : 0;
@@ -1800,11 +1800,11 @@ Widget buildPwRoiPanel(
       SizedBox(height: 8),
       _SectionHeader(
         icon: Icons.bar_chart_outlined,
-        label: 'PW Impact & Odour Life',
+        label: 'Impact & Odour Life (model)',
       ),
       SizedBox(height: 4),
       Text(
-        'Relative Impact (RI) dari PerfumersWorld — Linalool = 100 sebagai referensi.',
+        'Relative Impact (RI) dihitung dari Psat, massa molar dan ambang bau — Linalool = 100; RI rendah = bahan lebih kuat.',
         style: TextStyle(color: _T.textMuted, fontSize: 11, height: 1.5),
       ),
       SizedBox(height: 14),
@@ -1865,7 +1865,7 @@ class _PwDominanceBar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'PERCEPTUAL DOMINANCE (PW-ROI)',
+            'PERCEPTUAL DOMINANCE (OV IDEAL)',
             style: TextStyle(
               color: _T.green400,
               fontSize: 10,
@@ -2180,7 +2180,7 @@ class _PwCompoundRow extends StatelessWidget {
               SizedBox(
                 width: 80,
                 child: Text(
-                  'RI ${noteState.relativeImpact.toStringAsFixed(0)}  $_impactLabel',
+                  'RI ${_fmtRi(noteState.relativeImpact)}  $_impactLabel',
                   style: TextStyle(
                     color: _impactColor,
                     fontSize: 9,
@@ -2254,7 +2254,7 @@ class _PwCompoundRow extends StatelessWidget {
               SizedBox(
                 width: 90,
                 child: Text(
-                  'PW Dominance',
+                  'Dominance',
                   style: TextStyle(color: _T.textSecondary, fontSize: 10),
                 ),
               ),
@@ -2383,7 +2383,7 @@ class _PwLegend extends StatelessWidget {
           ),
           SizedBox(height: 6),
           Text(
-            'RI = jumlah µL yang dibutuhkan untuk menyamai impact dosis Linalool. '
+            'RI = perbandingan kekuatan intrinsik (Psat·M/Thr, γ = 1) terhadap Linalool. '
             'RI rendah → material lebih kuat, perlu dosis lebih sedikit.',
             style: TextStyle(
               color: _T.textMuted,
@@ -2396,21 +2396,9 @@ class _PwLegend extends StatelessWidget {
           Row(
             children: [
               _LegBadge(
-                'PW',
-                'Data langsung PerfumersWorld',
+                'MODEL',
+                'Dihitung dari data bahan ASKREATIF',
                 Color(0xFF66BB6A),
-              ),
-              SizedBox(width: 8),
-              _LegBadge(
-                'LIT',
-                'Data literatur Arctander/Leffingwell',
-                Color(0xFF29B6F6),
-              ),
-              SizedBox(width: 8),
-              _LegBadge(
-                'EST',
-                'Estimasi dari korelasi UNIFAC',
-                Color(0xFF8D6E63),
               ),
             ],
           ),
@@ -2705,7 +2693,7 @@ class _MixtureRoiSummaryCard extends StatelessWidget {
                 child: _RoiMetricBox(
                   label: 'Dominant Class',
                   value: summary.dominantAbc,
-                  sub: 'ABC PerfumersWorld',
+                  sub: 'profil ABC',
                   color: Color(0xFFCE93D8),
                   valueFontSize: 24,
                 ),
@@ -2716,7 +2704,7 @@ class _MixtureRoiSummaryCard extends StatelessWidget {
                 child: _RoiMetricBox(
                   label: 'Dominant Note',
                   value: summary.dominantNote,
-                  sub: 'by PW-ROI share',
+                  sub: 'by OV share',
                   color:
                       summary.dominantNote == 'Top'
                           ? Color(0xFF4FC3F7)
@@ -2842,7 +2830,7 @@ class _MixtureRoiSummaryCard extends StatelessWidget {
               'Effective RI dihitung dengan harmonic mean terbobot mole fraction — '
               'konsisten dengan sifat perceptual: senyawa ber-RI rendah (sangat kuat) '
               'mendominasi campuran bahkan pada dosis kecil. '
-              'Odour Life menggunakan arithmetic mean terbobot PW-ROI karena senyawa '
+              'Odour Life menggunakan arithmetic mean terbobot pangsa OV karena senyawa '
               'dengan impact lebih besar lebih menentukan karakter temporal campuran.',
               style: TextStyle(
                 color: _T.textMuted,
@@ -3032,4 +3020,12 @@ class _AbcChip extends StatelessWidget {
       ),
     );
   }
+}
+
+/// RI ranges over many orders of magnitude: 0.0001 … 5000.
+String _fmtRi(double ri) {
+  if (ri.isInfinite || ri.isNaN) return '—';
+  if (ri >= 10) return ri.toStringAsFixed(0);
+  if (ri >= 1) return ri.toStringAsFixed(1);
+  return ri.toStringAsPrecision(2);
 }

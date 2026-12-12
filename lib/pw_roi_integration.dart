@@ -1,9 +1,9 @@
 // ============================================================
 // ASKREATIF Perfumery Engine
-// PW-Integrated ROI Model + Compound Profile Widget
+// ROI model + Compound Profile Widget
 // ============================================================
-// Replaces the heuristic ROI model with PerfumersWorld-
-// calibrated Relative Impact (RI) values and Odour Life data.
+// Relative Impact (RI) and Odour Life come from our own model
+// (pw_roi_database.dart): Psat, molar mass, odour threshold.
 // ============================================================
 
 import 'dart:math';
@@ -16,9 +16,8 @@ import 'pw_roi_database.dart';
 // ENHANCED ROI CALCULATION (PW-calibrated)
 // ════════════════════════════════════════════════════════════
 
-/// PW-corrected ROI vector for all compounds in a mixture.
-/// Integrates thermodynamic mole fraction × Psat with
-/// perceptual RI calibration from PerfumersWorld.
+/// ROI vector for all compounds in a mixture: ideal odour value
+/// x · Psat · M / Thr (γ = 1), up to a constant.
 List<double> pwRoiVector({
   required List<Compound> compounds,
   required List<double> moleFractions,
@@ -73,10 +72,10 @@ List<double> normalisedPwRoi({
 
 class PwNoteState {
   final String compoundName;
-  final String abcClass; // A–Z PerfumersWorld class
+  final String abcClass; // main ABC family (abc_profiles.dart)
   final String abcLabel; // Full ABC description
-  final double relativeImpact; // PW RI value
-  final double odourLifeHours; // PW odour life
+  final double relativeImpact; // model RI, Linalool = 100
+  final double odourLifeHours; // model odour life (pure film)
   final double pwRoiWeight; // 0–1 normalised PW-ROI
   final String classicNote; // Top / Heart / Base
   final String perceptualRole; // Dominant / Supporting / Trace
@@ -133,12 +132,12 @@ PwNoteState _buildPwNoteState({
   final String abc = entry?.abcClass ?? '?';
   final String abcLbl = entry?.abcLabel ?? c.name;
 
-  // Classic note classification — odour life based (more accurate
-  // than pure Psat when PW data is available)
+  // Classic note — same Psat thresholds as the solver and the backend
+  // (top > 1 Pa, heart > 0.01 Pa), so every panel agrees on the role.
   String classic;
-  if (ol <= 8.0) {
+  if (c.psat > 1.0) {
     classic = 'Top';
-  } else if (ol <= 48.0) {
+  } else if (c.psat > 0.01) {
     classic = 'Heart';
   } else {
     classic = 'Base';
@@ -206,7 +205,7 @@ class CompoundProfileCard extends StatelessWidget {
     final double ol = entry?.odourLifeHours ?? 12.0;
     final String abc = entry?.abcClass ?? '?';
     final String lbl = entry?.abcLabel ?? 'Unknown class';
-    final String src = entry?.source ?? 'EST';
+    final String src = entry?.source ?? 'MODEL';
 
     // Impact strength label (inverse of RI)
     String impactLabel;
@@ -445,7 +444,7 @@ class CompoundProfileCard extends StatelessWidget {
 // ════════════════════════════════════════════════════════════
 // FULL BLEND PROFILE PANEL
 // ════════════════════════════════════════════════════════════
-/// Shows all compound profile cards with PW data for a mixture.
+/// Shows all compound profile cards (model RI and odour life) for a mixture.
 class BlendProfilePanel extends StatelessWidget {
   final List<Compound> compounds;
   final List<double> moleFractions;
@@ -479,7 +478,7 @@ class BlendProfilePanel extends StatelessWidget {
               Container(width: 3, height: 18, color: AppTheme.green400),
               const SizedBox(width: 10),
               Text(
-                'COMPOUND PROFILES  ·  PW CALIBRATED',
+                'COMPOUND PROFILES  ·  MODEL ASKREATIF',
                 style: TextStyle(
                   color: AppTheme.textSecondary,
                   fontSize: 10,
@@ -499,9 +498,8 @@ class BlendProfilePanel extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(top: 6),
           child: Text(
-            'RI = Relative Impact vs Linalool (100).  '
-            'OL = Odour Life (hrs).  '
-            'Sources: PW = PerfumersWorld, LIT = Literature, EST = Estimated.',
+            'RI = kekuatan relatif vs Linalool (100), dari Psat·M/Thr; RI rendah = lebih kuat.  '
+            'OL = perkiraan lama menguap film murni (jam, model penguapan).',
             style: TextStyle(
               color: AppTheme.textMuted,
               fontSize: 8.5,
