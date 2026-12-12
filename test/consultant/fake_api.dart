@@ -10,6 +10,7 @@ class FakeBackend {
   final consultations = <Map<String, dynamic>>[];
   final orders = <Map<String, dynamic>>[];
   final formulations = <Map<String, dynamic>>[];
+  final materialPatches = <Map<String, dynamic>>[];
 
   static const families = [
     {'code': 'C', 'name': 'Citrus', 'description': 'Segar jeruk', 'source': 'PerfumersWorld ABC'},
@@ -131,6 +132,24 @@ class FakeBackend {
           headers: {'content-type': 'application/json; charset=utf-8'},
         );
     final now = DateTime(2026, 12, 11).toIso8601String();
+    if (req.method == 'PATCH' && path.startsWith('/materials/')) {
+      final id = int.parse(path.split('/').last);
+      final m = materials.firstWhere((x) => x['id'] == id);
+      final changes = Map<String, dynamic>.from(body as Map);
+      materialPatches.add(Map<String, dynamic>.from(changes)); // copy: 'sources' is removed below
+      final sources = Map<String, dynamic>.from(m['sources'] as Map);
+      (changes.remove('sources') as Map? ?? const {}).forEach((k, v) {
+        if ((v as String).isEmpty) {
+          sources.remove(k);
+        } else {
+          sources[k as String] = v;
+        }
+      });
+      m
+        ..addAll(changes)
+        ..['sources'] = sources;
+      return ok(m);
+    }
     switch ((req.method, path)) {
       case ('GET', '/health'):
         return ok({'status': 'ok'});

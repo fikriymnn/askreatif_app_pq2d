@@ -3,6 +3,7 @@ import 'package:askreatif_app/consultant/controller.dart';
 import 'package:askreatif_app/consultant/consultant_scope.dart';
 import 'package:askreatif_app/consultant/pages/consultant_shell.dart';
 import 'package:askreatif_app/consultant/pages/formula_page.dart';
+import 'package:askreatif_app/consultant/pages/material_edit_page.dart';
 import 'package:askreatif_app/consultant/pages/new_session_page.dart';
 import 'package:askreatif_app/consultant/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -66,6 +67,74 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Mata et al. 2006'), findsOneWidget);
     expect(find.text('Parchem'), findsOneWidget);
+  });
+
+  testWidgets('edit material: new value needs a source, profile saved normalised', (tester) async {
+    final (backend, controller) = await _pumpShell(tester, const Size(1280, 1500));
+    await tester.tap(find.text('Katalog').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Limonene'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit data'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit · Limonene'), findsOneWidget);
+
+    // A new Psat clears the old citation and needs a new one.
+    await tester.enterText(find.byKey(const Key('edit-psat_pa')), '210');
+    await tester.pump();
+    expect(find.text('Sumber nilai baru (wajib)'), findsOneWidget);
+    await _revealInEditor(tester, find.text('Simpan perubahan'));
+    await tester.tap(find.text('Simpan perubahan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nilai baru harus diberi sumber'), findsOneWidget);
+    expect(backend.materialPatches, isEmpty);
+    await tester.enterText(find.byKey(const Key('edit-src-psat_pa')), 'Uji lab ASKREATIF 2026');
+
+    // Add a woody facet to the profile; its source is filled in.
+    await _revealInEditor(tester, find.byKey(const Key('edit-add-family')));
+    await tester.tap(find.byKey(const Key('edit-add-family')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('W · Woody').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('profile-row-W')), findsOneWidget);
+    expect(find.textContaining('dinormalisasi ke 100'), findsOneWidget); // 90 + 10 + 10
+
+    await _revealInEditor(tester, find.text('Simpan perubahan'));
+    await tester.tap(find.text('Simpan perubahan'));
+    await tester.pumpAndSettle();
+    expect(backend.materialPatches, hasLength(1));
+    final patch = backend.materialPatches.single;
+    expect(patch['psat_pa'], 210);
+    expect(patch['abc_profile'], {'C': 90, 'F': 10, 'W': 10});
+    expect(patch.containsKey('odor_threshold_g_m3'), isFalse); // unchanged fields are not sent
+    final sources = patch['sources'] as Map;
+    expect(sources['psat_pa'], 'Uji lab ASKREATIF 2026');
+    expect(sources['abc_profile'], startsWith('Penilaian ulang oleh'));
+    expect(sources.containsKey('density_g_ml'), isFalse);
+
+    expect(find.text('Data Limonene disimpan'), findsOneWidget);
+    expect(controller.materials.firstWhere((m) => m.name == 'Limonene').psatPa, 210);
+  });
+
+  testWidgets('edit material: leaving with unsaved changes asks first', (tester) async {
+    final (backend, _) = await _pumpShell(tester, const Size(1280, 1500));
+    await tester.tap(find.text('Katalog').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Vanillin'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit data'));
+    await tester.pumpAndSettle();
+
+    await _revealInEditor(tester, find.text('Stok tersedia'));
+    await tester.tap(find.text('Stok tersedia'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Buang perubahan?'), findsOneWidget);
+    await tester.tap(find.text('Buang'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit · Vanillin'), findsNothing);
+    expect(backend.materialPatches, isEmpty);
   });
 
   testWidgets('new session creates customer and consultation', (tester) async {
@@ -265,6 +334,18 @@ Future<void> _reveal(WidgetTester tester, Finder f) async {
     } on StateError {
       // not in this direction
     }
+  }
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
+}
+
+/// The editor is a lazy ListView: scroll until [f] is built, then show it.
+Future<void> _revealInEditor(WidgetTester tester, Finder f) async {
+  final list = find
+      .descendant(of: find.byType(MaterialEditPage), matching: find.byType(Scrollable))
+      .first;
+  if (f.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(f, 300, scrollable: list, maxScrolls: 30);
   }
   await tester.ensureVisible(f);
   await tester.pumpAndSettle();

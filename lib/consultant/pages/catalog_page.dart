@@ -7,6 +7,7 @@ import '../format.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import 'consultant_shell.dart';
+import 'material_edit_page.dart';
 
 /// Material catalogue: search, ABC family filter, and a detail sheet that
 /// shows every value with its cited source.
@@ -286,6 +287,7 @@ class _MiniTag extends StatelessWidget {
 }
 
 Future<void> showMaterialDetail(BuildContext context, Ingredient m) {
+  final host = context;
   final fam = ConsultantScope.read(context).familyByCode[m.abcFamily];
   return showModalBottomSheet<void>(
     context: context,
@@ -326,7 +328,20 @@ Future<void> showMaterialDetail(BuildContext context, Ingredient m) {
               if (!m.isSolvent) RoleChip(role: m.effectiveRole, auto: m.noteRole == null),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: () async {
+                Navigator.of(context).pop();
+                final saved = await openMaterialEditor(host, m);
+                if (saved != null && host.mounted) showInfo(host, 'Data ${saved.name} disimpan');
+              },
+              icon: const Icon(Icons.edit_outlined, size: 18),
+              label: const Text('Edit data'),
+            ),
+          ),
+          const SizedBox(height: 8),
           _Prop('CAS', m.cas ?? '—', m.sources['cas']),
           _Prop('Wujud (25 °C)', switch (m.physicalState) {
             'solid' => 'Padat — ditimbang',

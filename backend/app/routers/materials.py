@@ -4,6 +4,9 @@ from sqlalchemy.orm import Session
 
 from ..db import get_session
 from ..engine.headspace import LETTERS, family_share
+
+# Columns that are NOT NULL in the table: a PATCH may change them, not clear them.
+REQUIRED_FIELDS = ("mw", "psat_pa", "odor_threshold_g_m3", "unifac_groups", "is_solvent", "in_stock", "verified")
 from ..models import AbcFamily, Material
 from ..schemas import AbcFamilyOut, MaterialCreate, MaterialOut, MaterialUpdate
 
@@ -77,7 +80,20 @@ def create_material(body: MaterialCreate, db: Session = Depends(get_session)):
 def update_material(material_id: int, body: MaterialUpdate, db: Session = Depends(get_session)):
     m = _get(db, material_id)
     changes = body.model_dump(exclude_unset=True)
+    cleared = sorted(k for k in REQUIRED_FIELDS if k in changes and changes[k] is None)
+    if cleared:
+        raise HTTPException(422, f"Kolom wajib tidak boleh dikosongkan: {', '.join(cleared)}")
     _check_family(db, changes.get("abc_family"))
+    # `sources` is merged per field (an empty text removes that citation),
+    # so editing one value never wipes the citations of the others.
+    if "sources" in changes:
+        merged = dict(m.sources or {})
+        for key, text in (changes.pop("sources") or {}).items():
+            if text and text.strip():
+                merged[key] = text.strip()
+            else:
+                merged.pop(key, None)
+        m.sources = merged
     for k, v in changes.items():
         setattr(m, k, v)
     db.commit()

@@ -140,6 +140,11 @@ class ApiClient {
           .toList();
 
   // ------------------------------------------------------------ customers
+  /// Partial update; send only changed fields. `sources` is merged per field
+  /// by the server (an empty text removes that citation).
+  Future<Ingredient> updateMaterial(int id, Map<String, dynamic> changes) async =>
+      Ingredient.fromJson(await _json('PATCH', '/materials/$id', changes));
+
   Future<List<Customer>> customers({String? q}) async =>
       (await _getList('/customers', {'q': q})).map(Customer.fromJson).toList();
 

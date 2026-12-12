@@ -81,3 +81,29 @@ def test_solve_reports_headspace_now_and_over_the_dry_down(client):
     late = d["dry_down"][-1]["headspace_abc"]
     assert late.get("C", 0) < 1  # citrus has gone after 8 h
     assert late["X"] > hs["X"]  # musk grows as the top fades
+
+
+# ------------------------------------------------------------------ editing (phase 5b)
+def test_patch_merges_sources_per_field(client):
+    mid = _id(client, "Hedione")
+    before = client.get(f"/api/v1/materials/{mid}").json()["sources"]
+    assert "psat_pa" in before and "mw" in before
+    r = client.patch(
+        f"/api/v1/materials/{mid}",
+        json={"odor_threshold_g_m3": 3e-6, "sources": {"odor_threshold_g_m3": "  Uji panel ASKREATIF 2026  ", "cas": ""}},
+    )
+    assert r.status_code == 200
+    src = r.json()["sources"]
+    assert src["odor_threshold_g_m3"] == "Uji panel ASKREATIF 2026"
+    assert src["psat_pa"] == before["psat_pa"] and src["mw"] == before["mw"]  # untouched citations stay
+    assert "cas" not in src  # empty text removes a citation
+    assert r.json()["odor_threshold_g_m3"] == 3e-6
+
+
+def test_patch_cannot_clear_required_fields(client):
+    mid = _id(client, "Hedione")
+    r = client.patch(f"/api/v1/materials/{mid}", json={"psat_pa": None})
+    assert r.status_code == 422 and "psat_pa" in r.json()["detail"]
+    # optional ones can be cleared
+    r = client.patch(f"/api/v1/materials/{mid}", json={"note_role": None, "notes": None})
+    assert r.status_code == 200 and r.json()["note_role"] is None

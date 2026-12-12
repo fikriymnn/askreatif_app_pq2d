@@ -99,6 +99,14 @@ class ConsultantController extends ChangeNotifier {
     }
   }
 
+  /// Saves a material edit and swaps the new version into [materials].
+  Future<Ingredient> updateMaterial(int id, Map<String, dynamic> changes) async {
+    final updated = await _client.updateMaterial(id, changes);
+    materials = [for (final m in materials) m.id == id ? updated : m];
+    notifyListeners();
+    return updated;
+  }
+
   @override
   void dispose() {
     _client.close();
