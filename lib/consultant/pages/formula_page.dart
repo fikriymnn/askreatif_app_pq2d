@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:askreatif_app/abc_headspace_card.dart';
 import 'package:askreatif_app/color_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -531,6 +532,7 @@ class _ResultsPane extends StatelessWidget {
         _Recipe(result: r),
         const SizedBox(height: 12),
         _OdourBalance(result: r),
+        if (r.headspaceAbc.isNotEmpty) ...[const SizedBox(height: 12), _HeadspaceAbc(result: r)],
         if (r.dryDown.isNotEmpty) ...[const SizedBox(height: 12), _DryDown(result: r)],
         const SizedBox(height: 16),
         Wrap(
@@ -764,6 +766,37 @@ class _OdourBalance extends StatelessWidget {
 }
 
 /// Which materials lead at each moment of the dry-down.
+/// ABC families in the headspace right after spraying and along the dry-down.
+class _HeadspaceAbc extends StatelessWidget {
+  const _HeadspaceAbc({required this.result});
+
+  final SolveResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final frames = [
+      AbcHeadspaceFrame('Saat disemprot', result.headspaceAbc),
+      for (final step in result.dryDown)
+        if (step.tSeconds > 0 && step.headspaceAbc.isNotEmpty) AbcHeadspaceFrame(step.label, step.headspaceAbc),
+    ];
+    return AbcHeadspaceCard(
+      frames: frames,
+      title: 'Profil aroma ABC',
+      subtitle: 'Porsi tiap famili di udara di atas parfum (ditimbang dengan odour value, tanpa pelarut). '
+          'Pilih waktu untuk melihat perubahan karakter.',
+      borderRadius: 12,
+      style: const AbcHeadspaceStyle(
+        surface: AppTheme.bgCard,
+        border: AppTheme.border,
+        text: AppTheme.textPrimary,
+        muted: AppTheme.textSecondary,
+        track: AppTheme.bgSurface,
+        accent: AppTheme.green400,
+      ),
+    );
+  }
+}
+
 class _DryDown extends StatelessWidget {
   const _DryDown({required this.result});
 

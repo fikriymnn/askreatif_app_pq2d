@@ -4,6 +4,7 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from .engine.headspace import normalise_profile
 from .engine.unifac import UnknownGroupError, validate_groups
 from .models import OrderStatus
 
@@ -26,6 +27,9 @@ class MaterialBase(BaseModel):
     physical_state: str | None = Field(default=None, pattern="^(liquid|solid)$")
     unifac_groups: dict[str, int]
     abc_family: str | None = Field(default=None, min_length=1, max_length=1)
+    abc_profile: dict[str, float] | None = Field(
+        default=None, description="ABC letter → share of the odour in %; normalised to total 100"
+    )
     relative_impact: float | None = None
     odor_life_hours: float | None = None
     note_role: str | None = Field(default=None, pattern="^(top|heart|base)$")
@@ -46,6 +50,11 @@ class MaterialBase(BaseModel):
             raise ValueError(str(exc)) from exc
         return v
 
+    @field_validator("abc_profile")
+    @classmethod
+    def _profile(cls, v: dict[str, float] | None) -> dict[str, float] | None:
+        return None if v is None else normalise_profile(v)
+
 
 class MaterialCreate(MaterialBase):
     pass
@@ -62,6 +71,7 @@ class MaterialUpdate(BaseModel):
     physical_state: str | None = Field(default=None, pattern="^(liquid|solid)$")
     unifac_groups: dict[str, int] | None = None
     abc_family: str | None = None
+    abc_profile: dict[str, float] | None = None
     relative_impact: float | None = None
     odor_life_hours: float | None = None
     note_role: str | None = Field(default=None, pattern="^(top|heart|base)$")
@@ -75,6 +85,11 @@ class MaterialUpdate(BaseModel):
     @classmethod
     def _known_groups(cls, v: dict[str, int] | None) -> dict[str, int] | None:
         return None if v is None else MaterialBase._known_groups(v)
+
+    @field_validator("abc_profile")
+    @classmethod
+    def _profile(cls, v: dict[str, float] | None) -> dict[str, float] | None:
+        return None if v is None else normalise_profile(v)
 
 
 class MaterialOut(MaterialBase):
@@ -151,6 +166,9 @@ class DryDownStep(BaseModel):
     odor_values: dict[str, float] = Field(description="material name → OV in the remaining film")
     dominant: str
     ov_balance: float = Field(description="weighted balance of the fragrance materials still present")
+    headspace_abc: dict[str, float] = Field(
+        default_factory=dict, description="ABC letter → % of the fragrance headspace at this time"
+    )
 
 
 class SolveResponse(BaseModel):
@@ -167,6 +185,10 @@ class SolveResponse(BaseModel):
     suggested_solvent_fraction: float | None = Field(
         default=None,
         description="largest solvent mole fraction at which no solvent out-smells the median material",
+    )
+    headspace_abc: dict[str, float] = Field(
+        default_factory=dict,
+        description="ABC letter → % of the fragrance headspace right after spraying (solvents excluded)",
     )
     dry_down: list[DryDownStep] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)

@@ -9,7 +9,9 @@ import 'package:askreatif_app/formulation_engine.dart';
 import 'package:askreatif_app/ml_data_layer.dart';
 import 'package:askreatif_app/psycho_odor.dart';
 import 'package:askreatif_app/unifac_decomposed.dart';
-import 'package:askreatif_app/compound_search_field.dart';
+import 'package:askreatif_app/abc_compound_picker.dart';
+import 'package:askreatif_app/abc_headspace_card.dart';
+import 'package:askreatif_app/abc_profiles.dart';
 import 'package:askreatif_app/engine/odor_value.dart';
 import 'package:askreatif_app/engine/ov_solver.dart';
 import 'package:askreatif_app/engine/unifac.dart';
@@ -33,7 +35,10 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
   late AnimationController _sidebarController;
 
   SolventOption selectedSolvent = SolventOption.waterEthanol;
-  List<String> selectedCompounds = List.filled(6, '');
+  /// Fragrance compounds in the formula, in the order they were added.
+  /// Any number from 2 up to [maxCalculatorCompounds].
+  final List<String> selectedCompounds = [];
+  static const int maxCalculatorCompounds = 12;
 
   double totalSolventFraction = 0.3;
   double ethanolRatio = 0.4;
@@ -50,8 +55,6 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
   List<double> _lastSolventOVs = [];
   List<double> _lastGammas = [];
   List<ClimatePerformanceReport> _lastClimateReports = [];
-
-  late List<TextEditingController> _compoundControllers;
 
   double batchMassGram = 100.0;
   late TextEditingController _batchController;
@@ -81,10 +84,6 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _compoundControllers = List.generate(
-      6,
-      (i) => TextEditingController(text: selectedCompounds[i]),
-    );
     _sidebarController = AnimationController(
       vsync: this,
       duration: Duration(milliseconds: 300),
@@ -95,9 +94,6 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
 
   @override
   void dispose() {
-    for (var c in _compoundControllers) {
-      c.dispose();
-    }
     _batchController.dispose();
     _sidebarController.dispose();
     super.dispose();
@@ -558,10 +554,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
                     icon: Icons.science_outlined,
                   ),
                   SizedBox(height: 10),
-                  for (int i = 0; i < 6; i++) ...[
-                    _buildCompoundSearchField(i),
-                    SizedBox(height: 8),
-                  ],
+                  _buildCompoundList(),
 
                   SizedBox(height: 20),
                   _SectionLabel(
@@ -961,11 +954,22 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
                       ],
                       SizedBox(height: 24),
 
-                      AbcWheelWidget(
-                        compounds: compounds,
-                        moleFractions: _lastFractions,
-                      ),
-                      SizedBox(height: 24),
+                      if (_trajectory.isNotEmpty) ...[
+                        _SectionTitle(title: 'Profil Aroma ABC'),
+                        SizedBox(height: 12),
+                        AbcHeadspaceCard(
+                          frames: _headspaceFrames(),
+                          style: AbcHeadspaceStyle(
+                            surface: AppTheme.bgCard,
+                            border: AppTheme.border,
+                            text: AppTheme.textPrimary,
+                            muted: AppTheme.textSecondary,
+                            track: AppTheme.bgSurface,
+                            accent: AppTheme.green400,
+                          ),
+                        ),
+                        SizedBox(height: 24),
+                      ],
 
                       SafetyAlertsPanel(alerts: _safetyAlerts),
                       SizedBox(height: 24),
@@ -1250,19 +1254,108 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildCompoundSearchField(int index) {
-    return CompoundSearchField(
-      // ← capital C, from new file
-      index: index,
-      selectedValue: selectedCompounds[index],
-      controller: _compoundControllers[index],
-      onSelected: (String suggestion) {
-        setState(() {
-          selectedCompounds[index] = suggestion;
-          _compoundControllers[index].text = suggestion;
-          generateRandomFractions();
-        });
-      },
+  // ── Compound list (flexible count, picked by ABC family) ──────────
+
+  Future<void> _addCompounds() async {
+    final room = maxCalculatorCompounds - selectedCompounds.length;
+    if (room <= 0) return;
+    final picked = await showAbcCompoundPicker(
+      context,
+      alreadySelected: selectedCompounds.toSet(),
+      maxNew: room,
+    );
+    if (!mounted || picked == null || picked.isEmpty) return;
+    setState(() {
+      selectedCompounds.addAll(picked.where((n) => !selectedCompounds.contains(n)));
+      generateRandomFractions();
+    });
+  }
+
+  void _removeCompound(String name) {
+    setState(() {
+      selectedCompounds.remove(name);
+      generateRandomFractions();
+    });
+  }
+
+  void _clearCompounds() {
+    setState(() {
+      selectedCompounds.clear();
+      fractions = [];
+    });
+  }
+
+  /// Headspace ABC profile at each trajectory time point.
+  List<AbcHeadspaceFrame> _headspaceFrames() {
+    final profiles = [for (final c in _lastSelectedList) abcProfileOf(c.name)];
+    return [
+      for (final p in _trajectory)
+        AbcHeadspaceFrame(abcTimeLabel(p.time), headspaceAbc(p.odorValues, profiles)),
+    ];
+  }
+
+  Widget _buildCompoundList() {
+    final count = selectedCompounds.length;
+    final full = count >= maxCalculatorCompounds;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (count == 0)
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+            decoration: BoxDecoration(
+              color: AppTheme.bgCard,
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(color: AppTheme.border),
+            ),
+            child: Text(
+              'Belum ada senyawa. Tambahkan minimal 2, '
+              'bisa dipilih per famili aroma ABC.',
+              style: TextStyle(color: AppTheme.textSecondary, fontSize: 12, height: 1.4),
+            ),
+          )
+        else
+          for (int i = 0; i < count; i++) ...[
+            _SelectedCompoundTile(
+              index: i + 1,
+              name: selectedCompounds[i],
+              onRemove: () => _removeCompound(selectedCompounds[i]),
+            ),
+            SizedBox(height: 6),
+          ],
+        SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: full || isLoading ? null : _addCompounds,
+                icon: Icon(Icons.add, size: 16),
+                label: Text(full ? 'Batas $maxCalculatorCompounds senyawa' : 'Tambah senyawa'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppTheme.green200,
+                  disabledForegroundColor: AppTheme.textMuted,
+                  side: BorderSide(color: full ? AppTheme.border : AppTheme.green800),
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                ),
+              ),
+            ),
+            if (count > 0) ...[
+              SizedBox(width: 6),
+              IconButton(
+                tooltip: 'Hapus semua senyawa',
+                onPressed: isLoading ? null : _clearCompounds,
+                icon: Icon(Icons.delete_sweep_outlined, color: AppTheme.textSecondary, size: 20),
+              ),
+            ],
+          ],
+        ),
+        SizedBox(height: 4),
+        Text(
+          '$count dari $maxCalculatorCompounds senyawa',
+          style: TextStyle(color: AppTheme.textMuted, fontSize: 10),
+        ),
+      ],
     );
   }
 }
@@ -2170,6 +2263,68 @@ class _KetRow extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _SelectedCompoundTile extends StatelessWidget {
+  final int index;
+  final String name;
+  final VoidCallback onRemove;
+
+  const _SelectedCompoundTile({
+    required this.index,
+    required this.name,
+    required this.onRemove,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final main = mainAbcFamily(name);
+    return Container(
+      padding: EdgeInsets.fromLTRB(10, 8, 4, 8),
+      decoration: BoxDecoration(
+        color: AppTheme.bgCard,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: AppTheme.border),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 18,
+            child: Text(
+              '$index',
+              style: TextStyle(color: AppTheme.textMuted, fontSize: 11),
+            ),
+          ),
+          if (main != null) ...[
+            AbcLetterBadge(letter: main, size: 24),
+            SizedBox(width: 8),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: TextStyle(color: AppTheme.textPrimary, fontSize: 13),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  abcProfileLabel(name),
+                  style: TextStyle(color: AppTheme.textSecondary, fontSize: 10.5),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'Hapus $name',
+            visualDensity: VisualDensity.compact,
+            onPressed: onRemove,
+            icon: Icon(Icons.close, size: 16, color: AppTheme.textSecondary),
+          ),
+        ],
+      ),
     );
   }
 }

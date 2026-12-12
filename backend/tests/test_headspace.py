@@ -1,0 +1,83 @@
+"""Phase 5: ABC odour profiles and the headspace profile."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from app.engine.headspace import family_share, headspace_abc, normalise_profile
+
+
+def _id(client, name):
+    return next(m["id"] for m in client.get("/api/v1/materials", params={"q": name}).json() if m["name"] == name)
+
+
+# ------------------------------------------------------------------ engine
+def test_normalise_profile_scales_to_100_and_uppercases():
+    assert normalise_profile({"r": 7, "C": 2, "f": 1, "G": 0}) == {"C": 20.0, "F": 10.0, "R": 70.0}
+
+
+@pytest.mark.parametrize("bad", [{}, {"R": 0}, {"RR": 50}, {"1": 50}, {"R": -5, "C": 10}])
+def test_normalise_profile_rejects_bad_input(bad):
+    with pytest.raises(ValueError):
+        normalise_profile(bad)
+
+
+def test_headspace_weights_profiles_by_odour_value():
+    hs = headspace_abc([300, 100], [{"C": 100}, {"R": 50, "C": 50}])
+    assert hs == pytest.approx({"C": 87.5, "R": 12.5})
+    assert list(hs) == ["C", "R"]  # largest first
+
+
+def test_headspace_ignores_faded_materials_and_empty_profiles():
+    assert headspace_abc([0, 50, 10], [{"C": 100}, {"W": 100}, {}]) == {"W": 100.0}
+    assert headspace_abc([0, 0], [{"C": 100}, {"W": 100}]) == {}
+
+
+def test_family_share_falls_back_to_main_family():
+    assert family_share(None, "W", "w") == 100
+    assert family_share({"W": 70, "Y": 30}, "W", "Y") == 30
+    assert family_share(None, None, "W") == 0
+
+
+# ------------------------------------------------------------------ API
+def test_every_seeded_material_has_a_profile(client):
+    seeded = {m["name"] for m in json.loads(Path("app/seed/materials.json").read_text(encoding="utf-8"))}
+    mats = [m for m in client.get("/api/v1/materials").json() if m["name"] in seeded]  # others: made by tests
+    assert len(mats) == len(seeded)
+    assert all(m["abc_profile"] and sum(m["abc_profile"].values()) == pytest.approx(100) for m in mats)
+
+
+def test_family_filter_uses_profiles_largest_share_first(client):
+    rows = client.get("/api/v1/materials", params={"family": "c"}).json()
+    names = [m["name"] for m in rows]
+    assert names[0] == "Limonene"  # C 90
+    assert {"Nerol", "Hedione", "Geraniol"} <= set(names)  # secondary citrus facets count too
+    shares = [m["abc_profile"].get("C", 0) for m in rows]
+    assert shares == sorted(shares, reverse=True)
+    assert client.get("/api/v1/materials", params={"family": "1"}).status_code == 422
+
+
+def test_patch_profile_is_normalised_and_validated(client):
+    mid = _id(client, "Linalool")
+    r = client.patch(f"/api/v1/materials/{mid}", json={"abc_profile": {"l": 3, "h": 1}})
+    assert r.status_code == 200 and r.json()["abc_profile"] == {"H": 25.0, "L": 75.0}
+    assert client.patch(f"/api/v1/materials/{mid}", json={"abc_profile": {"ZZ": 1}}).status_code == 422
+
+
+def test_solve_reports_headspace_now_and_over_the_dry_down(client):
+    ids = [_id(client, n) for n in ("Limonene", "a- ionone", "Galaxolide")]
+    body = {
+        "fragrance_ids": ids,
+        "solvents": [{"material_id": _id(client, "Ethanol"), "ratio": 1}],
+        "concentration_pct": 15, "volume_ml": 30,
+        "roles": {str(ids[0]): "top", str(ids[1]): "heart", str(ids[2]): "base"},
+    }
+    d = client.post("/api/v1/calc/solve", json=body).json()
+    hs = d["headspace_abc"]
+    assert sum(hs.values()) == pytest.approx(100)
+    assert "Z" not in hs  # solvents are left out
+    assert next(iter(hs)) == "C"  # limonene's OV is twice the others
+    late = d["dry_down"][-1]["headspace_abc"]
+    assert late.get("C", 0) < 1  # citrus has gone after 8 h
+    assert late["X"] > hs["X"]  # musk grows as the top fades

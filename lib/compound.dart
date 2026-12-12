@@ -82,7 +82,7 @@ final List<Compound> compounds = [
   Compound(
     name: "Isoamyl Acetate",
     mw: 130.19,
-    psat: 5.33,
+    psat: 746.6, // Pa — 5.6 mmHg × 133.322 (Parchem); was 5.33, an mmHg-range value
     thr: 0.002,
     groups: {"CH3": 2, "CH2": 2, "CH": 1, "CH3COO": 1},
   ),
@@ -110,14 +110,14 @@ final List<Compound> compounds = [
   Compound(
     name: "Oenanthic Ether",
     mw: 158.24,
-    psat: 0.0427,
+    psat: 90.66, // Pa — 0.68 mmHg (EPI Suite via TGSC); was 0.0427
     thr: 0.002,
     groups: {"CH3": 2, "CH2": 5, "CH2COO": 1},
   ),
   Compound(
     name: "Cis-3-Hexenyl Acetate",
     mw: 142.2,
-    psat: 2.14,
+    psat: 162.65, // Pa — 1.22 mmHg × 133.322 (Parchem); was 2.14
     thr: 0.000015,
     groups: {"CH3": 1, "CH2": 3, "CH=CH": 1, "CH3COO": 1},
   ),
@@ -160,7 +160,7 @@ final List<Compound> compounds = [
   Compound(
     name: "Frukton",
     mw: 174.19,
-    psat: 0.181,
+    psat: 29.2, // Pa — 0.219 mmHg × 133.322 (Parchem, est.); was 0.181
     thr: 0.00000406,
     groups: {"CH3": 2, "CH2": 1, "C": 1, "CH2COO": 1, "CH2O": 2},
   ),
@@ -188,7 +188,7 @@ final List<Compound> compounds = [
   Compound(
     name: "Hedione",
     mw: 226.31,
-    psat: 71e-5,
+    psat: 0.0947, // Pa — 0.00071 mmHg × 133.322 (Parchem); was 71e-5 (the mmHg figure)
     thr: 1.5e-2,
     groups: {"CH3": 2, "CH2": 5, "CH": 2, "CH2CO": 1, "CH2COO": 1},
   ),
@@ -258,7 +258,7 @@ final List<Compound> compounds = [
   Compound(
     name: "Heptyl Acetate",
     mw: 158.24,
-    psat: 0.1599,
+    psat: 67.99, // Pa — 0.51 mmHg × 133.322 (Parchem); was 0.1599
     thr: 0.00042,
     groups: {"CH3": 1, "CH2": 6, "CH3COO": 1},
   ),
@@ -345,7 +345,7 @@ final List<Compound> compounds = [
   Compound(
     name: "DPG",
     mw: 134.17,
-    psat: 0.013,
+    psat: 4.25, // Pa — 0.0319 mmHg × 133.322 (TGSC SDS); was 0.013
     thr: 0.00143,
     groups: {"CH3": 2, "CH2": 1, "CH": 2, "OH": 2, "CH2O": 1},
   ),

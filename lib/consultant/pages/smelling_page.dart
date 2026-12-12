@@ -402,6 +402,8 @@ Future<Set<int>> pickMaterials(
   final c = ConsultantScope.read(context);
   final selected = <int>{};
   var query = '';
+  String? family; // ABC letter, null = all
+  final families = {for (final m in c.fragranceMaterials) ...m.abcShares.keys};
   final result = await showModalBottomSheet<Set<int>>(
     context: context,
     isScrollControlled: true,
@@ -417,8 +419,14 @@ Future<Set<int>> pickMaterials(
         builder: (context, scroll) {
           final q = query.toLowerCase();
           final list = c.fragranceMaterials
-              .where((m) => !exclude.contains(m.id) && (q.isEmpty || m.name.toLowerCase().contains(q)))
+              .where((m) =>
+                  !exclude.contains(m.id) &&
+                  (q.isEmpty || m.name.toLowerCase().contains(q)) &&
+                  (family == null || m.familyShare(family!) > 0))
               .toList();
+          if (family != null) {
+            list.sort((a, b) => b.familyShare(family!).compareTo(a.familyShare(family!)));
+          }
           return Column(
             children: [
               Padding(
@@ -443,6 +451,33 @@ Future<Set<int>> pickMaterials(
                     hintText: 'Cari bahan',
                     border: OutlineInputBorder(),
                   ),
+                ),
+              ),
+              SizedBox(
+                height: 40,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: const Text('Semua famili'),
+                        selected: family == null,
+                        onSelected: (_) => setSheet(() => family = null),
+                      ),
+                    ),
+                    for (final f in c.families.where((f) => families.contains(f.code)))
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text('${f.code} · ${f.name}'),
+                          selected: family == f.code,
+                          selectedColor: familyColor(f.code).withValues(alpha: 0.25),
+                          onSelected: (v) => setSheet(() => family = v ? f.code : null),
+                        ),
+                      ),
+                  ],
                 ),
               ),
               Expanded(

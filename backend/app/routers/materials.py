@@ -3,6 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..db import get_session
+from ..engine.headspace import LETTERS, family_share
 from ..models import AbcFamily, Material
 from ..schemas import AbcFamilyOut, MaterialCreate, MaterialOut, MaterialUpdate
 
@@ -17,7 +18,10 @@ def list_families(db: Session = Depends(get_session)):
 @router.get("/materials", response_model=list[MaterialOut])
 def list_materials(
     q: str | None = Query(None, description="name contains"),
-    family: str | None = Query(None, min_length=1, max_length=1),
+    family: str | None = Query(
+        None, min_length=1, max_length=1,
+        description="ABC letter: materials whose profile contains it, largest share first",
+    ),
     solvent: bool | None = None,
     in_stock: bool | None = None,
     db: Session = Depends(get_session),
@@ -25,13 +29,19 @@ def list_materials(
     stmt = select(Material).order_by(Material.name)
     if q:
         stmt = stmt.where(Material.name.ilike(f"%{q}%"))
-    if family:
-        stmt = stmt.where(Material.abc_family == family.upper())
     if solvent is not None:
         stmt = stmt.where(Material.is_solvent == solvent)
     if in_stock is not None:
         stmt = stmt.where(Material.in_stock == in_stock)
-    return db.scalars(stmt).all()
+    rows = db.scalars(stmt).all()
+    if family:
+        letter = family.upper()
+        if letter not in LETTERS:
+            raise HTTPException(422, f"'{family}' is not an ABC letter A–Z")
+        # Profiles are JSON; the catalogue is small, so filter in Python (works on SQLite and Postgres).
+        scored = [(family_share(m.abc_profile, m.abc_family, letter), m) for m in rows]
+        rows = [m for share, m in sorted(scored, key=lambda t: (-t[0], t[1].name)) if share > 0]
+    return rows
 
 
 def _get(db: Session, material_id: int) -> Material:

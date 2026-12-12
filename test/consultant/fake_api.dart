@@ -18,7 +18,7 @@ class FakeBackend {
   ];
 
   static Map<String, dynamic> material(int id, String name, String? family, double psat,
-          {bool solvent = false, String state = 'liquid', double? density = 0.9}) =>
+          {bool solvent = false, String state = 'liquid', double? density = 0.9, Map<String, double>? profile}) =>
       {
         'id': id,
         'name': name,
@@ -30,6 +30,7 @@ class FakeBackend {
         'physical_state': state,
         'unifac_groups': {'CH3': 1},
         'abc_family': family,
+        'abc_profile': profile,
         'relative_impact': null,
         'odor_life_hours': null,
         'note_role': null,
@@ -41,10 +42,10 @@ class FakeBackend {
       };
 
   final materials = [
-    material(1, 'Limonene', 'C', 205),
-    material(2, 'Vanillin', 'V', 0.016, state: 'solid'),
-    material(5, 'Coumarin', 'V', 0.13, state: 'solid'),
-    material(3, 'Iso E Super', 'W', 0.07),
+    material(1, 'Limonene', 'C', 205, profile: {'C': 90, 'F': 10}),
+    material(2, 'Vanillin', 'V', 0.016, state: 'solid', profile: {'V': 90, 'D': 10}),
+    material(5, 'Coumarin', 'V', 0.13, state: 'solid', profile: {'V': 70, 'W': 30}),
+    material(3, 'Iso E Super', 'W', 0.07, profile: {'W': 80, 'X': 20}),
     material(4, 'Ethanol', null, 7270, solvent: true, density: 0.785),
   ];
 
@@ -94,6 +95,7 @@ class FakeBackend {
       'mixture_density_g_ml': 0.81,
       'solvent_dominates': true,
       'suggested_solvent_fraction': 0.3,
+      'headspace_abc': {'C': 55.0, 'W': 40.0, 'F': 5.0},
       'dry_down': [
         {
           't_seconds': 0,
@@ -102,6 +104,7 @@ class FakeBackend {
           'odor_values': {'Limonene': 120.0, 'Iso E Super': 100.0, 'Ethanol': 2300.0},
           'dominant': 'Ethanol',
           'ov_balance': 0.1,
+          'headspace_abc': {'C': 55.0, 'W': 40.0, 'F': 5.0},
         },
         {
           't_seconds': 900,
@@ -110,6 +113,7 @@ class FakeBackend {
           'odor_values': {'Limonene': 80.0, 'Iso E Super': 400.0, 'Ethanol': 0.1},
           'dominant': 'Iso E Super',
           'ov_balance': 0.9,
+          'headspace_abc': {'W': 80.0, 'C': 15.0, 'F': 5.0},
         },
       ],
       'warnings': ['Bahan padat ditimbang (gram), bukan diukur ml: Vanillin.'],

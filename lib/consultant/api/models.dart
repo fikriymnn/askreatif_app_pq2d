@@ -9,6 +9,10 @@ double? _dn(Object? v) => v == null ? null : (v as num).toDouble();
 DateTime _dt(Object? v) => DateTime.parse(v as String);
 DateTime? _dtn(Object? v) => v == null ? null : DateTime.parse(v as String);
 Map<String, dynamic> _m(Object? v) => (v as Map).cast<String, dynamic>();
+
+/// ABC letter → % (profile of a material, or of a headspace). Missing → empty.
+Map<String, double> _shares(Object? v) =>
+    v == null ? const {} : _m(v).map((k, x) => MapEntry(k, _d(x)));
 List<Map<String, dynamic>> _list(Object? v) =>
     (v as List? ?? const []).map(_m).toList();
 
@@ -73,6 +77,7 @@ class Ingredient {
     this.densityGMl,
     this.physicalState,
     this.abcFamily,
+    this.abcProfile = const {},
     this.relativeImpact,
     this.odorLifeHours,
     this.noteRole,
@@ -92,6 +97,9 @@ class Ingredient {
   final double? densityGMl;
   final String? physicalState;
   final String? abcFamily;
+
+  /// ABC letter → share of the odour in % (totals 100). Empty if not set.
+  final Map<String, double> abcProfile;
   final double? relativeImpact;
   final double? odorLifeHours;
   final NoteRole? noteRole;
@@ -102,6 +110,19 @@ class Ingredient {
   final String? notes;
 
   bool get isSolid => physicalState == 'solid';
+
+  /// Profile, or 100 % of the main family when no profile is set.
+  Map<String, double> get abcShares =>
+      abcProfile.isNotEmpty ? abcProfile : (abcFamily == null ? const {} : {abcFamily!: 100.0});
+
+  /// % of [letter] in this material's odour.
+  double familyShare(String letter) => abcShares[letter] ?? 0;
+
+  /// Short label such as "C90 F10".
+  String get profileLabel {
+    final e = abcShares.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    return e.map((x) => '${x.key}${x.value.round()}').join(' ');
+  }
 
   /// Role the solver will use when the consultant does not choose one.
   NoteRole get effectiveRole => noteRole ?? NoteRole.fromPsat(psatPa);
@@ -116,6 +137,7 @@ class Ingredient {
         densityGMl: _dn(j['density_g_ml']),
         physicalState: j['physical_state'] as String?,
         abcFamily: j['abc_family'] as String?,
+        abcProfile: _shares(j['abc_profile']),
         relativeImpact: _dn(j['relative_impact']),
         odorLifeHours: _dn(j['odor_life_hours']),
         noteRole: NoteRole.parse(j['note_role'] as String?),
@@ -323,6 +345,7 @@ class DryDownStep {
     required this.odorValues,
     required this.dominant,
     required this.ovBalance,
+    this.headspaceAbc = const {},
   });
 
   final double tSeconds;
@@ -332,6 +355,9 @@ class DryDownStep {
   final String dominant;
   final double ovBalance;
 
+  /// ABC letter → % of the fragrance headspace at this time.
+  final Map<String, double> headspaceAbc;
+
   factory DryDownStep.fromJson(Map<String, dynamic> j) => DryDownStep(
         tSeconds: _d(j['t_seconds']),
         label: j['label'] as String,
@@ -339,6 +365,7 @@ class DryDownStep {
         odorValues: _m(j['odor_values']).map((k, v) => MapEntry(k, _d(v))),
         dominant: j['dominant'] as String,
         ovBalance: _d(j['ov_balance']),
+        headspaceAbc: _shares(j['headspace_abc']),
       );
 }
 
@@ -355,6 +382,7 @@ class SolveResult {
     this.mixtureDensityGMl,
     required this.solventDominates,
     this.suggestedSolventFraction,
+    this.headspaceAbc = const {},
     this.dryDown = const [],
     this.warnings = const [],
     required this.engineVersion,
@@ -371,6 +399,9 @@ class SolveResult {
   final double? mixtureDensityGMl;
   final bool solventDominates;
   final double? suggestedSolventFraction;
+
+  /// ABC letter → % of the fragrance headspace right after spraying.
+  final Map<String, double> headspaceAbc;
   final List<DryDownStep> dryDown;
   final List<String> warnings;
   final String engineVersion;
@@ -392,6 +423,7 @@ class SolveResult {
         mixtureDensityGMl: _dn(j['mixture_density_g_ml']),
         solventDominates: j['solvent_dominates'] as bool,
         suggestedSolventFraction: _dn(j['suggested_solvent_fraction']),
+        headspaceAbc: _shares(j['headspace_abc']),
         dryDown: _list(j['dry_down']).map(DryDownStep.fromJson).toList(),
         warnings: (j['warnings'] as List? ?? const []).cast<String>(),
         engineVersion: j['engine_version'] as String,

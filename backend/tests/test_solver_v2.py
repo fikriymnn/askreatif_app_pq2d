@@ -120,7 +120,7 @@ def test_solve_by_concentration_and_volume(client):
     assert any("Vanillin" in w for w in d["warnings"])
     assert [s["label"] for s in d["dry_down"]] == ["0 min", "15 min", "1 jam", "4 jam", "8 jam"]
     assert d["dry_down"][1]["odor_values"]["Ethanol"] < d["dry_down"][0]["odor_values"]["Ethanol"]
-    assert d["engine_version"] == "2.0.0"
+    assert d["engine_version"] == "2.1.0"
 
 
 def test_role_override_and_custom_weights(client):

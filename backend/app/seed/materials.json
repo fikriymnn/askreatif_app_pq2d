@@ -23,9 +23,15 @@
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3RL00204 Geraniol\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.thegoodscentscompany.com/data/rw1006991.html",
       "physical_state": "https://www.thegoodscentscompany.com/data/rw1006991.html",
-      "density_g_ml": "Specific gravity 0.867–0.884 @ 25/25 °C (midpoint × water density) — https://www.thegoodscentscompany.com/data/rw1006991.html"
+      "density_g_ml": "Specific gravity 0.867–0.884 @ 25/25 °C (midpoint × water density) — https://www.thegoodscentscompany.com/data/rw1006991.html",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "R"
+    "abc_family": "R",
+    "abc_profile": {
+      "R": 70.0,
+      "C": 20.0,
+      "F": 10.0
+    }
   },
   {
     "name": "Romandolide",
@@ -52,9 +58,15 @@
       "abc_family": "Not listed by PerfumersWorld (Catalogue 2017–18). ASKREATIF suggestion from odour description — confirm: musk, clean, slightly fruity (scentverdict.com/note/romandolide)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.myskinrecipes.com/shop/en/musk-aroma-chemicals/3619-romandolide-musk-methyl-propionate.html",
       "physical_state": "https://www.myskinrecipes.com/shop/en/musk-aroma-chemicals/3619-romandolide-musk-methyl-propionate.html (supplier spec; liquid per dsm-firmenich product page)",
-      "density_g_ml": "Specific gravity 1.005–1.011 @ 20/20 °C (midpoint × water density) — https://www.myskinrecipes.com/shop/en/musk-aroma-chemicals/3619-romandolide-musk-methyl-propionate.html (supplier spec; liquid per dsm-firmenich product page)"
+      "density_g_ml": "Specific gravity 1.005–1.011 @ 20/20 °C (midpoint × water density) — https://www.myskinrecipes.com/shop/en/musk-aroma-chemicals/3619-romandolide-musk-methyl-propionate.html (supplier spec; liquid per dsm-firmenich product page)",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "X"
+    "abc_family": "X",
+    "abc_profile": {
+      "X": 80.0,
+      "F": 10.0,
+      "R": 10.0
+    }
   },
   {
     "name": "Cashmeran",
@@ -80,9 +92,16 @@
       "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"4XB00090 Cashmeran\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/cashmeran-015025",
-      "physical_state": "https://www.parchem.com/chemical-supplier-distributor/cashmeran-015025 (\"solid at room temperature\")"
+      "physical_state": "https://www.parchem.com/chemical-supplier-distributor/cashmeran-015025 (\"solid at room temperature\")",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "X"
+    "abc_family": "X",
+    "abc_profile": {
+      "W": 50.0,
+      "X": 30.0,
+      "Y": 10.0,
+      "S": 10.0
+    }
   },
   {
     "name": "Javanol",
@@ -109,9 +128,15 @@
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"4WX10027 Javanol\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://scent.vn/en/products/javanol-aroma-chemical",
       "physical_state": "https://scent.vn/en/products/javanol-aroma-chemical (supplier spec)",
-      "density_g_ml": "Specific gravity 0.935–0.96 @ 25/25 °C (midpoint × water density) — https://scent.vn/en/products/javanol-aroma-chemical (supplier spec)"
+      "density_g_ml": "Specific gravity 0.935–0.96 @ 25/25 °C (midpoint × water density) — https://scent.vn/en/products/javanol-aroma-chemical (supplier spec)",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "W"
+    "abc_family": "W",
+    "abc_profile": {
+      "W": 80.0,
+      "X": 10.0,
+      "D": 10.0
+    }
   },
   {
     "name": "Benzyl Acetate",
@@ -136,9 +161,14 @@
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3JF00052 Benzyl Acetate\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/benzyl-acetate-003336",
       "physical_state": "https://www.parchem.com/chemical-supplier-distributor/benzyl-acetate-003336",
-      "density_g_ml": "Specific gravity 1.049–1.059 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/benzyl-acetate-003336"
+      "density_g_ml": "Specific gravity 1.049–1.059 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/benzyl-acetate-003336",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "J"
+    "abc_family": "J",
+    "abc_profile": {
+      "J": 60.0,
+      "F": 40.0
+    }
   },
   {
     "name": "Vanillin",
@@ -163,9 +193,14 @@
       "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"1VW00456 Vanillin (powder)\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/vanillin-001456",
-      "physical_state": "https://www.parchem.com/chemical-supplier-distributor/vanillin-001456 (mp 81–84 °C)"
+      "physical_state": "https://www.parchem.com/chemical-supplier-distributor/vanillin-001456 (mp 81–84 °C)",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "V"
+    "abc_family": "V",
+    "abc_profile": {
+      "V": 90.0,
+      "D": 10.0
+    }
   },
   {
     "name": "CIS-6-NONEAL",
@@ -191,9 +226,15 @@
       "abc_family": "Not listed by PerfumersWorld (Catalogue 2017–18). ASKREATIF suggestion from odour description — confirm: melon, cucumber, fresh, green — F (melon) or G (green) (thegoodscentscompany.com/data/rw1031551.html)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.thegoodscentscompany.com/data/rw1031551.html",
       "physical_state": "https://www.thegoodscentscompany.com/data/rw1031551.html",
-      "density_g_ml": "Specific gravity 0.842–0.852 @ 25/25 °C (midpoint × water density) — https://www.thegoodscentscompany.com/data/rw1031551.html"
+      "density_g_ml": "Specific gravity 0.842–0.852 @ 25/25 °C (midpoint × water density) — https://www.thegoodscentscompany.com/data/rw1031551.html",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "F"
+    "abc_family": "F",
+    "abc_profile": {
+      "F": 50.0,
+      "G": 40.0,
+      "A": 10.0
+    }
   },
   {
     "name": "Iso E Super",
@@ -221,9 +262,15 @@
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3WY00244 Iso E Super\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://creative-formulas.com/?p=10805",
       "physical_state": "https://creative-formulas.com/?p=10805",
-      "density_g_ml": "Specific gravity 0.96–0.968 @ 25/25 °C (midpoint × water density) — https://creative-formulas.com/?p=10805"
+      "density_g_ml": "Specific gravity 0.96–0.968 @ 25/25 °C (midpoint × water density) — https://creative-formulas.com/?p=10805",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "W"
+    "abc_family": "W",
+    "abc_profile": {
+      "W": 80.0,
+      "X": 10.0,
+      "Q": 10.0
+    }
   },
   {
     "name": "Isoamyl Acetate",
@@ -249,9 +296,13 @@
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"9FD00245 Isoamyl Acetate\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/isoamyl-acetate-003435",
       "physical_state": "https://www.parchem.com/chemical-supplier-distributor/isoamyl-acetate-003435",
-      "density_g_ml": "Specific gravity 0.86–0.878 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/isoamyl-acetate-003435"
+      "density_g_ml": "Specific gravity 0.86–0.878 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/isoamyl-acetate-003435",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "F"
+    "abc_family": "F",
+    "abc_profile": {
+      "F": 100.0
+    }
   },
   {
     "name": "Macrolide",
@@ -273,9 +324,14 @@
       "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"2XX00186 Exaltolide Pentadecanolide\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/omega-pentadecalactone-010605",
-      "physical_state": "https://www.parchem.com/chemical-supplier-distributor/omega-pentadecalactone-010605 (mp 34–38 °C)"
+      "physical_state": "https://www.parchem.com/chemical-supplier-distributor/omega-pentadecalactone-010605 (mp 34–38 °C)",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "X"
+    "abc_family": "X",
+    "abc_profile": {
+      "X": 90.0,
+      "D": 10.0
+    }
   },
   {
     "name": "Benzaldehyde",
@@ -300,9 +356,14 @@
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"4FN00049 Benzaldehyde\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/benzaldehyde-002887",
       "physical_state": "https://www.parchem.com/chemical-supplier-distributor/benzaldehyde-002887",
-      "density_g_ml": "Specific gravity 1.041–1.046 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/benzaldehyde-002887"
+      "density_g_ml": "Specific gravity 1.041–1.046 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/benzaldehyde-002887",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "F"
+    "abc_family": "F",
+    "abc_profile": {
+      "F": 60.0,
+      "E": 40.0
+    }
   },
   {
     "name": "Eugenol",
@@ -330,9 +391,14 @@
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3SP00184 Eugenol\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/eugenol-003400",
       "physical_state": "https://www.parchem.com/chemical-supplier-distributor/eugenol-003400",
-      "density_g_ml": "Specific gravity 1.064–1.07 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/eugenol-003400"
+      "density_g_ml": "Specific gravity 1.064–1.07 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/eugenol-003400",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "S"
+    "abc_family": "S",
+    "abc_profile": {
+      "S": 80.0,
+      "P": 20.0
+    }
   },
   {
     "name": "Oenanthic Ether",
@@ -357,9 +423,15 @@
       "abc_family": "Not listed by PerfumersWorld (Catalogue 2017–18). ASKREATIF suggestion from odour description — confirm: fruity: grape, pineapple, cognac (en.wikipedia.org/wiki/Ethyl_heptanoate)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/ethyl-heptanoate-003384",
       "physical_state": "https://www.parchem.com/chemical-supplier-distributor/ethyl-heptanoate-003384",
-      "density_g_ml": "Specific gravity 0.867–0.872 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/ethyl-heptanoate-003384"
+      "density_g_ml": "Specific gravity 0.867–0.872 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/ethyl-heptanoate-003384",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "F"
+    "abc_family": "F",
+    "abc_profile": {
+      "F": 80.0,
+      "A": 10.0,
+      "G": 10.0
+    }
   },
   {
     "name": "Cis-3-Hexenyl Acetate",
@@ -385,9 +457,14 @@
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"4GF00226 cis-3 Hexenyl Acetate\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/-z-3-hexen-1-yl-acetate-003421",
       "physical_state": "https://www.parchem.com/chemical-supplier-distributor/-z-3-hexen-1-yl-acetate-003421",
-      "density_g_ml": "Specific gravity 0.896–0.904 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/-z-3-hexen-1-yl-acetate-003421"
+      "density_g_ml": "Specific gravity 0.896–0.904 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/-z-3-hexen-1-yl-acetate-003421",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "G"
+    "abc_family": "G",
+    "abc_profile": {
+      "G": 70.0,
+      "F": 30.0
+    }
   },
   {
     "name": "Dodecanal",
@@ -412,9 +489,14 @@
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"4AA00021 Aldehyde C-12 Lauric\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/dodecanal-009948",
       "physical_state": "https://www.parchem.com/chemical-supplier-distributor/dodecanal-009948",
-      "density_g_ml": "Specific gravity 0.826–0.834 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/dodecanal-009948"
+      "density_g_ml": "Specific gravity 0.826–0.834 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/dodecanal-009948",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "A"
+    "abc_family": "A",
+    "abc_profile": {
+      "A": 90.0,
+      "C": 10.0
+    }
   },
   {
     "name": "Sandalmysore Core",
@@ -442,9 +524,14 @@
       "abc_family": "Not listed by PerfumersWorld (Catalogue 2017–18). ASKREATIF suggestion from odour description — confirm: woody, sandalwood mysore character (chemical.kao.com, Sandalmysore Core)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: Kao",
       "physical_state": "Kao Chemicals spec sheet, https://chemical.kao.com/content/dam/sites/kao/chemical-kao-com/en/products/catalog_usen_B0001607.pdf",
-      "density_g_ml": "Specific gravity 0.92–0.93 @ 20/20 °C (midpoint × water density) — Kao Chemicals spec sheet, https://chemical.kao.com/content/dam/sites/kao/chemical-kao-com/en/products/catalog_usen_B0001607.pdf"
+      "density_g_ml": "Specific gravity 0.92–0.93 @ 20/20 °C (midpoint × water density) — Kao Chemicals spec sheet, https://chemical.kao.com/content/dam/sites/kao/chemical-kao-com/en/products/catalog_usen_B0001607.pdf",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "W"
+    "abc_family": "W",
+    "abc_profile": {
+      "W": 90.0,
+      "D": 10.0
+    }
   },
   {
     "name": "a- ionone",
@@ -473,9 +560,15 @@
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3IF00237 alpha-Ionone\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/alpha-ionone-003434",
       "physical_state": "https://www.parchem.com/chemical-supplier-distributor/alpha-ionone-003434",
-      "density_g_ml": "Specific gravity 0.927–0.935 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/alpha-ionone-003434"
+      "density_g_ml": "Specific gravity 0.927–0.935 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/alpha-ionone-003434",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "I"
+    "abc_family": "I",
+    "abc_profile": {
+      "I": 70.0,
+      "W": 20.0,
+      "F": 10.0
+    }
   },
   {
     "name": "Limonene",
@@ -502,9 +595,14 @@
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3CQ00276 D-Limonene\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/dextro-limonene-009874",
       "physical_state": "https://www.parchem.com/chemical-supplier-distributor/dextro-limonene-009874",
-      "density_g_ml": "Specific gravity 0.838–0.843 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/dextro-limonene-009874"
+      "density_g_ml": "Specific gravity 0.838–0.843 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/dextro-limonene-009874",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "C"
+    "abc_family": "C",
+    "abc_profile": {
+      "C": 90.0,
+      "F": 10.0
+    }
   },
   {
     "name": "Frukton",
@@ -531,9 +629,14 @@
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3FG00196 Fructone B\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/apple-ketal-009568",
       "physical_state": "https://www.parchem.com/chemical-supplier-distributor/apple-ketal-009568",
-      "density_g_ml": "Specific gravity 1.0791–1.0891 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/apple-ketal-009568"
+      "density_g_ml": "Specific gravity 1.0791–1.0891 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/apple-ketal-009568",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "F"
+    "abc_family": "F",
+    "abc_profile": {
+      "F": 90.0,
+      "G": 10.0
+    }
   },
   {
     "name": "Ambroxan",
@@ -558,9 +661,15 @@
       "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"1UW00036 Ambroxan Cetalox (powder)\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/ambroxan-011463",
-      "physical_state": "https://www.parchem.com/chemical-supplier-distributor/ambroxan-011463 (mp 74–75 °C)"
+      "physical_state": "https://www.parchem.com/chemical-supplier-distributor/ambroxan-011463 (mp 74–75 °C)",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "U"
+    "abc_family": "U",
+    "abc_profile": {
+      "U": 50.0,
+      "W": 30.0,
+      "X": 20.0
+    }
   },
   {
     "name": "Helvetolida",
@@ -588,9 +697,15 @@
       "abc_family": "Not listed by PerfumersWorld (Catalogue 2017–18). ASKREATIF suggestion from odour description — confirm: olfactive family musk, pear facet (firmenich.com, Helvetolide 947650)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.tilleydistributionproducts.com/products/helvetolide",
       "physical_state": "https://www.tilleydistributionproducts.com/products/helvetolide",
-      "density_g_ml": "Specific gravity 0.937–0.945 @ 25/25 °C (midpoint × water density) — https://www.tilleydistributionproducts.com/products/helvetolide"
+      "density_g_ml": "Specific gravity 0.937–0.945 @ 25/25 °C (midpoint × water density) — https://www.tilleydistributionproducts.com/products/helvetolide",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "X"
+    "abc_family": "X",
+    "abc_profile": {
+      "X": 70.0,
+      "F": 20.0,
+      "R": 10.0
+    }
   },
   {
     "name": "Hexyl Acetate",
@@ -615,9 +730,14 @@
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"4FG01284 Hexyl Acetate\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/hexyl-acetate-003430",
       "physical_state": "https://www.parchem.com/chemical-supplier-distributor/hexyl-acetate-003430",
-      "density_g_ml": "Specific gravity 0.868–0.876 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/hexyl-acetate-003430"
+      "density_g_ml": "Specific gravity 0.868–0.876 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/hexyl-acetate-003430",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "F"
+    "abc_family": "F",
+    "abc_profile": {
+      "F": 80.0,
+      "G": 20.0
+    }
   },
   {
     "name": "Hedione",
@@ -644,9 +764,15 @@
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3JJ00218 Hedione\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.perflavory.com/docs/doc1015272.html",
       "physical_state": "https://www.perflavory.com/docs/doc1015272.html",
-      "density_g_ml": "Specific gravity 0.997–1.006 @ 25/25 °C (midpoint × water density) — https://www.perflavory.com/docs/doc1015272.html"
+      "density_g_ml": "Specific gravity 0.997–1.006 @ 25/25 °C (midpoint × water density) — https://www.perflavory.com/docs/doc1015272.html",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "J"
+    "abc_family": "J",
+    "abc_profile": {
+      "J": 70.0,
+      "C": 20.0,
+      "L": 10.0
+    }
   },
   {
     "name": "Nerol",
@@ -672,9 +798,15 @@
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3CR00317 Nerol\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.thegoodscentscompany.com/data/rw1008952.html",
       "physical_state": "https://www.thegoodscentscompany.com/data/rw1008952.html",
-      "density_g_ml": "Specific gravity 0.875–0.883 @ 25/25 °C (midpoint × water density) — https://www.thegoodscentscompany.com/data/rw1008952.html"
+      "density_g_ml": "Specific gravity 0.875–0.883 @ 25/25 °C (midpoint × water density) — https://www.thegoodscentscompany.com/data/rw1008952.html",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "C"
+    "abc_family": "C",
+    "abc_profile": {
+      "R": 50.0,
+      "C": 40.0,
+      "F": 10.0
+    }
   },
   {
     "name": "Citronellol",
@@ -701,9 +833,15 @@
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3RM00116 Citronellol\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/citronellol-003367",
       "physical_state": "https://www.parchem.com/chemical-supplier-distributor/citronellol-003367",
-      "density_g_ml": "Specific gravity 0.85–0.86 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/citronellol-003367"
+      "density_g_ml": "Specific gravity 0.85–0.86 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/citronellol-003367",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "R"
+    "abc_family": "R",
+    "abc_profile": {
+      "R": 80.0,
+      "C": 10.0,
+      "G": 10.0
+    }
   },
   {
     "name": "Octyl Acetate",
@@ -728,9 +866,15 @@
       "abc_family": "Not listed by PerfumersWorld (Catalogue 2017–18). ASKREATIF suggestion from odour description — confirm: fruity, green, waxy-floral, orange (en.wikipedia.com/wiki/Octyl_acetate)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/octyl-acetate-010597",
       "physical_state": "https://www.parchem.com/chemical-supplier-distributor/octyl-acetate-010597",
-      "density_g_ml": "Specific gravity 0.865–0.869 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/octyl-acetate-010597"
+      "density_g_ml": "Specific gravity 0.865–0.869 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/octyl-acetate-010597",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "F"
+    "abc_family": "F",
+    "abc_profile": {
+      "F": 60.0,
+      "C": 20.0,
+      "A": 20.0
+    }
   },
   {
     "name": "Cinnamaldehyde",
@@ -756,9 +900,14 @@
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"4SV00106 Cinnamic aldehyde\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/cinnamaldehyde-011158",
       "physical_state": "https://www.parchem.com/chemical-supplier-distributor/cinnamaldehyde-011158",
-      "density_g_ml": "Specific gravity 1.046–1.05 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/cinnamaldehyde-011158"
+      "density_g_ml": "Specific gravity 1.046–1.05 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/cinnamaldehyde-011158",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "S"
+    "abc_family": "S",
+    "abc_profile": {
+      "S": 90.0,
+      "V": 10.0
+    }
   },
   {
     "name": "b-caryophyllenol",
@@ -778,9 +927,14 @@
       "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
       "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
       "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
-      "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)"
+      "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": null
+    "abc_family": null,
+    "abc_profile": {
+      "W": 70.0,
+      "S": 30.0
+    }
   },
   {
     "name": "Coumarin",
@@ -804,9 +958,15 @@
       "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"1VD00129 Coumarin (powder)\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/coumarin-003308",
-      "physical_state": "https://www.parchem.com/chemical-supplier-distributor/coumarin-003308 (mp 68–70 °C)"
+      "physical_state": "https://www.parchem.com/chemical-supplier-distributor/coumarin-003308 (mp 68–70 °C)",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "V"
+    "abc_family": "V",
+    "abc_profile": {
+      "V": 60.0,
+      "H": 30.0,
+      "D": 10.0
+    }
   },
   {
     "name": "Evernyl",
@@ -832,9 +992,14 @@
       "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"1YP00185 Evernyl Veramoss\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.perflavory.com/docs/doc1023372.html",
-      "physical_state": "https://www.perflavory.com/docs/doc1023372.html (mp 143 °C)"
+      "physical_state": "https://www.perflavory.com/docs/doc1023372.html (mp 143 °C)",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "Y"
+    "abc_family": "Y",
+    "abc_profile": {
+      "Y": 90.0,
+      "W": 10.0
+    }
   },
   {
     "name": "Bacdanol",
@@ -862,9 +1027,14 @@
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"4WR00045 Bacdanol\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.tilleydistributionproducts.com/products/bacdanol",
       "physical_state": "https://www.tilleydistributionproducts.com/products/bacdanol",
-      "density_g_ml": "Specific gravity 0.913–0.917 @ 25/25 °C (midpoint × water density) — https://www.tilleydistributionproducts.com/products/bacdanol"
+      "density_g_ml": "Specific gravity 0.913–0.917 @ 25/25 °C (midpoint × water density) — https://www.tilleydistributionproducts.com/products/bacdanol",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "W"
+    "abc_family": "W",
+    "abc_profile": {
+      "W": 90.0,
+      "X": 10.0
+    }
   },
   {
     "name": "Menthol",
@@ -888,9 +1058,14 @@
       "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"5BB08460 Menthol Crystals 50% in DPG\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/dextro-laevo-menthol-011292",
-      "physical_state": "https://www.parchem.com/chemical-supplier-distributor/dextro-laevo-menthol-011292 (mp 34–36 °C)"
+      "physical_state": "https://www.parchem.com/chemical-supplier-distributor/dextro-laevo-menthol-011292 (mp 34–36 °C)",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "B"
+    "abc_family": "B",
+    "abc_profile": {
+      "B": 90.0,
+      "H": 10.0
+    }
   },
   {
     "name": "Heptyl Acetate",
@@ -915,9 +1090,15 @@
       "abc_family": "Not listed by PerfumersWorld (Catalogue 2017–18). ASKREATIF suggestion from odour description — confirm: woody, fruity, rum-like, pear (en.wikipedia.org/wiki/Heptyl_acetate)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/heptyl-acetate-003419",
       "physical_state": "https://www.parchem.com/chemical-supplier-distributor/heptyl-acetate-003419",
-      "density_g_ml": "Specific gravity 0.862–0.872 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/heptyl-acetate-003419"
+      "density_g_ml": "Specific gravity 0.862–0.872 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/heptyl-acetate-003419",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "F"
+    "abc_family": "F",
+    "abc_profile": {
+      "F": 70.0,
+      "G": 20.0,
+      "A": 10.0
+    }
   },
   {
     "name": "Caryophyllene Oxide",
@@ -943,9 +1124,15 @@
       "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
       "abc_family": "Not listed by PerfumersWorld (Catalogue 2017–18). ASKREATIF suggestion from odour description — confirm: sweet, woody, dry, spicy (fraterworks.com/products/caryophyllene-oxide)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/beta-caryophyllene-oxide-009618",
-      "physical_state": "https://www.parchem.com/chemical-supplier-distributor/beta-caryophyllene-oxide-009618 (mp 60–63 °C)"
+      "physical_state": "https://www.parchem.com/chemical-supplier-distributor/beta-caryophyllene-oxide-009618 (mp 60–63 °C)",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "W"
+    "abc_family": "W",
+    "abc_profile": {
+      "W": 60.0,
+      "S": 20.0,
+      "Y": 20.0
+    }
   },
   {
     "name": "Galaxolide",
@@ -975,9 +1162,14 @@
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3XA00199 Galaxolide\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://premierepeau.com/pages/glossary-terms/galaxolide",
       "physical_state": "https://premierepeau.com/pages/glossary-terms/galaxolide (pure HHCB; commercial 50% IPM/DEP dilutions are ~0.94)",
-      "density_g_ml": "Specific gravity 1.037–1.047 @ 25/25 °C (midpoint × water density) — https://premierepeau.com/pages/glossary-terms/galaxolide (pure HHCB; commercial 50% IPM/DEP dilutions are ~0.94)"
+      "density_g_ml": "Specific gravity 1.037–1.047 @ 25/25 °C (midpoint × water density) — https://premierepeau.com/pages/glossary-terms/galaxolide (pure HHCB; commercial 50% IPM/DEP dilutions are ~0.94)",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "X"
+    "abc_family": "X",
+    "abc_profile": {
+      "X": 90.0,
+      "F": 10.0
+    }
   },
   {
     "name": "Linalool",
@@ -1005,9 +1197,16 @@
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3LL00278 Linalool Synthetic\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/linalool-003463",
       "physical_state": "https://www.parchem.com/chemical-supplier-distributor/linalool-003463",
-      "density_g_ml": "Specific gravity 0.858–0.867 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/linalool-003463"
+      "density_g_ml": "Specific gravity 0.858–0.867 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/linalool-003463",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "L"
+    "abc_family": "L",
+    "abc_profile": {
+      "L": 60.0,
+      "H": 20.0,
+      "C": 10.0,
+      "R": 10.0
+    }
   },
   {
     "name": "Patchouli Alcohol",
@@ -1032,9 +1231,14 @@
       "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
       "abc_family": "Not listed by PerfumersWorld (Catalogue 2017–18). ASKREATIF suggestion from odour description — confirm: woody, dry, patchouli (thegoodscentscompany.com/odor/patchouli.html)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.tcichemicals.com/US/en/p/P3055",
-      "physical_state": "https://www.tcichemicals.com/US/en/p/P3055 (mp 54–58 °C)"
+      "physical_state": "https://www.tcichemicals.com/US/en/p/P3055 (mp 54–58 °C)",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "W"
+    "abc_family": "W",
+    "abc_profile": {
+      "W": 70.0,
+      "Y": 30.0
+    }
   },
   {
     "name": "Cedryl Acetate",
@@ -1061,9 +1265,14 @@
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"2WW00099 Cedryl Acetate\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.perflavory.com/docs/doc1000921.html",
       "physical_state": "https://www.perflavory.com/docs/doc1000921.html (commercial grade; pure (+)-cedryl acetate is a solid, mp 44–46 °C)",
-      "density_g_ml": "Specific gravity 0.986–0.996 @ 25/25 °C (midpoint × water density) — https://www.perflavory.com/docs/doc1000921.html (commercial grade; pure (+)-cedryl acetate is a solid, mp 44–46 °C)"
+      "density_g_ml": "Specific gravity 0.986–0.996 @ 25/25 °C (midpoint × water density) — https://www.perflavory.com/docs/doc1000921.html (commercial grade; pure (+)-cedryl acetate is a solid, mp 44–46 °C)",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "W"
+    "abc_family": "W",
+    "abc_profile": {
+      "W": 90.0,
+      "V": 10.0
+    }
   },
   {
     "name": "Lily Aldehyde",
@@ -1092,9 +1301,15 @@
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3MA00273 Lilial\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.perflavory.com/docs/doc1008612.html",
       "physical_state": "https://www.perflavory.com/docs/doc1008612.html",
-      "density_g_ml": "Specific gravity 0.942–0.947 @ 25/25 °C (midpoint × water density) — https://www.perflavory.com/docs/doc1008612.html"
+      "density_g_ml": "Specific gravity 0.942–0.947 @ 25/25 °C (midpoint × water density) — https://www.perflavory.com/docs/doc1008612.html",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "M"
+    "abc_family": "M",
+    "abc_profile": {
+      "M": 80.0,
+      "G": 10.0,
+      "A": 10.0
+    }
   },
   {
     "name": "Alpha Hexyl Cinnamaldehyde",
@@ -1122,9 +1337,15 @@
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3JJ00217 HCA (Hexyl Cinnamic Aldehyde)\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/alpha-hexyl-cinnamaldehyde-009526",
       "physical_state": "https://www.parchem.com/chemical-supplier-distributor/alpha-hexyl-cinnamaldehyde-009526",
-      "density_g_ml": "Specific gravity 0.951–0.959 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/alpha-hexyl-cinnamaldehyde-009526"
+      "density_g_ml": "Specific gravity 0.951–0.959 @ 25/25 °C (midpoint × water density) — https://www.parchem.com/chemical-supplier-distributor/alpha-hexyl-cinnamaldehyde-009526",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "J"
+    "abc_family": "J",
+    "abc_profile": {
+      "J": 70.0,
+      "N": 20.0,
+      "F": 10.0
+    }
   },
   {
     "name": "Water",
@@ -1146,9 +1367,13 @@
       "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: NBS",
       "physical_state": "NBS Circular 19 (Density of ethyl alcohol–water mixtures; water density table), https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular19.pdf — 0.99705 g/mL at 25 °C",
-      "density_g_ml": "NBS Circular 19 (Density of ethyl alcohol–water mixtures; water density table), https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular19.pdf — 0.99705 g/mL at 25 °C"
+      "density_g_ml": "NBS Circular 19 (Density of ethyl alcohol–water mixtures; water density table), https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular19.pdf — 0.99705 g/mL at 25 °C",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": null
+    "abc_family": null,
+    "abc_profile": {
+      "Z": 100.0
+    }
   },
   {
     "name": "Ethanol",
@@ -1173,9 +1398,13 @@
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"Alcohol, Ethanol (group Z)\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: NBS",
       "physical_state": "NBS Circular 19 (Density of ethyl alcohol–water mixtures; water density table), https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular19.pdf — 0.78506 g/mL at 25 °C",
-      "density_g_ml": "NBS Circular 19 (Density of ethyl alcohol–water mixtures; water density table), https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular19.pdf — 0.78506 g/mL at 25 °C"
+      "density_g_ml": "NBS Circular 19 (Density of ethyl alcohol–water mixtures; water density table), https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular19.pdf — 0.78506 g/mL at 25 °C",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "Z"
+    "abc_family": "Z",
+    "abc_profile": {
+      "Z": 100.0
+    }
   },
   {
     "name": "DPG",
@@ -1202,8 +1431,12 @@
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"0ZW00165 DPG (Dipropylene Glycol)\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: Monument",
       "physical_state": "Monument Chemical DPG Fragrance Grade spec, https://monumentchemical.com/uploads/files/Sales%20Spec/monument-chemical-specification-dipropylene-glycol-fragrance-grade_041124.pdf",
-      "density_g_ml": "Specific gravity 1.019–1.023 @ 25/25 °C (midpoint × water density) — Monument Chemical DPG Fragrance Grade spec, https://monumentchemical.com/uploads/files/Sales%20Spec/monument-chemical-specification-dipropylene-glycol-fragrance-grade_041124.pdf"
+      "density_g_ml": "Specific gravity 1.019–1.023 @ 25/25 °C (midpoint × water density) — Monument Chemical DPG Fragrance Grade spec, https://monumentchemical.com/uploads/files/Sales%20Spec/monument-chemical-specification-dipropylene-glycol-fragrance-grade_041124.pdf",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum (Arctander 1969; The Good Scents Company), dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
     },
-    "abc_family": "Z"
+    "abc_family": "Z",
+    "abc_profile": {
+      "Z": 100.0
+    }
   }
 ]

@@ -92,7 +92,7 @@ and threshold come from a cited reference.
   pure ethanol (7870 Pa) dries in ~10 min; the order in which notes fade is
   the useful output, absolute times depend on that assumption.
 
-### `POST /calc/solve` (engine 2.0.0)
+### `POST /calc/solve` (engine 2.1.0)
 
 Give either `total_solvent_fraction` (mole fraction) or `concentration_pct`
 (fragrance materials as mass % of the product, e.g. EDP 15–20), and either
@@ -105,6 +105,25 @@ concentration, mixture density, a suggested solvent fraction when a solvent
 out-smells the materials, the dry-down table, and `warnings` (in Indonesian,
 for the consultant): solids to weigh, materials below their odour threshold,
 materials near the 50 % ceiling, missing densities.
+
+Since engine 2.1.0 the response also has `headspace_abc` (and each dry-down
+step has its own): the share of each ABC family in the fragrance headspace,
+
+    ABC[k] = Σ_i OV_i · C_i[k] / 100   →  normalised to 100 %
+
+where `C_i` is the material's `abc_profile`. Solvents are left out.
+
+### Phase 5 — ABC profiles
+
+Each material has an `abc_profile` (letter → % of its odour, totals 100;
+migration 0005, filled by the seed loader only where empty). The seeded
+values are ASKREATIF's own first estimates from common odour descriptors,
+rounded to 10 % and marked as such in `sources.abc_profile` — not
+PerfumersWorld data; consultants should review them. `PATCH
+/materials/{id}` with `abc_profile` normalises the shares to 100.
+`GET /materials?family=C` now returns every material whose profile contains
+C, largest share first (a material without a profile counts as 100 % of its
+`abc_family`).
 
 ### Phase 4 — suggestions and data
 
@@ -137,8 +156,9 @@ customers liked, once a word has at least 2 sessions.
   mmHg (Hedione, Isoamyl Acetate, cis-3-Hexenyl Acetate, Fructone, Heptyl
   Acetate, DPG) or were far off (Oenanthic Ether); each now cites its source.
   Only rows still holding the legacy value are changed.
-- ABC odour families and RI: PerfumersWorld, *The ABCs of Perfumery*,
-  https://www.perfumersworld.com/material-by-abc.php
+- ABC odour families: PerfumersWorld, *The ABCs of Perfumery*,
+  https://www.perfumersworld.com/material-by-abc.php (the letter system only;
+  per-material profiles are ASKREATIF estimates, see Phase 5).
 
 ## Tests
 

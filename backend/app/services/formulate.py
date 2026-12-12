@@ -10,13 +10,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..engine.drydown import dry_down
+from ..engine.headspace import headspace_abc, profile_or_family
 from ..engine.notes import DEFAULT_ROLE_WEIGHTS, role_from_psat
 from ..engine.odor import Component, mixture_odor_values
 from ..engine.solver import gram_composition, solve_ov_balance, weighted_balance
 from ..models import Material
 from ..schemas import ComponentResult, DryDownStep, SolveRequest, SolveResponse
 
-ENGINE_VERSION = "2.0.0"
+ENGINE_VERSION = "2.1.0"
 CONCENTRATION_ITERATIONS = 8
 
 
@@ -162,6 +163,7 @@ def compute(fragrances: list[Material], solvents: list[Material], req: SolveRequ
     if solids:
         warnings.append("Bahan padat ditimbang (gram), bukan diukur ml: " + ", ".join(solids) + ".")
 
+    profiles = [profile_or_family(m.abc_profile, m.abc_family) for m in fragrances]
     dominates = max(ov[n:]) > max(ov[:n])
     suggested = None
     if dominates:
@@ -186,6 +188,7 @@ def compute(fragrances: list[Material], solvents: list[Material], req: SolveRequ
                 t_seconds=p.t_seconds, label=p.label, remaining_mass_pct=p.remaining_mass_pct,
                 odor_values={c.name: v for c, v in zip(comps, p.odor_values)},
                 dominant=comps[dom].name, ov_balance=bal,
+                headspace_abc=headspace_abc(p.odor_values[:n], profiles),
             ))
 
     return SolveResponse(
@@ -200,6 +203,7 @@ def compute(fragrances: list[Material], solvents: list[Material], req: SolveRequ
         mixture_density_g_ml=mix_density,
         solvent_dominates=dominates,
         suggested_solvent_fraction=suggested,
+        headspace_abc=headspace_abc(ov[:n], profiles),
         dry_down=steps,
         warnings=warnings,
         engine_version=ENGINE_VERSION,

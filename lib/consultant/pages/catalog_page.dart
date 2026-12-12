@@ -55,11 +55,15 @@ class _CatalogPageState extends State<CatalogPage> {
     final q = _search.text.trim().toLowerCase();
     final list = c.materials.where((m) {
       if (m.isSolvent != _showSolvents) return false;
-      if (_family != null && m.abcFamily != _family) return false;
+      if (_family != null && m.familyShare(_family!) <= 0) return false;
       if (q.isEmpty) return true;
       return m.name.toLowerCase().contains(q) || (m.cas ?? '').contains(q);
     }).toList();
-    final usedFamilies = {for (final m in c.fragranceMaterials) m.abcFamily};
+    // With a family chosen: largest share of that family first (secondary facets count too).
+    if (_family != null) {
+      list.sort((a, b) => b.familyShare(_family!).compareTo(a.familyShare(_family!)));
+    }
+    final usedFamilies = {for (final m in c.fragranceMaterials) ...m.abcShares.keys};
     final fam = _family == null ? null : c.familyByCode[_family];
     final wide = windowSizeOf(context) != WindowSize.compact;
 
@@ -334,6 +338,7 @@ Future<void> showMaterialDetail(BuildContext context, Ingredient m) {
           _Prop('Tekanan uap (Psat)', '${fmtOv(m.psatPa)} Pa', m.sources['psat_pa']),
           _Prop('Ambang bau', '${m.odorThresholdGM3.toStringAsExponential(2)} g/m³', m.sources['odor_threshold_g_m3']),
           if (m.abcFamily != null) _Prop('Famili ABC', '${m.abcFamily} · ${fam?.name ?? ''}', m.sources['abc_family']),
+          if (m.abcShares.isNotEmpty) _Prop('Profil aroma ABC', m.profileLabel, m.sources['abc_profile']),
           if (m.notes != null && m.notes!.isNotEmpty) _Prop('Catatan', m.notes!, null),
         ],
       ),

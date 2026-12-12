@@ -41,6 +41,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Vanillin'), findsOneWidget);
     expect(find.text('Limonene'), findsNothing);
+
+    // A family chip also finds materials where it is only a secondary facet.
+    await tester.ensureVisible(find.text('W · Woody'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('W · Woody'));
+    await tester.pumpAndSettle();
+    expect(find.text('Iso E Super'), findsOneWidget);
+    expect(find.text('Coumarin'), findsOneWidget); // W 30 %
+    expect(find.text('Vanillin'), findsNothing);
   });
 
   testWidgets('tablet uses a navigation rail', (tester) async {
@@ -97,8 +106,9 @@ void main() {
     expect(find.text('Terhubung ke http://localhost:8000'), findsOneWidget);
   });
 
-  // Phone width with a tall viewport so the whole one-column page is built.
-  for (final size in const [Size(390, 1800), Size(1280, 900)]) {
+  // Phone width with a tall viewport so the whole one-column page is built
+  // (the ABC headspace card made the results ~400 px longer).
+  for (final size in const [Size(390, 2600), Size(1280, 900)]) {
     testWidgets('formula: compute, recipe and save (${size.width.toInt()} px)', (tester) async {
       final backend = await _pumpFormula(tester, size);
       await tester.scrollUntilVisible(find.text('Belum dihitung'), 300, scrollable: find.byType(Scrollable).first);
@@ -137,6 +147,15 @@ void main() {
       expect(backend.formulations, hasLength(1));
       expect(backend.formulations.single['components'], hasLength(4));
       expect(find.textContaining('Tersimpan'), findsOneWidget);
+
+      // ABC headspace profile, now and after 15 minutes.
+      await _reveal(tester, find.text('Profil aroma ABC'));
+      expect(find.text('55 %'), findsOneWidget);
+      final later = find.widgetWithText(ChoiceChip, '15 min');
+      await _reveal(tester, later);
+      await tester.tap(later);
+      await tester.pumpAndSettle();
+      expect(find.text('80 %'), findsOneWidget);
     });
   }
 
@@ -242,7 +261,7 @@ Future<void> _reveal(WidgetTester tester, Finder f) async {
   for (final delta in const [-300.0, 300.0]) {
     if (f.evaluate().isNotEmpty) break;
     try {
-      await tester.scrollUntilVisible(f, delta, scrollable: list, maxScrolls: 15);
+      await tester.scrollUntilVisible(f, delta, scrollable: list, maxScrolls: 40);
     } on StateError {
       // not in this direction
     }

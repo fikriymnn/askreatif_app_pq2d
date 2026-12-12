@@ -60,6 +60,9 @@ class Material(TimestampMixin, Base):
     physical_state: Mapped[str | None] = mapped_column(String(10), comment="liquid | solid at 25 °C")
     unifac_groups: Mapped[dict] = mapped_column(JSON)
     abc_family: Mapped[str | None] = mapped_column(ForeignKey("abc_families.code"))
+    abc_profile: Mapped[dict | None] = mapped_column(
+        JSON, comment="ABC letter → share of the odour in %, totals 100"
+    )
     relative_impact: Mapped[float | None] = mapped_column(Float, comment="RI (PerfumersWorld)")
     odor_life_hours: Mapped[float | None] = mapped_column(Float)
     note_role: Mapped[str | None] = mapped_column(String(10), comment="top | heart | base")

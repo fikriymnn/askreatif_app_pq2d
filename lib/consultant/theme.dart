@@ -1,3 +1,4 @@
+import 'package:askreatif_app/abc_profiles.dart';
 import 'package:askreatif_app/color_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -42,12 +43,10 @@ WindowSize windowSizeOf(BuildContext context) {
   return WindowSize.expanded;
 }
 
-/// A stable, readable accent per ABC family letter.
+/// Accent per ABC family letter; the same colours as the calculator.
 Color familyColor(String? code) {
   if (code == null || code.isEmpty) return AppTheme.textMuted;
-  final i = code.toUpperCase().codeUnitAt(0) - 65;
-  final hue = (i * 360 / 26 + 140) % 360;
-  return HSLColor.fromAHSL(1, hue, 0.45, 0.62).toColor();
+  return abcFamily(code.toUpperCase()).color;
 }
 
 Color roleColor(String role) => switch (role) {
