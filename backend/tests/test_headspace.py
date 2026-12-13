@@ -107,3 +107,45 @@ def test_patch_cannot_clear_required_fields(client):
     # optional ones can be cleared
     r = client.patch(f"/api/v1/materials/{mid}", json={"note_role": None, "notes": None})
     assert r.status_code == 200 and r.json()["note_role"] is None
+
+
+# ------------------------------------------------------------------ quick adjustments (phase 5e)
+def _solve_body(client, **extra):
+    ids = [_id(client, n) for n in ("Limonene", "a- ionone", "Galaxolide")]
+    body = {
+        "fragrance_ids": ids,
+        "solvents": [{"material_id": _id(client, "Ethanol"), "ratio": 1}],
+        "concentration_pct": 15, "volume_ml": 30,
+        "roles": {str(ids[0]): "top", str(ids[1]): "heart", str(ids[2]): "base"},
+        "dry_down": False,
+        **extra,
+    }
+    return ids, body
+
+
+def test_material_weight_scales_that_materials_target(client):
+    ids, body = _solve_body(client)
+    base = client.post("/api/v1/calc/solve", json=body).json()
+    ids, body = _solve_body(client, material_weights={str(ids[2]): 2.0})  # more musk
+    more = client.post("/api/v1/calc/solve", json=body).json()
+
+    def ov(d, name):
+        return next(c["odor_value"] for c in d["components"] if c["name"] == name)
+
+    def weight(d, name):
+        return next(c["target_weight"] for c in d["components"] if c["name"] == name)
+
+    assert weight(more, "Galaxolide") == 2.0 and weight(base, "Galaxolide") == 1.0
+    r_base = ov(base, "Galaxolide") / ov(base, "a- ionone")
+    r_more = ov(more, "Galaxolide") / ov(more, "a- ionone")
+    assert r_base == pytest.approx(1.0, rel=0.1)
+    assert r_more == pytest.approx(2.0, rel=0.1)
+    assert more["headspace_abc"]["X"] > base["headspace_abc"]["X"]
+
+
+@pytest.mark.parametrize("weights", [{"999": 2.0}, {"__first__": 0}, {"__first__": 50}])
+def test_material_weights_are_validated(client, weights):
+    ids, _ = _solve_body(client)
+    w = {(str(ids[0]) if k == "__first__" else k): v for k, v in weights.items()}
+    _, body = _solve_body(client, material_weights=w)
+    assert client.post("/api/v1/calc/solve", json=body).status_code == 422

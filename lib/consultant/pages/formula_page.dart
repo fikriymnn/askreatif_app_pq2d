@@ -42,7 +42,11 @@ class _FormulaPageState extends State<FormulaPage> {
   int? _solventId;
   double _concentration = 18;
   double _volume = 50;
-  final Map<NoteRole, double> _weights = {NoteRole.top: 2, NoteRole.heart: 1, NoteRole.base: 1};
+  static const _defaultWeights = {NoteRole.top: 2.0, NoteRole.heart: 1.0, NoteRole.base: 1.0};
+  final Map<NoteRole, double> _weights = {..._defaultWeights};
+
+  /// Quick adjustments per material (1 = unchanged); see [_QuickAdjust].
+  final Map<int, double> _materialWeights = {};
   final _volumeCtl = TextEditingController(text: '50');
 
   SolveResult? _result;
@@ -95,6 +99,10 @@ class _FormulaPageState extends State<FormulaPage> {
       volumeMl: _volume,
       roles: {..._roles},
       roleWeights: {..._weights},
+      materialWeights: {
+        for (final e in _materialWeights.entries)
+          if (_ids.contains(e.key) && (e.value - 1).abs() > 1e-9) e.key: e.value,
+      },
     );
   }
 
@@ -110,6 +118,12 @@ class _FormulaPageState extends State<FormulaPage> {
         fn();
         _saved = null;
       });
+
+  /// Change a target from the results, then recompute right away.
+  void _adjust(VoidCallback fn) {
+    _changed(fn);
+    _compute();
+  }
 
   Future<void> _compute() async {
     final req = _request;
@@ -283,6 +297,7 @@ class _Inputs extends StatelessWidget {
                           onRemove: () => s._changed(() {
                             s._ids.remove(id);
                             s._roles.remove(id);
+                            s._materialWeights.remove(id);
                           }),
                         ),
                   ],
@@ -533,6 +548,8 @@ class _ResultsPane extends StatelessWidget {
         const SizedBox(height: 12),
         _OdourBalance(result: r),
         if (r.headspaceAbc.isNotEmpty) ...[const SizedBox(height: 12), _HeadspaceAbc(result: r)],
+        const SizedBox(height: 12),
+        _QuickAdjust(state: s),
         if (r.dryDown.isNotEmpty) ...[const SizedBox(height: 12), _DryDown(result: r)],
         const SizedBox(height: 16),
         Wrap(
@@ -766,6 +783,149 @@ class _OdourBalance extends StatelessWidget {
 }
 
 /// Which materials lead at each moment of the dry-down.
+/// One-tap adjustments: change a target, then recompute.
+///
+/// * Role buttons move the role weights by one slider step (0.5).
+/// * Family buttons scale each material's own target by 1 + 0.25 · share,
+///   where share is that family's part of the material's ABC profile, so a
+///   material that is 80 % woody moves more than one that is 10 % woody.
+class _QuickAdjust extends StatelessWidget {
+  const _QuickAdjust({required this.state});
+
+  final _FormulaPageState state;
+
+  static const _step = 0.5, _minRole = 0.5, _maxRole = 4.0;
+  static const _minFactor = 0.2, _maxFactor = 5.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = state;
+    final r = s._result!;
+    final c = ConsultantScope.of(context);
+    final materials = [for (final id in s._ids) ?c.materialById[id]];
+    final busy = s._computing;
+
+    // Families in the headspace that at least one material can move.
+    final families = [
+      for (final e in r.headspaceAbc.entries)
+        if (materials.any((m) => m.familyShare(e.key) > 0)) e,
+    ].take(6).toList();
+
+    void roles(Map<NoteRole, double> delta) => s._adjust(() {
+          delta.forEach((role, d) {
+            s._weights[role] = (s._weights[role]! + d).clamp(_minRole, _maxRole).toDouble();
+          });
+        });
+
+    void family(String letter, {required bool more}) => s._adjust(() {
+          for (final m in materials) {
+            final share = m.familyShare(letter) / 100;
+            if (share <= 0) continue;
+            final step = 1 + 0.25 * share;
+            final f = (s._materialWeights[m.id] ?? 1) * (more ? step : 1 / step);
+            s._materialWeights[m.id] = double.parse(f.clamp(_minFactor, _maxFactor).toStringAsFixed(3));
+          }
+        });
+
+    final top = s._weights[NoteRole.top]!, base = s._weights[NoteRole.base]!;
+    final changedMaterials = [
+      for (final m in materials)
+        if (((s._materialWeights[m.id] ?? 1) - 1).abs() > 1e-9) m,
+    ];
+    final rolesChanged = NoteRole.values.any((x) => s._weights[x] != _FormulaPageState._defaultWeights[x]);
+
+    return SectionCard(
+      title: 'Sesuaikan karakter',
+      subtitle: 'Satu ketukan mengubah target bau, lalu komposisi dihitung ulang.',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: busy || top >= _maxRole ? null : () => roles({NoteRole.top: _step}),
+                icon: const Icon(Icons.air, size: 18),
+                label: const Text('Lebih segar'),
+              ),
+              OutlinedButton.icon(
+                onPressed: busy || base >= _maxRole ? null : () => roles({NoteRole.base: _step}),
+                icon: const Icon(Icons.hourglass_bottom, size: 18),
+                label: const Text('Lebih tahan lama'),
+              ),
+              OutlinedButton.icon(
+                onPressed: busy || top <= _minRole ? null : () => roles({NoteRole.top: -_step}),
+                icon: const Icon(Icons.blur_on, size: 18),
+                label: const Text('Pembuka lebih lembut'),
+              ),
+            ],
+          ),
+          if (families.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Text('Per famili aroma', style: Theme.of(context).textTheme.labelLarge),
+            const SizedBox(height: 4),
+            for (final e in families)
+              Row(
+                children: [
+                  FamilyBadge(code: e.key, name: null),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      '${c.familyByCode[e.key]?.name ?? e.key} · ${fmtNum(e.value, digits: 0)} %',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  IconButton(
+                    key: Key('adjust-less-${e.key}'),
+                    tooltip: 'Kurangi sisi ${c.familyByCode[e.key]?.name ?? e.key}',
+                    onPressed: busy ? null : () => family(e.key, more: false),
+                    icon: const Icon(Icons.remove_circle_outline),
+                  ),
+                  IconButton(
+                    key: Key('adjust-more-${e.key}'),
+                    tooltip: 'Tambah sisi ${c.familyByCode[e.key]?.name ?? e.key}',
+                    onPressed: busy ? null : () => family(e.key, more: true),
+                    icon: const Icon(Icons.add_circle_outline),
+                  ),
+                ],
+              ),
+          ],
+          if (rolesChanged || changedMaterials.isNotEmpty) ...[
+            const Divider(height: 24),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    [
+                      if (rolesChanged)
+                        'Bobot peran ${fmtNum(top, digits: 1)} : ${fmtNum(s._weights[NoteRole.heart]!, digits: 1)} : ${fmtNum(base, digits: 1)}',
+                      for (final m in changedMaterials) '${m.name} ×${fmtNum(s._materialWeights[m.id]!, digits: 2)}',
+                    ].join(' · '),
+                    style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary, height: 1.4),
+                  ),
+                ),
+                TextButton(
+                  onPressed: busy
+                      ? null
+                      : () => s._adjust(() {
+                            s._weights
+                              ..clear()
+                              ..addAll(_FormulaPageState._defaultWeights);
+                            s._materialWeights.clear();
+                          }),
+                  child: const Text('Reset'),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 /// ABC families in the headspace right after spraying and along the dry-down.
 class _HeadspaceAbc extends StatelessWidget {
   const _HeadspaceAbc({required this.result});

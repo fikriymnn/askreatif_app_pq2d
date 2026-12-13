@@ -78,7 +78,7 @@ def compute(fragrances: list[Material], solvents: list[Material], req: SolveRequ
     solv_c = [_component(m) for m in solvents]
     roles = roles_for(fragrances, req)
     role_weights = {**DEFAULT_ROLE_WEIGHTS, **req.role_weights}
-    weights = [role_weights[r] for r in roles]
+    weights = [role_weights[r] * req.material_weights.get(m.id, 1.0) for r, m in zip(roles, fragrances)]
     warnings: list[str] = []
 
     def solve(s: float):

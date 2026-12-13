@@ -123,6 +123,10 @@ class SolveRequest(BaseModel):
     role_weights: dict[str, float] = Field(
         default_factory=dict, description="target OV ratio per role; defaults top 2, heart 1, base 1"
     )
+    material_weights: dict[int, float] = Field(
+        default_factory=dict,
+        description="material_id → extra factor on its target OV (default 1), e.g. 1.5 = smell it more",
+    )
     dry_down: bool = True
 
     @model_validator(mode="after")
@@ -139,6 +143,11 @@ class SolveRequest(BaseModel):
         for role, w in self.role_weights.items():
             if role not in ("top", "heart", "base") or not w > 0:
                 raise ValueError("role_weights keys are top/heart/base with positive values")
+        for mid, w in self.material_weights.items():
+            if mid not in self.fragrance_ids:
+                raise ValueError(f"material_weights: {mid} is not one of the fragrance_ids")
+            if not 0.05 <= w <= 20:
+                raise ValueError("material_weights must be between 0.05 and 20")
         return self
 
 

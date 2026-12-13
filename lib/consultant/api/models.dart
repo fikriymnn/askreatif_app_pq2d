@@ -266,6 +266,7 @@ class SolveRequest {
     this.volumeMl,
     this.roles = const {},
     this.roleWeights = const {},
+    this.materialWeights = const {},
     this.dryDown = true,
   }) : assert((totalSolventFraction == null) != (concentrationPct == null));
 
@@ -277,6 +278,9 @@ class SolveRequest {
   final double? volumeMl;
   final Map<int, NoteRole> roles;
   final Map<NoteRole, double> roleWeights;
+
+  /// material_id → extra factor on that material's target OV (1 = unchanged).
+  final Map<int, double> materialWeights;
   final bool dryDown;
 
   Map<String, dynamic> toJson() => {
@@ -292,6 +296,10 @@ class SolveRequest {
         if (roleWeights.isNotEmpty)
           'role_weights': {
             for (final e in roleWeights.entries) e.key.api: e.value,
+          },
+        if (materialWeights.isNotEmpty)
+          'material_weights': {
+            for (final e in materialWeights.entries) '${e.key}': e.value,
           },
         'dry_down': dryDown,
       };

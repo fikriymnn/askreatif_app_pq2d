@@ -228,6 +228,35 @@ void main() {
     });
   }
 
+  testWidgets('formula: quick adjustments recompute with new targets', (tester) async {
+    final backend = await _pumpFormula(tester, const Size(1280, 1600));
+    await tester.tap(find.text('Hitung komposisi'));
+    await tester.pumpAndSettle();
+    String lastSolve() => backend.requests.lastWhere((r) => r.url.path.endsWith('/calc/solve')).body;
+    final before = backend.requests.length;
+
+    await tester.ensureVisible(find.text('Lebih segar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lebih segar'));
+    await tester.pumpAndSettle();
+    expect(backend.requests.length, greaterThan(before)); // recomputed by itself
+    expect(lastSolve(), contains('"role_weights":{"top":2.5'));
+
+    // Iso E Super is 80 % woody: its target goes up by 1 + 0.25 · 0.8.
+    await tester.ensureVisible(find.byKey(const Key('adjust-more-W')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('adjust-more-W')));
+    await tester.pumpAndSettle();
+    expect(lastSolve(), contains('"material_weights":{"3":1.2}'));
+
+    await tester.ensureVisible(find.text('Reset'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettle();
+    expect(lastSolve(), isNot(contains('material_weights')));
+    expect(lastSolve(), contains('"role_weights":{"top":2.0'));
+  });
+
   testWidgets('formula: role override is sent to the solver', (tester) async {
     final backend = await _pumpFormula(tester, const Size(1280, 900));
     await tester.tap(find.text('Top · auto').first); // Limonene
