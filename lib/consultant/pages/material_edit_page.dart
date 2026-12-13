@@ -1,5 +1,6 @@
 import 'package:askreatif_app/abc_profiles.dart' show abcFamily;
 import 'package:askreatif_app/color_theme.dart';
+import 'package:askreatif_app/group_params.dart' show groupParams;
 import 'package:material_ui/material_ui.dart';
 
 import '../api/api_client.dart';
@@ -14,6 +15,14 @@ import '../widgets/common.dart';
 /// Routes are siblings of the shell, so [pushConsultant] re-applies scope and theme.
 Future<Ingredient?> openMaterialEditor(BuildContext context, Ingredient material) =>
     pushConsultant<Ingredient>(context, MaterialEditPage(material: material));
+
+/// Opens an empty form for a new material; returns it once saved.
+Future<Ingredient?> openMaterialCreator(BuildContext context) =>
+    pushConsultant<Ingredient>(context, const MaterialEditPage());
+
+/// Tolerance between a typed molar mass and the one from its UNIFAC groups
+/// (same as the database test of the built-in list).
+const double mwTolerance = 0.6;
 
 /// Parses "0,0947", "1.87e-7" or "3,72E-4". Null when empty or not a number.
 double? parseNumber(String text) {
@@ -55,9 +64,10 @@ bool _sameProfile(Map<String, double> a, Map<String, double> b) {
 /// Psat, odour threshold, density, physical state, ABC family and profile,
 /// default role, stock and notes. Every new physical value needs a source.
 class MaterialEditPage extends StatefulWidget {
-  const MaterialEditPage({super.key, required this.material});
+  const MaterialEditPage({super.key, this.material});
 
-  final Ingredient material;
+  /// Null = a new material.
+  final Ingredient? material;
 
   @override
   State<MaterialEditPage> createState() => _MaterialEditPageState();
@@ -89,14 +99,23 @@ class _CitedField {
 
 class _MaterialEditPageState extends State<MaterialEditPage> {
   final _form = GlobalKey<FormState>();
-  late final Ingredient m = widget.material;
+  late final bool _isNew = widget.material == null;
+  late final Ingredient m = widget.material ??
+      const Ingredient(id: 0, name: '', mw: 0, psatPa: 0, odorThresholdGM3: 0, isSolvent: false, inStock: true, verified: false);
 
-  late final psat = _CitedField(key: 'psat_pa', value: m.psatPa, source: m.sources['psat_pa'] ?? '');
+  late final psat = _CitedField(key: 'psat_pa', value: _isNew ? null : m.psatPa, source: m.sources['psat_pa'] ?? '');
   late final threshold = _CitedField(
     key: 'odor_threshold_g_m3',
-    value: m.odorThresholdGM3,
+    value: _isNew ? null : m.odorThresholdGM3,
     source: m.sources['odor_threshold_g_m3'] ?? '',
   );
+  // New materials only: name, CAS, solvent flag, UNIFAC groups and molar mass.
+  final _name = TextEditingController();
+  final _cas = TextEditingController();
+  late final mw = _CitedField(key: 'mw', value: null, source: '');
+  final Map<String, int> _groups = {};
+  bool _isSolvent = false;
+  Future<List<UnifacGroup>>? _groupList;
   late final density = _CitedField(key: 'density_g_ml', value: m.densityGMl, source: m.sources['density_g_ml'] ?? '');
   late final _profileSource = TextEditingController(text: m.sources['abc_profile'] ?? '');
   late final _notes = TextEditingController(text: m.notes ?? '');
@@ -114,10 +133,19 @@ class _MaterialEditPageState extends State<MaterialEditPage> {
   List<_CitedField> get _cited => [psat, threshold, density];
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_isNew) _groupList ??= ConsultantScope.read(context).api.unifacGroups();
+  }
+
+  @override
   void dispose() {
     for (final f in _cited) {
       f.dispose();
     }
+    mw.dispose();
+    _name.dispose();
+    _cas.dispose();
     _profileSource.dispose();
     _notes.dispose();
     super.dispose();
@@ -153,7 +181,68 @@ class _MaterialEditPageState extends State<MaterialEditPage> {
     return out;
   }
 
-  bool get _dirty => _changes().isNotEmpty;
+  bool get _dirty => _isNew
+      ? _name.text.trim().isNotEmpty ||
+          _groups.isNotEmpty ||
+          [..._cited, mw].any((f) => f.value.text.trim().isNotEmpty) ||
+          _profile.isNotEmpty
+      : _changes().isNotEmpty;
+
+  /// Body for POST /materials.
+  Map<String, dynamic> _createBody() {
+    final sources = <String, String>{
+      for (final f in [mw, ..._cited])
+        if (f.parsed != null && f.source.text.trim().isNotEmpty) f.key: f.source.text.trim(),
+      if (_profile.isNotEmpty && _profileSource.text.trim().isNotEmpty) 'abc_profile': _profileSource.text.trim(),
+    };
+    final cas = _cas.text.trim(), notes = _notes.text.trim();
+    return {
+      'name': _name.text.trim(),
+      if (cas.isNotEmpty) 'cas': cas,
+      'mw': mw.parsed,
+      'psat_pa': psat.parsed,
+      'odor_threshold_g_m3': threshold.parsed,
+      if (density.parsed != null) 'density_g_ml': density.parsed,
+      if (_state != null) 'physical_state': _state,
+      'unifac_groups': {..._groups},
+      if (_family != null) 'abc_family': _family,
+      if (_profile.values.any((v) => v > 0))
+        'abc_profile': {
+          for (final e in _profile.entries)
+            if (e.value > 0) e.key: e.value,
+        },
+      if (_role != null) 'note_role': _role!.api,
+      'is_solvent': _isSolvent,
+      'in_stock': _inStock,
+      'verified': _verified,
+      if (notes.isNotEmpty) 'notes': notes,
+      'sources': sources,
+    };
+  }
+
+  Future<void> _saveNew() async {
+    setState(() => _submitted = true);
+    final formOk = _form.currentState!.validate();
+    if (_groups.isEmpty) {
+      showError(context, 'Tambahkan minimal satu gugus UNIFAC.');
+      return;
+    }
+    if (!formOk) return;
+    if (!_isSolvent && _profile.values.every((v) => v <= 0)) {
+      showError(context, 'Profil ABC butuh minimal satu famili.');
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      final created = await ConsultantScope.read(context).createMaterial(_createBody());
+      if (!mounted) return;
+      Navigator.of(context).pop(created);
+    } on ApiException catch (e) {
+      if (mounted) showError(context, e);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
 
   void _onValueEdited(_CitedField f) {
     // A new value needs its own citation: clear the old one the first time.
@@ -166,12 +255,14 @@ class _MaterialEditPageState extends State<MaterialEditPage> {
     if (!_profileSourceTouched) {
       final c = ConsultantScope.read(context);
       final who = c.consultantName.isEmpty ? 'konsultan ASKREATIF' : c.consultantName;
-      _profileSource.text = _profileChanged ? 'Penilaian ulang oleh $who, ${fmtDate(DateTime.now())}' : (m.sources['abc_profile'] ?? '');
+      final what = _isNew ? 'Penilaian awal' : 'Penilaian ulang';
+      _profileSource.text = _profileChanged ? '$what oleh $who, ${fmtDate(DateTime.now())}' : (m.sources['abc_profile'] ?? '');
     }
     setState(() {});
   }
 
   Future<void> _save() async {
+    if (_isNew) return _saveNew();
     setState(() => _submitted = true);
     if (!_form.currentState!.validate()) return;
     if (_profile.values.every((v) => v <= 0)) {
@@ -224,7 +315,7 @@ class _MaterialEditPageState extends State<MaterialEditPage> {
         appBar: AppBar(
           backgroundColor: AppTheme.bg,
           surfaceTintColor: Colors.transparent,
-          title: Text('Edit · ${m.name}'),
+          title: Text(_isNew ? 'Bahan baru' : 'Edit · ${m.name}'),
           actions: [
             TextButton(
               onPressed: _saving ? null : _save,
@@ -238,9 +329,32 @@ class _MaterialEditPageState extends State<MaterialEditPage> {
           autovalidateMode: _submitted ? AutovalidateMode.onUserInteraction : AutovalidateMode.disabled,
           child: PageFrame(
             maxWidth: 760,
-            child: ListView(
+            // Not a lazy ListView: a field scrolled out of view would be
+            // disposed and Form.validate() would skip it.
+            child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (_isNew) ...[
+                  _IdentitySection(
+                    name: _name,
+                    cas: _cas,
+                    isSolvent: _isSolvent,
+                    existingNames: {for (final x in c.materials) x.name.toLowerCase()},
+                    onSolvent: (v) => setState(() => _isSolvent = v),
+                    onChanged: () => setState(() {}),
+                  ),
+                  const SizedBox(height: 12),
+                  _StructureSection(
+                    groups: _groups,
+                    groupList: _groupList,
+                    mw: mw,
+                    onChanged: () => setState(() {}),
+                    onMwEdited: () => _onValueEdited(mw),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 SectionCard(
                   title: 'Data fisik',
                   subtitle: 'Dipakai solver untuk γ, odour value dan resep. Nilai baru wajib diberi sumber.',
@@ -280,12 +394,14 @@ class _MaterialEditPageState extends State<MaterialEditPage> {
                         emptySelectionAllowed: true,
                         onSelectionChanged: (s) => setState(() => _state = s.isEmpty ? null : s.first),
                       ),
-                      const SizedBox(height: 16),
-                      _ReadOnly(
-                        label: 'Massa molar · gugus UNIFAC',
-                        value: '${fmtNum(m.mw)} g/mol',
-                        note: 'Hanya bisa diubah lewat API, karena massa molar harus cocok dengan gugusnya.',
-                      ),
+                      if (!_isNew) ...[
+                        const SizedBox(height: 16),
+                        _ReadOnly(
+                          label: 'Massa molar · gugus UNIFAC',
+                          value: '${fmtNum(m.mw)} g/mol',
+                          note: 'Hanya bisa diubah lewat API, karena massa molar harus cocok dengan gugusnya.',
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -374,15 +490,16 @@ class _MaterialEditPageState extends State<MaterialEditPage> {
                 ),
                 const SizedBox(height: 16),
                 FilledButton.icon(
-                  onPressed: _saving || !_dirty ? null : _save,
+                  onPressed: _saving || (!_isNew && !_dirty) ? null : _save,
                   icon: _saving
                       ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.save_outlined),
-                  label: Text(_dirty ? 'Simpan perubahan' : 'Belum ada perubahan'),
+                  label: Text(_isNew ? 'Tambahkan bahan' : (_dirty ? 'Simpan perubahan' : 'Belum ada perubahan')),
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
                 ),
                 const SizedBox(height: 24),
               ],
+            ),
             ),
           ),
         ),
@@ -634,6 +751,300 @@ class _ProfileRow extends StatelessWidget {
           icon: const Icon(Icons.close, size: 18),
         ),
       ],
+    );
+  }
+}
+/// Name, CAS and whether the material is a solvent (new materials only).
+class _IdentitySection extends StatelessWidget {
+  const _IdentitySection({
+    required this.name,
+    required this.cas,
+    required this.isSolvent,
+    required this.existingNames,
+    required this.onSolvent,
+    required this.onChanged,
+  });
+
+  final TextEditingController name;
+  final TextEditingController cas;
+  final bool isSolvent;
+  final Set<String> existingNames;
+  final ValueChanged<bool> onSolvent;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return SectionCard(
+      title: 'Identitas',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextFormField(
+            key: const Key('new-name'),
+            controller: name,
+            onChanged: (_) => onChanged(),
+            textCapitalization: TextCapitalization.words,
+            decoration: const InputDecoration(labelText: 'Nama bahan', border: OutlineInputBorder()),
+            validator: (v) {
+              final t = (v ?? '').trim();
+              if (t.isEmpty) return 'Wajib diisi';
+              if (existingNames.contains(t.toLowerCase())) return 'Nama sudah ada di katalog';
+              return null;
+            },
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
+            key: const Key('new-cas'),
+            controller: cas,
+            onChanged: (_) => onChanged(),
+            decoration: const InputDecoration(
+              labelText: 'Nomor CAS (opsional)',
+              hintText: 'Mis. 78-70-6',
+              border: OutlineInputBorder(),
+            ),
+            validator: (v) {
+              final t = (v ?? '').trim();
+              if (t.isEmpty) return null;
+              return RegExp(r'^\d{2,7}-\d{2}-\d$').hasMatch(t) ? null : 'Format CAS: 2–7 angka, 2 angka, 1 angka';
+            },
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Pelarut'),
+            subtitle: const Text('Etanol, DPG, air dan sejenisnya; tidak ikut dipilih sebagai bahan wangi'),
+            value: isSolvent,
+            onChanged: onSolvent,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// UNIFAC groups with counts, and the molar mass checked against them.
+class _StructureSection extends StatelessWidget {
+  const _StructureSection({
+    required this.groups,
+    required this.groupList,
+    required this.mw,
+    required this.onChanged,
+    required this.onMwEdited,
+  });
+
+  final Map<String, int> groups;
+  final Future<List<UnifacGroup>>? groupList;
+  final _CitedField mw;
+  final VoidCallback onChanged;
+  final VoidCallback onMwEdited;
+
+  @override
+  Widget build(BuildContext context) {
+    return SectionCard(
+      title: 'Struktur (gugus UNIFAC)',
+      subtitle: 'Uraikan molekul menjadi gugus UNIFAC original. Massa molar dicek terhadap gugusnya.',
+      child: FutureBuilder<List<UnifacGroup>>(
+        future: groupList,
+        builder: (context, snap) {
+          if (snap.hasError) {
+            return Text('Daftar gugus tidak bisa dimuat: ${snap.error}', style: const TextStyle(color: Color(0xFFE57373)));
+          }
+          if (!snap.hasData) return const LinearProgressIndicator();
+          final byName = {for (final g in snap.data!) g.name: g};
+          double? fromGroups;
+          if (groups.isNotEmpty && groups.keys.every((g) => byName[g]?.mw != null)) {
+            fromGroups = groups.entries.fold<double>(0, (a, e) => a + e.value * byName[e.key]!.mw!);
+          }
+          final unsupported = groups.keys.where((g) => !groupParams.containsKey(g)).toList();
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (groups.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 8),
+                  child: Text('Belum ada gugus.', style: TextStyle(color: AppTheme.textSecondary)),
+                ),
+              for (final e in groups.entries)
+                Row(
+                  key: Key('group-row-${e.key}'),
+                  children: [
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(children: [
+                          TextSpan(text: e.key, style: const TextStyle(fontWeight: FontWeight.w600)),
+                          TextSpan(
+                            text: '  ${byName[e.key]?.mainGroup ?? ''}',
+                            style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+                          ),
+                        ]),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Kurangi ${e.key}',
+                      onPressed: () {
+                        if (e.value <= 1) {
+                          groups.remove(e.key);
+                        } else {
+                          groups[e.key] = e.value - 1;
+                        }
+                        onChanged();
+                      },
+                      icon: const Icon(Icons.remove_circle_outline),
+                    ),
+                    SizedBox(
+                      width: 28,
+                      child: Text('${e.value}', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    ),
+                    IconButton(
+                      key: Key('group-plus-${e.key}'),
+                      tooltip: 'Tambah ${e.key}',
+                      onPressed: () {
+                        groups[e.key] = e.value + 1;
+                        onChanged();
+                      },
+                      icon: const Icon(Icons.add_circle_outline),
+                    ),
+                  ],
+                ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: const Key('group-add'),
+                  onPressed: () async {
+                    final g = await showDialog<String>(
+                      context: context,
+                      builder: (_) => _GroupPickerDialog(groups: snap.data!, taken: groups.keys.toSet()),
+                    );
+                    if (g != null) {
+                      groups[g] = 1;
+                      onChanged();
+                    }
+                  },
+                  icon: const Icon(Icons.add),
+                  label: const Text('Tambah gugus'),
+                ),
+              ),
+              if (unsupported.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    'Gugus ${unsupported.join(', ')} belum didukung kalkulator offline; bahan ini hanya dipakai di mode konsultan.',
+                    style: const TextStyle(color: Color(0xFFFFB74D), fontSize: 12, height: 1.35),
+                  ),
+                ),
+              const SizedBox(height: 8),
+              TextFormField(
+                key: const Key('edit-mw'),
+                controller: mw.value,
+                onChanged: (_) => onMwEdited(),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
+                  labelText: 'Massa molar (g/mol)',
+                  helperText: fromGroups == null ? null : 'Dari gugus: ${fmtNum(fromGroups)} g/mol',
+                  border: const OutlineInputBorder(),
+                  suffixIcon: fromGroups == null
+                      ? null
+                      : TextButton(
+                          key: const Key('mw-from-groups'),
+                          onPressed: () {
+                            mw.value.text = formatEditable(double.parse(fromGroups!.toStringAsFixed(3)));
+                            if (mw.source.text.trim().isEmpty) mw.source.text = 'Dihitung dari gugus UNIFAC';
+                            onMwEdited();
+                          },
+                          child: const Text('Pakai'),
+                        ),
+                ),
+                validator: (v) {
+                  final x = parseNumber(v ?? '');
+                  if (x == null) return (v ?? '').trim().isEmpty ? 'Wajib diisi' : 'Bukan angka';
+                  if (x <= 0) return 'Harus lebih dari 0';
+                  if (fromGroups != null && (x - fromGroups).abs() > mwTolerance) {
+                    return 'Tidak cocok dengan gugusnya (${fmtNum(fromGroups)} g/mol); periksa gugus atau massa molar';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 8),
+              TextFormField(
+                key: const Key('edit-src-mw'),
+                controller: mw.source,
+                style: const TextStyle(fontSize: 13),
+                decoration: const InputDecoration(labelText: 'Sumber massa molar', border: OutlineInputBorder(), isDense: true),
+                validator: (v) => mw.value.text.trim().isNotEmpty && (v ?? '').trim().isEmpty ? 'Nilai baru harus diberi sumber' : null,
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Searchable list of UNIFAC subgroups; returns the name picked.
+class _GroupPickerDialog extends StatefulWidget {
+  const _GroupPickerDialog({required this.groups, required this.taken});
+
+  final List<UnifacGroup> groups;
+  final Set<String> taken;
+
+  @override
+  State<_GroupPickerDialog> createState() => _GroupPickerDialogState();
+}
+
+class _GroupPickerDialogState extends State<_GroupPickerDialog> {
+  var _q = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final q = _q.trim().toLowerCase();
+    final list = widget.groups
+        .where((g) => !widget.taken.contains(g.name))
+        .where((g) => q.isEmpty || g.name.toLowerCase().contains(q) || g.mainGroup.toLowerCase().contains(q))
+        .toList()
+      // Groups the offline calculator supports first: they cover common perfume molecules.
+      ..sort((a, b) => (groupParams.containsKey(a.name) ? 0 : 1).compareTo(groupParams.containsKey(b.name) ? 0 : 1));
+    return AlertDialog(
+      title: const Text('Tambah gugus'),
+      contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      content: SizedBox(
+        width: 420,
+        height: 440,
+        child: Column(
+          children: [
+            TextField(
+              key: const Key('group-search'),
+              autofocus: true,
+              onChanged: (v) => setState(() => _q = v),
+              decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.search),
+                hintText: 'Cari gugus, mis. CH2COO atau ester',
+                border: OutlineInputBorder(),
+                isDense: true,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: ListView.builder(
+                itemCount: list.length,
+                itemBuilder: (_, i) {
+                  final g = list[i];
+                  final offline = groupParams.containsKey(g.name);
+                  return ListTile(
+                    dense: true,
+                    title: Text(g.name),
+                    subtitle: Text(
+                      '${g.mainGroup} · R ${fmtNum(g.r, digits: 3)} · Q ${fmtNum(g.q, digits: 3)}'
+                      '${g.mw == null ? '' : ' · ${fmtNum(g.mw!)} g/mol'}'
+                      '${offline ? '' : ' · hanya mode konsultan'}',
+                    ),
+                    onTap: () => Navigator.of(context).pop(g.name),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Batal'))],
     );
   }
 }

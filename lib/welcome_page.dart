@@ -304,7 +304,7 @@ class _WelcomePageState extends State<WelcomePage>
         _FeatureCard(
           icon: Icons.bubble_chart_outlined,
           title: 'Octonary System (POS)',
-          desc: 'Optimasi 6 senyawa pewangi + 2 pelarut dalam satu sistem',
+          desc: 'Optimasi 2–12 senyawa pewangi, dipilih per famili aroma ABC, plus pelarut',
           delay: 350,
         ),
         SizedBox(height: 12),
@@ -323,7 +323,8 @@ class _WelcomePageState extends State<WelcomePage>
           builder: (context, child) {
             return _CTAButton(
               onPressed: () {
-                Navigator.of(context).pushReplacement(
+                // push (not replace) so the calculator can go back here.
+                Navigator.of(context).push(
                   PageRouteBuilder(
                     pageBuilder: (_, anim, _) => SolverPage(),
                     transitionsBuilder: (_, anim, _, child) {

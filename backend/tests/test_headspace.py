@@ -149,3 +149,18 @@ def test_material_weights_are_validated(client, weights):
     w = {(str(ids[0]) if k == "__first__" else k): v for k, v in weights.items()}
     _, body = _solve_body(client, material_weights=w)
     assert client.post("/api/v1/calc/solve", json=body).status_code == 422
+
+
+# ------------------------------------------------------------------ UNIFAC group list (phase 5f)
+def test_unifac_group_catalogue(client):
+    groups = {g["name"]: g for g in client.get("/api/v1/unifac/groups").json()}
+    assert groups["CH3"]["mw"] == pytest.approx(15.035, abs=1e-3)
+    assert groups["CH3"]["r"] == pytest.approx(0.9011)
+    assert groups["CHO"]["main_group"] == "CHO" and groups["CHO"]["subgroup_id"] == 20  # aldehyde
+    assert groups["CH-O"]["subgroup_id"] == 26  # ether
+    # every name in the list is accepted when creating a material
+    from app.engine.unifac import validate_groups
+    validate_groups({name: 1 for name in groups})
+    # the seeded materials only use listed groups
+    used = {g for m in client.get("/api/v1/materials").json() for g in m["unifac_groups"]}
+    assert used <= set(groups)

@@ -145,6 +145,12 @@ class ApiClient {
   Future<Ingredient> updateMaterial(int id, Map<String, dynamic> changes) async =>
       Ingredient.fromJson(await _json('PATCH', '/materials/$id', changes));
 
+  Future<Ingredient> createMaterial(Map<String, dynamic> body) async =>
+      Ingredient.fromJson(await _json('POST', '/materials', body));
+
+  Future<List<UnifacGroup>> unifacGroups() async =>
+      (await _getList('/unifac/groups')).map(UnifacGroup.fromJson).toList();
+
   Future<List<Customer>> customers({String? q}) async =>
       (await _getList('/customers', {'q': q})).map(Customer.fromJson).toList();
 

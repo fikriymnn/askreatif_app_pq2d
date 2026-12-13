@@ -116,6 +116,72 @@ void main() {
     expect(controller.materials.firstWhere((m) => m.name == 'Limonene').psatPa, 210);
   });
 
+  testWidgets('new material: groups give the molar mass, sources required, name unique', (tester) async {
+    final (backend, controller) = await _pumpShell(tester, const Size(1280, 1800));
+    await tester.tap(find.text('Katalog').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('catalog-add')));
+    await tester.pumpAndSettle();
+    expect(find.text('Bahan baru'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('new-name')), 'limonene'); // already in the catalogue
+    for (final g in ['CH3', 'OH']) {
+      await _revealInEditor(tester, find.byKey(const Key('group-add')));
+      await tester.tap(find.byKey(const Key('group-add')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(g).last);
+      await tester.pumpAndSettle();
+    }
+    expect(find.byKey(const Key('group-row-CH3')), findsOneWidget);
+    expect(find.textContaining('Dari gugus: '), findsOneWidget);
+    await tester.tap(find.byKey(const Key('mw-from-groups')));
+    await tester.pump();
+
+    await tester.enterText(find.byKey(const Key('edit-psat_pa')), '100');
+    await tester.enterText(find.byKey(const Key('edit-src-psat_pa')), 'Uji lab');
+    await tester.enterText(find.byKey(const Key('edit-odor_threshold_g_m3')), '0,001');
+    await tester.pump();
+
+    await _revealInEditor(tester, find.byKey(const Key('edit-add-family')));
+    await tester.tap(find.byKey(const Key('edit-add-family')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('W · Woody').last);
+    await tester.pumpAndSettle();
+
+    await _revealInEditor(tester, find.text('Tambahkan bahan'));
+    await tester.tap(find.text('Tambahkan bahan'));
+    await tester.pumpAndSettle();
+    expect(backend.createdMaterials, isEmpty);
+    // The page is a lazy list: bring each field back before reading its error.
+    await _revealInEditor(tester, find.byKey(const Key('new-name')));
+    expect(find.text('Nama sudah ada di katalog'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('new-name')), 'Alkohol Uji');
+    await _revealInEditor(tester, find.byKey(const Key('edit-src-odor_threshold_g_m3')));
+    expect(find.text('Nilai baru harus diberi sumber'), findsOneWidget); // threshold without source
+    await tester.enterText(find.byKey(const Key('edit-src-odor_threshold_g_m3')), 'Uji panel');
+    await _revealInEditor(tester, find.text('Tambahkan bahan'));
+    await tester.tap(find.text('Tambahkan bahan'));
+    await tester.pumpAndSettle();
+
+    expect(backend.createdMaterials, hasLength(1));
+    final body = backend.createdMaterials.single;
+    expect(body['name'], 'Alkohol Uji');
+    expect(body['unifac_groups'], {'CH3': 1, 'OH': 1});
+    expect(body['mw'], closeTo(32.042, 1e-9));
+    expect(body['psat_pa'], 100);
+    expect(body['odor_threshold_g_m3'], 0.001);
+    expect(body['abc_profile'], {'W': 10});
+    expect(body['is_solvent'], isFalse);
+    final sources = body['sources'] as Map;
+    expect(sources['mw'], 'Dihitung dari gugus UNIFAC');
+    expect(sources['psat_pa'], 'Uji lab');
+    expect(sources['odor_threshold_g_m3'], 'Uji panel');
+    expect(sources['abc_profile'], startsWith('Penilaian awal oleh'));
+
+    expect(find.text('Bahan Alkohol Uji ditambahkan'), findsOneWidget);
+    expect(controller.materials.any((m) => m.name == 'Alkohol Uji'), isTrue);
+  });
+
   testWidgets('edit material: leaving with unsaved changes asks first', (tester) async {
     final (backend, _) = await _pumpShell(tester, const Size(1280, 1500));
     await tester.tap(find.text('Katalog').last);
@@ -373,8 +439,13 @@ Future<void> _revealInEditor(WidgetTester tester, Finder f) async {
   final list = find
       .descendant(of: find.byType(MaterialEditPage), matching: find.byType(Scrollable))
       .first;
-  if (f.evaluate().isEmpty) {
-    await tester.scrollUntilVisible(f, 300, scrollable: list, maxScrolls: 30);
+  for (final delta in const [300.0, -300.0]) {
+    if (f.evaluate().isNotEmpty) break;
+    try {
+      await tester.scrollUntilVisible(f, delta, scrollable: list, maxScrolls: 30);
+    } on StateError {
+      // not in this direction
+    }
   }
   await tester.ensureVisible(f);
   await tester.pumpAndSettle();

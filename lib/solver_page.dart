@@ -11,6 +11,7 @@ import 'package:askreatif_app/formulation_engine.dart';
 import 'package:askreatif_app/ml_data_layer.dart';
 import 'package:askreatif_app/psycho_odor.dart';
 import 'package:askreatif_app/unifac_decomposed.dart';
+import 'package:askreatif_app/welcome_page.dart';
 import 'package:askreatif_app/abc_compound_picker.dart';
 import 'package:askreatif_app/abc_headspace_card.dart';
 import 'package:askreatif_app/abc_profiles.dart';
@@ -111,6 +112,17 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
         backgroundColor: AppTheme.green800,
       ),
     );
+  }
+
+  /// Back to the welcome page. Older builds replaced the welcome page with
+  /// the calculator, so fall back to opening it when there is nothing to pop.
+  void _goBack() {
+    final nav = Navigator.of(context);
+    if (nav.canPop()) {
+      nav.pop();
+    } else {
+      nav.pushReplacement(MaterialPageRoute(builder: (_) => const WelcomePage()));
+    }
   }
 
   void _onCatalogChanged() {
@@ -463,6 +475,12 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
         padding: EdgeInsets.symmetric(horizontal: 24),
         child: Row(
           children: [
+            IconButton(
+              tooltip: 'Kembali ke beranda',
+              onPressed: _goBack,
+              icon: Icon(Icons.arrow_back, color: AppTheme.textSecondary, size: 20),
+            ),
+            SizedBox(width: 4),
             // Logo
             Container(
               width: 32,

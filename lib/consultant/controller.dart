@@ -107,6 +107,14 @@ class ConsultantController extends ChangeNotifier {
     return updated;
   }
 
+  /// Adds a new material and keeps [materials] sorted by name.
+  Future<Ingredient> createMaterial(Map<String, dynamic> body) async {
+    final created = await _client.createMaterial(body);
+    materials = [...materials, created]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    notifyListeners();
+    return created;
+  }
+
   @override
   void dispose() {
     _client.close();

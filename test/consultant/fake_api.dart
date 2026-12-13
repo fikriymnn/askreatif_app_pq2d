@@ -11,6 +11,7 @@ class FakeBackend {
   final orders = <Map<String, dynamic>>[];
   final formulations = <Map<String, dynamic>>[];
   final materialPatches = <Map<String, dynamic>>[];
+  final createdMaterials = <Map<String, dynamic>>[];
 
   static const families = [
     {'code': 'C', 'name': 'Citrus', 'description': 'Segar jeruk', 'source': 'PerfumersWorld ABC'},
@@ -132,6 +133,22 @@ class FakeBackend {
           headers: {'content-type': 'application/json; charset=utf-8'},
         );
     final now = DateTime(2026, 12, 11).toIso8601String();
+    if (req.method == 'GET' && path == '/unifac/groups') {
+      return ok([
+        {'name': 'CH3', 'main_group': 'CH2', 'r': 0.9011, 'q': 0.848, 'mw': 15.035},
+        {'name': 'CH2', 'main_group': 'CH2', 'r': 0.6744, 'q': 0.54, 'mw': 14.027},
+        {'name': 'OH', 'main_group': 'OH', 'r': 1.0, 'q': 1.2, 'mw': 17.007},
+        {'name': 'CH2COO', 'main_group': 'CCOO', 'r': 1.6764, 'q': 1.42, 'mw': 58.036},
+      ]);
+    }
+    if (req.method == 'POST' && path == '/materials') {
+      final m = Map<String, dynamic>.from(body as Map);
+      createdMaterials.add(Map<String, dynamic>.from(m));
+      m['id'] = 100 + createdMaterials.length;
+      m.putIfAbsent('sources', () => <String, dynamic>{});
+      materials.add(m);
+      return ok(m, 201);
+    }
     if (req.method == 'PATCH' && path.startsWith('/materials/')) {
       final id = int.parse(path.split('/').last);
       final m = materials.firstWhere((x) => x['id'] == id);

@@ -56,6 +56,27 @@ def interaction(m: str, n: str) -> float:
 Groups = Mapping[str, int]
 
 
+_ATOMIC_MASS = {"C": 12.011, "H": 1.008, "O": 15.999, "N": 14.007, "S": 32.06,
+                "Cl": 35.45, "Br": 79.904, "F": 18.998, "I": 126.904, "Si": 28.085, "P": 30.974}
+
+
+def group_catalogue() -> list[dict]:
+    """Every subgroup name the database accepts, with R, Q and its molar mass."""
+    out = []
+    for sid, sg in sorted(UFSG.items()):
+        name = next((k for k, v in _EXPLICIT_SUBGROUP_IDS.items() if v == sid), sg.group)
+        try:
+            if subgroup_id(name) != sid:
+                continue
+        except UnknownGroupError:
+            continue  # ambiguous name in thermo, not addressable
+        atoms = dict(sg.atoms or {})
+        mw = sum(_ATOMIC_MASS[a] * n for a, n in atoms.items()) if atoms and all(a in _ATOMIC_MASS for a in atoms) else None
+        out.append({"name": name, "subgroup_id": sid, "main_group": sg.main_group, "main_group_id": sg.main_group_id,
+                    "r": sg.R, "q": sg.Q, "atoms": atoms, "mw": round(mw, 3) if mw is not None else None})
+    return out
+
+
 def validate_groups(groups: Groups) -> None:
     for g in groups:
         subgroup_id(g)

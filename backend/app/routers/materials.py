@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from ..db import get_session
 from ..engine.headspace import LETTERS, family_share
+from ..engine.unifac import group_catalogue
 
 # Columns that are NOT NULL in the table: a PATCH may change them, not clear them.
 REQUIRED_FIELDS = ("mw", "psat_pa", "odor_threshold_g_m3", "unifac_groups", "is_solvent", "in_stock", "verified")
@@ -16,6 +17,12 @@ router = APIRouter(tags=["materials"])
 @router.get("/abc-families", response_model=list[AbcFamilyOut])
 def list_families(db: Session = Depends(get_session)):
     return db.scalars(select(AbcFamily).order_by(AbcFamily.code)).all()
+
+
+@router.get("/unifac/groups")
+def unifac_groups() -> list[dict]:
+    """UNIFAC subgroups a material may use (original UNIFAC, Hansen 1991 via thermo)."""
+    return group_catalogue()
 
 
 @router.get("/materials", response_model=list[MaterialOut])

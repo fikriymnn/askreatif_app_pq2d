@@ -77,7 +77,10 @@ class _CatalogPageState extends State<CatalogPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  TextField(
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
                     controller: _search,
                     onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
@@ -97,6 +100,11 @@ class _CatalogPageState extends State<CatalogPage> {
                               onPressed: () => setState(_search.clear),
                             ),
                     ),
+                  ),
+                      ),
+                      const SizedBox(width: 8),
+                      _AddMaterialButton(wide: wide),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   SizedBox(
@@ -395,6 +403,37 @@ class _Prop extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Opens the form for a new material; reports when it was added.
+class _AddMaterialButton extends StatelessWidget {
+  const _AddMaterialButton({required this.wide});
+
+  final bool wide;
+
+  Future<void> _add(BuildContext context) async {
+    final created = await openMaterialCreator(context);
+    if (created != null && context.mounted) showInfo(context, 'Bahan ${created.name} ditambahkan');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (wide) {
+      return FilledButton.icon(
+        key: const Key('catalog-add'),
+        onPressed: () => _add(context),
+        icon: const Icon(Icons.add),
+        label: const Text('Tambah bahan'),
+        style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
+      );
+    }
+    return IconButton.filled(
+      key: const Key('catalog-add'),
+      tooltip: 'Tambah bahan',
+      onPressed: () => _add(context),
+      icon: const Icon(Icons.add),
     );
   }
 }

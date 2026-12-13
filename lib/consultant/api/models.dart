@@ -256,6 +256,27 @@ class SolventPart {
 }
 
 /// Body of POST /calc/solve and POST /formulations.
+/// A UNIFAC subgroup a material may use (GET /unifac/groups).
+class UnifacGroup {
+  const UnifacGroup({required this.name, required this.mainGroup, required this.r, required this.q, this.mw});
+
+  final String name;
+  final String mainGroup;
+  final double r;
+  final double q;
+
+  /// Molar mass of the group, g/mol (null when its atoms are unusual).
+  final double? mw;
+
+  factory UnifacGroup.fromJson(Map<String, dynamic> j) => UnifacGroup(
+        name: j['name'] as String,
+        mainGroup: j['main_group'] as String,
+        r: _d(j['r']),
+        q: _d(j['q']),
+        mw: _dn(j['mw']),
+      );
+}
+
 class SolveRequest {
   const SolveRequest({
     required this.fragranceIds,
