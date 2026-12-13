@@ -277,6 +277,128 @@ class UnifacGroup {
       );
 }
 
+// ── Recommendations (POST /calc/recommend) ─────────────────────────────
+
+class CandidateCheck {
+  const CandidateCheck({required this.ovBalance, required this.converged, this.stuck = const [], this.improves = false});
+
+  final double ovBalance;
+  final bool converged;
+  final List<String> stuck;
+  final bool improves;
+
+  factory CandidateCheck.fromJson(Map<String, dynamic> j) => CandidateCheck(
+        ovBalance: _d(j['ov_balance']),
+        converged: j['converged'] as bool,
+        stuck: (j['stuck'] as List? ?? const []).cast<String>(),
+        improves: j['improves'] as bool? ?? false,
+      );
+}
+
+class Candidate {
+  const Candidate({
+    required this.materialId,
+    required this.name,
+    required this.role,
+    required this.reason,
+    this.abcProfile = const {},
+    this.similarity = 0,
+    this.inStock = true,
+    this.partnerId,
+    this.partnerName,
+    this.check,
+  });
+
+  final int materialId;
+  final String name;
+  final String role;
+  final String reason;
+  final Map<String, double> abcProfile;
+  final double similarity;
+  final bool inStock;
+
+  /// Second material when a pair from two families is proposed.
+  final int? partnerId;
+  final String? partnerName;
+
+  /// The formula solved again with this swap (null when not checked).
+  final CandidateCheck? check;
+
+  String get label => partnerName == null ? name : '$name + $partnerName';
+
+  factory Candidate.fromJson(Map<String, dynamic> j) => Candidate(
+        materialId: j['material_id'] as int,
+        name: j['name'] as String,
+        role: j['role'] as String,
+        reason: j['reason'] as String,
+        abcProfile: _shares(j['abc_profile']),
+        similarity: _d(j['similarity']),
+        inStock: j['in_stock'] as bool? ?? true,
+        partnerId: j['partner_id'] as int?,
+        partnerName: j['partner_name'] as String?,
+        check: j['check'] == null ? null : CandidateCheck.fromJson(_m(j['check'])),
+      );
+}
+
+class MaterialAdvice {
+  const MaterialAdvice({required this.materialId, required this.name, required this.status, required this.message, this.candidates = const []});
+
+  final int materialId;
+  final String name;
+
+  /// ok | too_weak | too_strong | off_brief
+  final String status;
+  final String message;
+  final List<Candidate> candidates;
+
+  bool get isOk => status == 'ok';
+
+  factory MaterialAdvice.fromJson(Map<String, dynamic> j) => MaterialAdvice(
+        materialId: j['material_id'] as int,
+        name: j['name'] as String,
+        status: j['status'] as String,
+        message: j['message'] as String,
+        candidates: _list(j['candidates']).map(Candidate.fromJson).toList(),
+      );
+}
+
+class AdditionSuggestion {
+  const AdditionSuggestion({required this.kind, required this.message, this.family, this.role, this.candidates = const []});
+
+  /// family | role
+  final String kind;
+  final String? family;
+  final String? role;
+  final String message;
+  final List<Candidate> candidates;
+
+  factory AdditionSuggestion.fromJson(Map<String, dynamic> j) => AdditionSuggestion(
+        kind: j['kind'] as String,
+        family: j['family'] as String?,
+        role: j['role'] as String?,
+        message: j['message'] as String,
+        candidates: _list(j['candidates']).map(Candidate.fromJson).toList(),
+      );
+}
+
+class RecommendResult {
+  const RecommendResult({required this.ovBalance, required this.converged, this.materials = const [], this.additions = const []});
+
+  final double ovBalance;
+  final bool converged;
+  final List<MaterialAdvice> materials;
+  final List<AdditionSuggestion> additions;
+
+  bool get allGood => materials.every((m) => m.isOk) && additions.isEmpty;
+
+  factory RecommendResult.fromJson(Map<String, dynamic> j) => RecommendResult(
+        ovBalance: _d(j['ov_balance']),
+        converged: j['converged'] as bool,
+        materials: _list(j['materials']).map(MaterialAdvice.fromJson).toList(),
+        additions: _list(j['additions']).map(AdditionSuggestion.fromJson).toList(),
+      );
+}
+
 class SolveRequest {
   const SolveRequest({
     required this.fragranceIds,

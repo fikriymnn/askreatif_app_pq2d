@@ -43,7 +43,24 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
   final List<String> selectedCompounds = [];
   static const int maxCalculatorCompounds = 12;
 
+  /// Solvent mole fraction for the PTD mode (slider). In concentration mode
+  /// the solver finds it; the value actually used is [_lastTsf].
   double totalSolventFraction = 0.3;
+
+  /// true: product concentration in mass % (same as consultant mode);
+  /// false: solvent mole fraction, as in the Perfumery Ternary Diagram papers.
+  bool _useConcentration = true;
+  double concentrationPct = 18;
+
+  /// Role weights top 2 : heart 1 : base 1 (backend default); off = equal OV (classic PTP).
+  bool _useRoleWeights = true;
+
+  /// Solvent mole fraction of the last result.
+  double _lastTsf = 0.3;
+
+  /// Last result, saved to the history only when "Simpan formula" is pressed.
+  FormulaRecord? _pendingRecord;
+  bool _recordSaved = false;
   double ethanolRatio = 0.4;
   double waterRatio = 0.6;
 
@@ -94,7 +111,9 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
     );
     _batchController = TextEditingController(text: '100');
     CompoundCatalog.instance.status.addListener(_onCatalogChanged);
-    _refreshCatalog();
+    // Only the copy saved on this device; the server is asked when the
+    // refresh button is pressed.
+    CompoundCatalog.instance.loadCache();
   }
 
   /// Server catalogue → this device. Quietly keeps the current data offline.
@@ -123,6 +142,17 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
     } else {
       nav.pushReplacement(MaterialPageRoute(builder: (_) => const WelcomePage()));
     }
+  }
+
+  /// Adds the last result to the formula history (only on request).
+  void _saveFormula() {
+    final r = _pendingRecord;
+    if (r == null || _recordSaved) return;
+    FormulaHistoryStore.instance.add(r);
+    setState(() => _recordSaved = true);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Formula disimpan ke riwayat.'), backgroundColor: AppTheme.green800),
+    );
   }
 
   void _onCatalogChanged() {
@@ -205,22 +235,44 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
       solventRatios = [1.0];
     }
 
-    // Heavy UNIFAC iteration runs in a background isolate (inline on web).
-    final OvSolverResult solved = await compute(
-      solveOvBalance,
-      OvSolverInput(
-        fragrances: selectedList,
-        solvents: solvents,
-        solventRatios: solventRatios,
-        totalSolventFraction: totalSolventFraction,
-      ),
-    );
+    // Same solver as the backend (solver v2). Heavy UNIFAC iteration runs in a
+    // background isolate (inline on web).
+    final List<double> weights =
+        _useRoleWeights ? defaultWeightsFor(selectedList) : List.filled(selectedList.length, 1.0);
+    final OvSolverResult solved;
+    final double tsf;
+    if (_useConcentration) {
+      final res = await compute(
+        solveAtConcentration,
+        ConcentrationSolveInput(
+          fragrances: selectedList,
+          solvents: solvents,
+          solventRatios: solventRatios,
+          concentrationPct: concentrationPct,
+          weights: weights,
+        ),
+      );
+      solved = res.result;
+      tsf = res.totalSolventFraction;
+    } else {
+      tsf = totalSolventFraction;
+      solved = await compute(
+        solveOvBalance,
+        OvSolverInput(
+          fragrances: selectedList,
+          solvents: solvents,
+          solventRatios: solventRatios,
+          totalSolventFraction: tsf,
+          weights: weights,
+        ),
+      );
+    }
     if (!mounted) return;
     final List<double> optimizedFractions = solved.fractions;
 
     List<double> totalFractions = [
       ...optimizedFractions,
-      ...solventRatios.map((ratio) => ratio * totalSolventFraction),
+      ...solventRatios.map((ratio) => ratio * tsf),
     ];
     List<Compound> totalCompounds = [...selectedList, ...solvents];
     List<double> gammas = activityCoefficients(
@@ -247,8 +299,17 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
     }
     for (int i = 0; i < solvents.length; i++) {
       newResult +=
-          "${solvents[i].name}: ${(solventRatios[i] * totalSolventFraction).toStringAsFixed(4)}\n";
+          "${solvents[i].name}: ${(solventRatios[i] * tsf).toStringAsFixed(4)}\n";
     }
+    newResult += "\n=== TARGET ===\n";
+    newResult += _useConcentration
+        ? "Konsentrasi: ${concentrationPctOf(optimizedFractions, tsf, selectedList, solventRatios, solvents).toStringAsFixed(1)} % massa\n"
+        : "Mode PTD (fraksi mol pelarut)\n";
+    newResult += "Fraksi mol pelarut: ${tsf.toStringAsFixed(4)}\n";
+    for (int i = 0; i < selectedList.length; i++) {
+      newResult += "${selectedList[i].name}: ${_useRoleWeights ? roleForPsat(selectedList[i].psat) : 'sama'} · bobot ${weights[i].toStringAsFixed(0)}\n";
+    }
+    newResult += solved.converged ? "Konvergen\n" : "Belum konvergen (S ${solved.score.toStringAsFixed(2)})\n";
     newResult += "\n=== ACTIVITY COEFFICIENTS ===\n";
     for (int i = 0; i < selectedList.length; i++) {
       newResult += "${selectedList[i].name}: ${gammas[i].toStringAsFixed(4)}\n";
@@ -265,7 +326,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
       for (int i = 0; i < solvents.length; i++)
         solventOdorValue(
           solvent: solvents[i],
-          fraction: solventRatios[i] * totalSolventFraction,
+          fraction: solventRatios[i] * tsf,
           fragrances: selectedList,
           fragranceFractions: optimizedFractions,
         ),
@@ -303,7 +364,8 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
     //       "${d.gamma.toStringAsFixed(4).padLeft(9)}\n";
     // }
 
-    final double finalScore = ovBalance(ov);
+    // Balance of OV_i / w_i: 0 means every material hits its target.
+    final double finalScore = ovBalance([for (int i = 0; i < ov.length; i++) ov[i] / weights[i]]);
 
     if (finalScore > 2.0) {
       newResult +=
@@ -340,7 +402,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
         gammaFn:
             (xt) => activityCoefficients(
               [...selectedList, ...solvents],
-              [...xt, ...solventRatios.map((r) => r * totalSolventFraction)],
+              [...xt, ...solventRatios.map((r) => r * tsf)],
             ).sublist(0, selectedList.length),
       );
 
@@ -381,7 +443,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
         fragranceFractions: optimizedFractions,
         solventComps: solvents,
         solventRatios: solventRatios,
-        totalSolventFraction: totalSolventFraction,
+        totalSolventFraction: tsf,
         batchGram: batchMassGram,
       );
 
@@ -408,14 +470,17 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
           ov
               .map((v) => (v <= 0 || v.isNaN || v.isInfinite) ? 1e-30 : v)
               .toList();
-      final double ovBal = ovBalance(ovSafeForStore);
+      final double ovBal = ovBalance([for (int i = 0; i < ovSafeForStore.length; i++) ovSafeForStore[i] / weights[i]]);
 
-      FormulaHistoryStore.instance.add(
+      // Kept until the user presses "Simpan formula".
+      _lastTsf = tsf;
+      _recordSaved = false;
+      _pendingRecord = (
         FormulaRecord(
           id: DateTime.now().millisecondsSinceEpoch.toString(),
           createdAt: DateTime.now(),
           solventSystem: solventNames[selectedSolvent]!,
-          totalSolventFraction: totalSolventFraction,
+          totalSolventFraction: tsf,
           compoundNames: selectedList.map((c) => c.name).toList(),
           moleFractions: optimizedFractions,
           activityCoefficients: gammas.sublist(0, selectedList.length),
@@ -426,7 +491,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
           accordBalance: accordBalance(selectedList, optimizedFractions),
           projectedLongevityHours: longevity,
           ovBalance: ovBal,
-        ),
+        )
       );
       progressValue = 1.0;
       _lastClimateReports = climateReports;
@@ -437,7 +502,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
       fragranceFractions: optimizedFractions,
       solventComps: solvents,
       solventRatios: solventRatios,
-      totalSolventFraction: totalSolventFraction,
+      totalSolventFraction: tsf,
       batchGram: batchMassGram,
     );
   }
@@ -711,6 +776,66 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
                         ],
 
                         Text(
+                          'Takaran pelarut',
+                          style: TextStyle(color: AppTheme.textSecondary, fontSize: 11, letterSpacing: 0.5),
+                        ),
+                        SizedBox(height: 6),
+                        SegmentedButton<bool>(
+                          segments: [
+                            ButtonSegment(value: true, label: Text('% massa', style: TextStyle(fontSize: 11))),
+                            ButtonSegment(value: false, label: Text('Fraksi mol (PTD)', style: TextStyle(fontSize: 11))),
+                          ],
+                          selected: {_useConcentration},
+                          showSelectedIcon: false,
+                          style: SegmentedButton.styleFrom(
+                            foregroundColor: AppTheme.textSecondary,
+                            selectedForegroundColor: AppTheme.textPrimary,
+                            selectedBackgroundColor: AppTheme.green900,
+                            side: BorderSide(color: AppTheme.border),
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          onSelectionChanged: (v) => setState(() => _useConcentration = v.first),
+                        ),
+                        SizedBox(height: 10),
+                        if (_useConcentration) ...[
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'Konsentrasi bahan wangi di produk',
+                                  style: TextStyle(color: AppTheme.textSecondary, fontSize: 11),
+                                ),
+                              ),
+                              Text(
+                                '${concentrationPct.toStringAsFixed(0)} %',
+                                style: TextStyle(color: AppTheme.green200, fontSize: 12, fontFamily: 'Courier'),
+                              ),
+                            ],
+                          ),
+                          SliderTheme(
+                            data: SliderThemeData(
+                              trackHeight: 2,
+                              activeTrackColor: AppTheme.green600,
+                              inactiveTrackColor: AppTheme.border,
+                              thumbColor: AppTheme.green600,
+                              thumbShape: RoundSliderThumbShape(enabledThumbRadius: 6),
+                            ),
+                            child: Slider(
+                              value: concentrationPct,
+                              min: 3,
+                              max: 40,
+                              divisions: 37,
+                              label: '${concentrationPct.toStringAsFixed(0)} %',
+                              onChanged: (v) => setState(() => concentrationPct = v),
+                            ),
+                          ),
+                          Text(
+                            'EDC 3–5 · EDT 5–15 · EDP 15–20 · Parfum 20–40 (% massa)',
+                            style: TextStyle(color: AppTheme.textMuted, fontSize: 10),
+                          ),
+                        ],
+                        if (!_useConcentration) ...[
+                        Text(
                           'Total Solvent Fraction',
                           style: TextStyle(
                             color: AppTheme.textSecondary,
@@ -773,6 +898,40 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
                               ),
                             ),
                           ],
+                        ),
+                        ],
+                      ],
+                    ),
+                  ),
+
+                  SizedBox(height: 12),
+                  Container(
+                    padding: EdgeInsets.fromLTRB(14, 4, 4, 4),
+                    decoration: BoxDecoration(
+                      color: AppTheme.bgCard,
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(color: AppTheme.border),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Bobot peran 2 : 1 : 1', style: TextStyle(color: AppTheme.textPrimary, fontSize: 12)),
+                              Text(
+                                _useRoleWeights
+                                    ? 'Top dibuat 2× lebih tercium (sama dengan mode konsultan)'
+                                    : 'Semua OV sama (PTP klasik)',
+                                style: TextStyle(color: AppTheme.textMuted, fontSize: 10),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Switch(
+                          value: _useRoleWeights,
+                          activeThumbColor: AppTheme.green400,
+                          onChanged: (v) => setState(() => _useRoleWeights = v),
                         ),
                       ],
                     ),
@@ -1049,7 +1208,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
                             [
                               ...x,
                               ..._lastSolventRatios.map(
-                                (r) => r * totalSolventFraction,
+                                (r) => r * _lastTsf,
                               ),
                             ],
                           ).sublist(0, _lastSelectedList.length),
@@ -1159,6 +1318,18 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
                 fontSize: 20,
               ),
             ),
+            Spacer(),
+            if (_pendingRecord != null)
+              OutlinedButton.icon(
+                onPressed: _recordSaved ? null : _saveFormula,
+                icon: Icon(_recordSaved ? Icons.check : Icons.bookmark_add_outlined, size: 16),
+                label: Text(_recordSaved ? 'Tersimpan' : 'Simpan formula'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppTheme.green200,
+                  disabledForegroundColor: AppTheme.textMuted,
+                  side: BorderSide(color: _recordSaved ? AppTheme.border : AppTheme.green800),
+                ),
+              ),
           ],
         ),
         SizedBox(height: 16),
@@ -1257,7 +1428,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
                         fragranceFractions: _lastFractions,
                         solventComps: _lastSolvents,
                         solventRatios: _lastSolventRatios,
-                        totalSolventFraction: totalSolventFraction,
+                        totalSolventFraction: _lastTsf,
                         batchGram: batchMassGram,
                       );
                     });

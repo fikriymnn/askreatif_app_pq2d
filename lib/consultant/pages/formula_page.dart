@@ -117,7 +117,57 @@ class _FormulaPageState extends State<FormulaPage> {
   void _changed(VoidCallback fn) => setState(() {
         fn();
         _saved = null;
+        _rec = null; // advice was for the old inputs
       });
+
+  // Recommendations: only when the consultant presses "Cari rekomendasi".
+  RecommendResult? _rec;
+  bool _recLoading = false;
+  String? _recError;
+
+  Future<void> _recommend() async {
+    final req = _request;
+    if (req == null) return;
+    setState(() {
+      _recLoading = true;
+      _recError = null;
+    });
+    try {
+      final r = await ConsultantScope.read(context).api.recommend(
+            req,
+            targetFamilies: widget.session?.suggestedFamilies ?? const [],
+          );
+      if (mounted) setState(() => _rec = r);
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _recError = e.message);
+    } finally {
+      if (mounted) setState(() => _recLoading = false);
+    }
+  }
+
+  /// Puts [c] (and its partner) in place of [oldId]; recompute stays manual.
+  void _swap(int oldId, Candidate c) {
+    final name = ConsultantScope.read(context).materialById[oldId]?.name ?? 'Bahan';
+    _changed(() {
+      final at = _ids.indexOf(oldId);
+      _ids.remove(oldId);
+      _roles.remove(oldId);
+      _materialWeights.remove(oldId);
+      for (final id in [c.materialId, ?c.partnerId]) {
+        if (!_ids.contains(id)) _ids.insert(at < 0 ? _ids.length : math.min(at, _ids.length), id);
+      }
+    });
+    showInfo(context, '$name diganti ${c.label}. Tekan “Hitung ulang” untuk melihat hasilnya.');
+  }
+
+  void _add(Candidate c) {
+    _changed(() {
+      for (final id in [c.materialId, ?c.partnerId]) {
+        if (!_ids.contains(id)) _ids.add(id);
+      }
+    });
+    showInfo(context, '${c.label} ditambahkan. Tekan “Hitung ulang” untuk melihat hasilnya.');
+  }
 
   /// Change a target from the results, then recompute right away.
   void _adjust(VoidCallback fn) {
@@ -550,6 +600,8 @@ class _ResultsPane extends StatelessWidget {
         if (r.headspaceAbc.isNotEmpty) ...[const SizedBox(height: 12), _HeadspaceAbc(result: r)],
         const SizedBox(height: 12),
         _QuickAdjust(state: s),
+        const SizedBox(height: 12),
+        _Recommendations(state: s),
         if (r.dryDown.isNotEmpty) ...[const SizedBox(height: 12), _DryDown(result: r)],
         const SizedBox(height: 16),
         Wrap(
@@ -920,6 +972,189 @@ class _QuickAdjust extends StatelessWidget {
               ],
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Which materials miss their target and what could replace them; also
+/// families the brief asks for that are missing, and empty roles.
+/// Runs only when the button is pressed (it solves several swaps).
+class _Recommendations extends StatelessWidget {
+  const _Recommendations({required this.state});
+
+  final _FormulaPageState state;
+
+  static const _statusLabel = {
+    'too_weak': 'Terlalu lemah',
+    'too_strong': 'Terlalu kuat',
+    'off_brief': 'Di luar brief',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final s = state;
+    final rec = s._rec;
+    final brief = s.widget.session?.suggestedFamilies ?? const <String>[];
+    return SectionCard(
+      title: 'Rekomendasi bahan',
+      subtitle: brief.isEmpty
+          ? 'Cari bahan yang tidak bisa mencapai targetnya dan calon penggantinya dari katalog.'
+          : 'Dicek terhadap target dan famili brief (${brief.join(', ')}).',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FilledButton.tonalIcon(
+              onPressed: s._recLoading || s._computing ? null : s._recommend,
+              icon: s._recLoading
+                  ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.lightbulb_outline),
+              label: Text(s._recLoading
+                  ? 'Mencoba calon pengganti…'
+                  : (rec == null ? 'Cari rekomendasi' : 'Cari ulang')),
+            ),
+          ),
+          if (s._recError != null) ...[
+            const SizedBox(height: 8),
+            Text(s._recError!, style: const TextStyle(color: Color(0xFFE57373))),
+          ],
+          if (rec != null) ...[
+            const SizedBox(height: 12),
+            if (rec.allGood)
+              const Text('Semua bahan sudah bisa mencapai targetnya dan sesuai brief.',
+                  style: TextStyle(color: AppTheme.green200)),
+            for (final a in rec.materials.where((a) => !a.isOk)) ...[
+              _AdviceHeader(title: a.name, chip: _statusLabel[a.status] ?? a.status, message: a.message),
+              if (a.candidates.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 12),
+                  child: Text('Belum ada calon yang cocok di katalog.', style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+                ),
+              for (final c in a.candidates)
+                _CandidateRow(
+                  candidate: c,
+                  current: rec.ovBalance,
+                  action: 'Ganti',
+                  onPressed: () => s._swap(a.materialId, c),
+                ),
+              const SizedBox(height: 8),
+            ],
+            for (final add in rec.additions) ...[
+              _AdviceHeader(
+                title: add.kind == 'family'
+                    ? 'Famili ${add.family}'
+                    : 'Peran ${add.role}',
+                chip: 'Kurang',
+                message: add.message,
+              ),
+              for (final c in add.candidates)
+                _CandidateRow(candidate: c, current: null, action: 'Tambah', onPressed: () => s._add(c)),
+              const SizedBox(height: 8),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _AdviceHeader extends StatelessWidget {
+  const _AdviceHeader({required this.title, required this.chip, required this.message});
+
+  final String title;
+  final String chip;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Flexible(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15))),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFB74D).withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(chip, style: const TextStyle(color: Color(0xFFFFB74D), fontSize: 11)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(message, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12, height: 1.35)),
+        ],
+      ),
+    );
+  }
+}
+
+class _CandidateRow extends StatelessWidget {
+  const _CandidateRow({required this.candidate, required this.current, required this.action, required this.onPressed});
+
+  final Candidate candidate;
+
+  /// Current balance; null for additions (not checked).
+  final double? current;
+  final String action;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = candidate;
+    final check = c.check;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+      decoration: BoxDecoration(
+        color: AppTheme.bgSurface,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: check?.improves == true ? AppTheme.green800 : AppTheme.border),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    for (final e in (c.abcProfile.entries.toList()..sort((a, b) => b.value.compareTo(a.value))).take(2)) ...[
+                      FamilyBadge(code: e.key, name: null),
+                      const SizedBox(width: 4),
+                    ],
+                    const SizedBox(width: 4),
+                    Flexible(child: Text(c.label, style: const TextStyle(fontWeight: FontWeight.w600))),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(c.reason, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12, height: 1.3)),
+                if (check != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    'Setelah ditukar: S ${fmtNum(check.ovBalance)}'
+                    '${current == null ? '' : ' (sekarang ${fmtNum(current!)})'}'
+                    '${check.converged ? ' · konvergen' : ''}'
+                    '${check.stuck.isEmpty ? '' : ' · mentok: ${check.stuck.join(', ')}'}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: check.improves ? AppTheme.green200 : AppTheme.textMuted,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          OutlinedButton(onPressed: onPressed, child: Text(action)),
         ],
       ),
     );

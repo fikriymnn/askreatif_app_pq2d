@@ -387,3 +387,71 @@ class StatsOut(BaseModel):
     top_materials: list[MaterialRank]
     families_liked: list[CountItem]
     brief_terms: list[CountItem]
+
+
+# ------------------------------------------------------------------ recommendations (phase 5g)
+class RecommendRequest(SolveRequest):
+    target_families: list[str] = Field(
+        default_factory=list, description="ABC letters the brief asks for; enables off-brief checks and family gaps"
+    )
+    max_candidates: int = Field(default=3, ge=1, le=6)
+
+    @field_validator("target_families")
+    @classmethod
+    def _letters(cls, v: list[str]) -> list[str]:
+        out = []
+        for x in v:
+            letter = x.strip().upper()
+            if len(letter) != 1 or not ("A" <= letter <= "Z"):
+                raise ValueError(f"'{x}' is not an ABC letter A–Z")
+            if letter not in out:
+                out.append(letter)
+        return out
+
+
+class CandidateCheck(BaseModel):
+    """The formula solved again with the swap."""
+
+    ov_balance: float
+    converged: bool
+    warnings: list[str] = Field(default_factory=list)
+    stuck: list[str] = Field(default_factory=list, description="materials at the floor or the ceiling after the swap")
+    improves: bool = Field(default=False, description="ov_balance lower than the current formula's")
+
+
+class Candidate(BaseModel):
+    material_id: int
+    name: str
+    abc_profile: dict[str, float]
+    role: str
+    similarity: float = Field(description="cosine of ABC profiles (0–1)")
+    strength_ratio: float | None = Field(default=None, description="S_candidate / S_original, S = Psat·M/Thr")
+    in_stock: bool
+    score: float
+    reason: str
+    partner_id: int | None = Field(default=None, description="second material when a pair is proposed")
+    partner_name: str | None = None
+    check: CandidateCheck | None = None
+
+
+class MaterialAdvice(BaseModel):
+    material_id: int
+    name: str
+    status: str = Field(description="ok | too_weak | too_strong | off_brief")
+    message: str
+    candidates: list[Candidate]
+
+
+class Suggestion(BaseModel):
+    kind: str = Field(description="family | role")
+    family: str | None = None
+    role: str | None = None
+    message: str
+    candidates: list[Candidate]
+
+
+class RecommendResponse(BaseModel):
+    ov_balance: float
+    converged: bool
+    materials: list[MaterialAdvice]
+    additions: list[Suggestion]

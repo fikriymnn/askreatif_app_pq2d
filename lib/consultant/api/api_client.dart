@@ -145,6 +145,14 @@ class ApiClient {
   Future<Ingredient> updateMaterial(int id, Map<String, dynamic> changes) async =>
       Ingredient.fromJson(await _json('PATCH', '/materials/$id', changes));
 
+  /// Diagnosis + replacement candidates; solves several swaps, so it takes a few seconds.
+  Future<RecommendResult> recommend(SolveRequest req, {List<String> targetFamilies = const []}) async =>
+      RecommendResult.fromJson(await _json('POST', '/calc/recommend', {
+        ...req.toJson(),
+        'dry_down': false,
+        if (targetFamilies.isNotEmpty) 'target_families': targetFamilies,
+      }));
+
   Future<Ingredient> createMaterial(Map<String, dynamic> body) async =>
       Ingredient.fromJson(await _json('POST', '/materials', body));
 

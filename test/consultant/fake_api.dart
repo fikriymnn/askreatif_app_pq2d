@@ -51,6 +51,47 @@ class FakeBackend {
     material(4, 'Ethanol', null, 7270, solvent: true, density: 0.785),
   ];
 
+  /// Iso E Super stuck at its floor, Coumarin offered (checked) instead; no
+  /// base note, Coumarin offered as an addition.
+  Map<String, dynamic> recommendResult(Map<String, dynamic> body) {
+    final ids = (body['fragrance_ids'] as List).cast<int>();
+    final byId = {for (final m in materials) m['id'] as int: m};
+    Map<String, dynamic> cand(int id, String reason, {Map<String, dynamic>? check}) => {
+          'material_id': id,
+          'name': byId[id]!['name'],
+          'role': 'base',
+          'reason': reason,
+          'abc_profile': byId[id]!['abc_profile'],
+          'similarity': 0.8,
+          'in_stock': true,
+          'partner_id': null,
+          'partner_name': null,
+          'check': check,
+        };
+    return {
+      'ov_balance': 0.42,
+      'converged': false,
+      'materials': [
+        for (final id in ids)
+          {
+            'material_id': id,
+            'name': byId[id]!['name'],
+            'status': id == 3 ? 'too_strong' : 'ok',
+            'message': id == 3 ? 'Sudah di batas bawah tapi baunya masih di atas target.' : 'Sesuai target.',
+            'candidates': id == 3
+                ? [
+                    cand(5, 'Profil mirip (W), 10× lebih lemah.',
+                        check: {'ov_balance': 0.91, 'converged': true, 'warnings': [], 'stuck': [], 'improves': true}),
+                  ]
+                : [],
+          },
+      ],
+      'additions': [
+        {'kind': 'role', 'family': null, 'role': 'base', 'message': 'Belum ada base note.', 'candidates': [cand(5, 'Base, profil V/W.')]},
+      ],
+    };
+  }
+
   Map<String, dynamic> solveResult(Map<String, dynamic> body) {
     final ids = (body['fragrance_ids'] as List).cast<int>();
     final byId = {for (final m in materials) m['id'] as int: m};
@@ -188,6 +229,8 @@ class FakeBackend {
         return ok(c, 201);
       case ('POST', '/calc/solve'):
         return ok(solveResult(body as Map<String, dynamic>));
+      case ('POST', '/calc/recommend'):
+        return ok(recommendResult(body as Map<String, dynamic>));
       case ('POST', '/formulations'):
         final r = solveResult(body as Map<String, dynamic>);
         final f = {

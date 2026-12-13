@@ -242,8 +242,8 @@ void main() {
   });
 
   // Phone width with a tall viewport so the whole one-column page is built
-  // (the ABC headspace card made the results ~400 px longer).
-  for (final size in const [Size(390, 2600), Size(1280, 900)]) {
+  // (the ABC headspace and recommendation cards made the results longer).
+  for (final size in const [Size(390, 3400), Size(1280, 900)]) {
     testWidgets('formula: compute, recipe and save (${size.width.toInt()} px)', (tester) async {
       final backend = await _pumpFormula(tester, size);
       await tester.scrollUntilVisible(find.text('Belum dihitung'), 300, scrollable: find.byType(Scrollable).first);
@@ -321,6 +321,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(lastSolve(), isNot(contains('material_weights')));
     expect(lastSolve(), contains('"role_weights":{"top":2.0'));
+  });
+
+  testWidgets('formula: recommendations only on request; swap waits for recompute', (tester) async {
+    final backend = await _pumpFormula(tester, const Size(1280, 2400));
+    await tester.tap(find.text('Hitung komposisi'));
+    await tester.pumpAndSettle();
+    bool asked() => backend.requests.any((r) => r.url.path.endsWith('/calc/recommend'));
+    expect(asked(), isFalse); // never automatic
+    final solves = backend.requests.where((r) => r.url.path.endsWith('/calc/solve')).length;
+
+    await _reveal(tester, find.text('Cari rekomendasi'));
+    await tester.tap(find.text('Cari rekomendasi'));
+    await tester.pumpAndSettle();
+    expect(asked(), isTrue);
+    expect(find.text('Terlalu kuat'), findsOneWidget);
+    expect(find.textContaining('Setelah ditukar: S 0,91'), findsOneWidget);
+
+    await _reveal(tester, find.text('Ganti'));
+    await tester.tap(find.text('Ganti'));
+    await tester.pumpAndSettle();
+    // Not recomputed, not saved; old advice cleared.
+    expect(backend.requests.where((r) => r.url.path.endsWith('/calc/solve')).length, solves);
+    expect(backend.formulations, isEmpty);
+    expect(find.text('Terlalu kuat'), findsNothing);
+
+    await _reveal(tester, find.text('Hitung ulang'));
+    await tester.tap(find.text('Hitung ulang'));
+    await tester.pumpAndSettle();
+    final sent = backend.requests.lastWhere((r) => r.url.path.endsWith('/calc/solve')).body;
+    expect(sent, contains('"fragrance_ids":[1,2,5]'));
   });
 
   testWidgets('formula: role override is sent to the solver', (tester) async {

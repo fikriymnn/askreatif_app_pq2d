@@ -35,6 +35,7 @@ Full, interactive list at `/docs`.
 | | `GET /api/v1/materials?q=&family=&solvent=&in_stock=` | Material list / search (filters combine with AND) |
 | | `POST /api/v1/materials`, `PATCH /api/v1/materials/{id}` | Add / edit (UNIFAC groups and ABC family validated) |
 | Calculation | `POST /api/v1/calc/solve` | Preview a formulation (not saved) |
+| Calculation | `POST /api/v1/calc/recommend` | Diagnose materials and suggest replacements/additions (not saved) |
 | Customers | `GET/POST /api/v1/customers`, `GET/PATCH /api/v1/customers/{id}` | Customer records |
 | Consultations | `GET/POST /api/v1/consultations`, `GET /api/v1/consultations/{id}` | Brief in the customer's words, tags, suggested ABC families |
 | | `POST /api/v1/consultations/{id}/ratings` | Materials smelled: liked / score / note (whole session in one call) |
@@ -179,3 +180,20 @@ its UNIFAC groups, and exercise the API on a temporary SQLite database.
 
 - Flutter consultant client on this API (dynamic N materials)
 - b-caryophyllenol: identity (CAS) to confirm; no density/state yet
+
+### `POST /calc/recommend`
+
+Same body as `/calc/solve`, plus optional `target_families` (ABC letters from
+the brief) and `max_candidates` (1–6, default 3). Nothing is saved.
+
+- Each fragrance gets a status: `too_weak` (at its ceiling and still under
+  target), `too_strong` (at its floor and still over), `off_brief` (none of the
+  target families in its ABC profile) or `ok`.
+- Up to 3 flagged materials (balance problems first, worst first) get
+  candidates. Score = 0.55·profile cosine + 0.30·strength fit + 0.15·role
+  match (+0.05 in stock). When no single material is ≥ 0.7 similar, a pair from
+  two families is proposed.
+- The top 2 swaps per flagged material are solved again; `check.improves` is
+  true when the balance gets better.
+- `additions`: target families under 5 % of the headspace, and empty heart/base
+  roles. Takes a few seconds (several solves).

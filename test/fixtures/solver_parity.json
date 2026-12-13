@@ -1,0 +1,140 @@
+{
+ "note": "Generated from backend/app/engine/solver.py; Dart must reproduce these (test/solver_parity_test.dart).",
+ "cases": [
+  {
+   "name": "classic PTP, equal weights",
+   "fragrances": [
+    "Geraniol",
+    "Iso E Super",
+    "Ambroxan",
+    "Vanillin"
+   ],
+   "solvents": [
+    "Ethanol",
+    "Water"
+   ],
+   "solvent_ratios": [
+    0.4,
+    0.6
+   ],
+   "total_solvent_fraction": 0.3,
+   "concentration_pct": null,
+   "weights": null,
+   "expected": {
+    "fractions": [
+     0.32677852776594896,
+     0.04327205621621387,
+     0.01,
+     0.31994941601783716
+    ],
+    "solvent_fraction": 0.3,
+    "converged": false,
+    "score": 0.2386627846507956,
+    "gammas": [
+     1.2237175621783096,
+     3.01070712403036,
+     9.286347963455253,
+     1.5544678615657481
+    ],
+    "odor_values": [
+     2678.8627242863863,
+     3059.5434512730535,
+     3816.9552636168737,
+     2611.8269774902706
+    ]
+   }
+  },
+  {
+   "name": "EDP 15 %, weights 2:1:1",
+   "fragrances": [
+    "Limonene",
+    "a- ionone",
+    "Galaxolide"
+   ],
+   "solvents": [
+    "Ethanol"
+   ],
+   "solvent_ratios": [
+    1.0
+   ],
+   "total_solvent_fraction": null,
+   "concentration_pct": 15,
+   "weights": [
+    2.0,
+    1.0,
+    1.0
+   ],
+   "expected": {
+    "fractions": [
+     0.021534860005300853,
+     0.01881777991621686,
+     0.004709997321514897
+    ],
+    "solvent_fraction": 0.9549373627569674,
+    "converged": true,
+    "score": 0.0322424236769594,
+    "gammas": [
+     12.134951262077994,
+     6.781220107522527,
+     15.808507738561069
+    ],
+    "odor_values": [
+     1201.632383307345,
+     593.9334181754966,
+     626.965660925996
+    ]
+   }
+  },
+  {
+   "name": "EDP 18 %, ceiling case",
+   "fragrances": [
+    "Limonene",
+    "Linalool",
+    "Iso E Super",
+    "Vanillin",
+    "Galaxolide"
+   ],
+   "solvents": [
+    "Ethanol"
+   ],
+   "solvent_ratios": [
+    1.0
+   ],
+   "total_solvent_fraction": null,
+   "concentration_pct": 18,
+   "weights": [
+    2.0,
+    2.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "expected": {
+    "fractions": [
+     0.0042949720482494125,
+     0.025554488524698247,
+     0.0012186623885128102,
+     0.02864633407566722,
+     0.0012186623885128102
+    ],
+    "solvent_fraction": 0.9390668805743595,
+    "converged": false,
+    "score": 0.33481347704629716,
+    "gammas": [
+     14.379104884682912,
+     1.8232183259250743,
+     7.45424472488672,
+     0.7410075318430276,
+     19.794254497744433
+    ],
+    "odor_values": [
+     283.9773668545769,
+     241.59102607103284,
+     213.33771389324113,
+     111.47385206817302,
+     203.12097673614514
+    ]
+   }
+  }
+ ]
+}
