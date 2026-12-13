@@ -15,6 +15,7 @@ import 'package:askreatif_app/welcome_page.dart';
 import 'package:askreatif_app/abc_compound_picker.dart';
 import 'package:askreatif_app/abc_headspace_card.dart';
 import 'package:askreatif_app/abc_profiles.dart';
+import 'package:askreatif_app/engine/formula_advice.dart';
 import 'package:askreatif_app/engine/odor_value.dart';
 import 'package:askreatif_app/engine/ov_solver.dart';
 import 'package:askreatif_app/engine/unifac.dart';
@@ -61,6 +62,18 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
   /// Last result, saved to the history only when "Simpan formula" is pressed.
   FormulaRecord? _pendingRecord;
   bool _recordSaved = false;
+
+  /// Diagnosis of the last result (computed with it, no extra solving).
+  List<MaterialStatus> _statuses = [];
+  double _lastScore = 0;
+  bool _lastConverged = true;
+
+  /// Replacement suggestions: only when "Cari pengganti" is pressed.
+  FormulaAdvice? _advice;
+  bool _adviceLoading = false;
+
+  /// Set after a swap/addition until the next calculation.
+  String? _swapNote;
   double ethanolRatio = 0.4;
   double waterRatio = 0.6;
 
@@ -309,7 +322,9 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
     for (int i = 0; i < selectedList.length; i++) {
       newResult += "${selectedList[i].name}: ${_useRoleWeights ? roleForPsat(selectedList[i].psat) : 'sama'} · bobot ${weights[i].toStringAsFixed(0)}\n";
     }
-    newResult += solved.converged ? "Konvergen\n" : "Belum konvergen (S ${solved.score.toStringAsFixed(2)})\n";
+    newResult += solved.converged
+        ? "Seimbang\n"
+        : "Belum seimbang (selisih maks ${exp(solved.score).toStringAsFixed(1)}×)\n";
     newResult += "\n=== ACTIVITY COEFFICIENTS ===\n";
     for (int i = 0; i < selectedList.length; i++) {
       newResult += "${selectedList[i].name}: ${gammas[i].toStringAsFixed(4)}\n";
@@ -364,14 +379,13 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
     //       "${d.gamma.toStringAsFixed(4).padLeft(9)}\n";
     // }
 
-    // Balance of OV_i / w_i: 0 means every material hits its target.
-    final double finalScore = ovBalance([for (int i = 0; i < ov.length; i++) ov[i] / weights[i]]);
-
-    if (finalScore > 2.0) {
-      newResult +=
-          "\n⚠️ Beberapa senyawa memiliki OV intrinsik yang sangat berbeda\n"
-          "sehingga tidak bisa diseimbangkan sempurna.\n";
-    }
+    final statuses = diagnoseFormula(
+      fragrances: selectedList,
+      fractions: optimizedFractions,
+      odorValues: ov,
+      weights: weights,
+      totalSolventFraction: tsf,
+    );
 
     _lastSelectedList = selectedList;
     _lastFractions = optimizedFractions;
@@ -395,6 +409,11 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
     setState(() {
       result = newResult; // ← ADD THIS LINE (was missing)
       isLoading = false;
+      _statuses = statuses;
+      _lastScore = solved.score;
+      _lastConverged = solved.converged;
+      _advice = null;
+      _swapNote = null;
       // ── Phase 1+2: Build evaporation trajectory ───────────
       _trajectory = computeEvaporationTrajectory(
         compounds: selectedList,
@@ -1346,8 +1365,161 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
               ),
           ],
         ),
+        SizedBox(height: 16),
+        _buildAdviceSection(),
       ],
     );
+  }
+
+  // ── Balance diagnosis + replacement suggestions ─────────────────────────
+
+  Future<void> _findReplacements() async {
+    if (_lastSelectedList.isEmpty) return;
+    setState(() => _adviceLoading = true);
+    final catalogue = [for (final c in compounds) if (!calculatorSolventNames.contains(c.name)) c];
+    final advice = await compute(
+      recommendForFormula,
+      FormulaAdviceInput(
+        fragrances: _lastSelectedList,
+        solvents: _lastSolvents,
+        solventRatios: _lastSolventRatios,
+        useConcentration: _useConcentration,
+        concentrationPct: concentrationPct,
+        totalSolventFraction: totalSolventFraction,
+        useRoleWeights: _useRoleWeights,
+        catalogue: catalogue,
+        profiles: {for (final c in compounds) c.name: abcProfileOf(c.name)},
+      ),
+    );
+    if (!mounted) return;
+    setState(() {
+      _advice = advice;
+      _adviceLoading = false;
+    });
+  }
+
+  /// Puts [c] in place of [oldName]; the formula is not recalculated.
+  void _applySwap(String oldName, SwapCandidate c) {
+    setState(() {
+      final at = selectedCompounds.indexOf(oldName);
+      selectedCompounds.remove(oldName);
+      final add = c.names.where((n) => !selectedCompounds.contains(n)).toList();
+      final room = maxCalculatorCompounds - selectedCompounds.length;
+      selectedCompounds.insertAll(at < 0 ? selectedCompounds.length : at, add.take(room));
+      generateRandomFractions();
+      _advice = null;
+      _swapNote = '$oldName diganti ${c.label}. Tekan HITUNG OPTIMAL untuk menghitung ulang.';
+    });
+  }
+
+  void _applyAddition(SwapCandidate c) {
+    setState(() {
+      final add = c.names.where((n) => !selectedCompounds.contains(n)).toList();
+      final room = maxCalculatorCompounds - selectedCompounds.length;
+      selectedCompounds.addAll(add.take(room));
+      generateRandomFractions();
+      _advice = null;
+      _swapNote = '${c.label} ditambahkan. Tekan HITUNG OPTIMAL untuk menghitung ulang.';
+    });
+  }
+
+  Widget _buildAdviceSection() {
+    final flagged = _statuses.where((s) => !s.isOk).toList();
+    final balanced = _lastConverged && flagged.isEmpty;
+    const amber = Color(0xFFFFB74D);
+    final advice = _advice;
+    return Container(
+      padding: EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppTheme.bgCard,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: balanced || _swapNote != null ? AppTheme.border : amber.withValues(alpha: 0.5)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_swapNote != null) ...[
+            Row(
+              children: [
+                Icon(Icons.update, size: 16, color: AppTheme.green200),
+                SizedBox(width: 8),
+                Expanded(child: Text(_swapNote!, style: TextStyle(color: AppTheme.green200, fontSize: 12))),
+              ],
+            ),
+          ] else ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(balanced ? Icons.check_circle_outline : Icons.warning_amber_rounded,
+                    size: 18, color: balanced ? AppTheme.green400 : amber),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        balanced
+                            ? 'OV seimbang sesuai target'
+                            : 'OV belum seimbang · selisih terbesar ${exp(_lastScore).toStringAsFixed(1)}× dari target',
+                        style: TextStyle(color: AppTheme.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        balanced
+                            ? 'Setiap senyawa mencapai OV targetnya (bobot peran ${_useRoleWeights ? '2 : 1 : 1' : 'sama'}).'
+                            : flagged.isEmpty
+                                ? 'Belum konvergen, tapi tidak ada senyawa yang mentok di batas takaran.'
+                                : 'Senyawa di bawah ini mentok di batas takaran, jadi takarannya tidak bisa diatur lagi.',
+                        style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
+                if (!balanced) ...[
+                  SizedBox(width: 12),
+                  FilledButton.tonalIcon(
+                    onPressed: _adviceLoading ? null : _findReplacements,
+                    icon: _adviceLoading
+                        ? SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                        : Icon(Icons.lightbulb_outline, size: 16),
+                    label: Text(_adviceLoading ? 'Mencoba pengganti…' : (advice == null ? 'Cari pengganti' : 'Cari ulang')),
+                  ),
+                ],
+              ],
+            ),
+            for (final st in flagged) ...[
+              SizedBox(height: 12),
+              _AdviceHeader(status: st),
+              if (advice != null)
+                ..._candidatesFor(advice, st),
+            ],
+            if (advice != null)
+              for (final add in advice.additions) ...[
+                SizedBox(height: 12),
+                _AdviceHeader(title: 'Peran ${add.role}', chip: 'Kurang', message: add.message),
+                for (final c in add.candidates)
+                  _CandidateTile(candidate: c, current: null, action: 'Tambah', onPressed: () => _applyAddition(c)),
+              ],
+          ],
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _candidatesFor(FormulaAdvice advice, MaterialStatus st) {
+    final a = advice.materials.where((m) => m.status.name == st.name).firstOrNull;
+    if (a == null || a.candidates.isEmpty) {
+      return [
+        Padding(
+          padding: EdgeInsets.only(top: 4),
+          child: Text('Belum ada calon yang cocok di katalog.', style: TextStyle(color: AppTheme.textMuted, fontSize: 12)),
+        ),
+      ];
+    }
+    return [
+      for (final c in a.candidates)
+        _CandidateTile(candidate: c, current: advice.score, action: 'Ganti', onPressed: () => _applySwap(st.name, c)),
+    ];
   }
 
   Widget _buildGramSection() {
@@ -2608,6 +2780,109 @@ class _CatalogStatusRow extends StatelessWidget {
                     onPressed: onRefresh,
                     icon: Icon(Icons.refresh, color: AppTheme.textSecondary),
                   ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AdviceHeader extends StatelessWidget {
+  _AdviceHeader({MaterialStatus? status, String? title, String? chip, String? message})
+      : title = status?.name ?? title!,
+        chip = status?.label ?? chip!,
+        message = status?.message ?? message!;
+
+  final String title;
+  final String chip;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    const amber = Color(0xFFFFB74D);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Flexible(child: Text(title, style: TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600))),
+            SizedBox(width: 8),
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(color: amber.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(10)),
+              child: Text(chip, style: TextStyle(color: amber, fontSize: 11)),
+            ),
+          ],
+        ),
+        SizedBox(height: 2),
+        Text(message, style: TextStyle(color: AppTheme.textSecondary, fontSize: 12, height: 1.35)),
+        SizedBox(height: 6),
+      ],
+    );
+  }
+}
+
+class _CandidateTile extends StatelessWidget {
+  const _CandidateTile({required this.candidate, required this.current, required this.action, required this.onPressed});
+
+  final SwapCandidate candidate;
+
+  /// Current imbalance (log); null for additions.
+  final double? current;
+  final String action;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = candidate;
+    final check = c.check;
+    final top = (c.profile.entries.toList()..sort((a, b) => b.value.compareTo(a.value))).take(2);
+    return Container(
+      margin: EdgeInsets.only(bottom: 6),
+      padding: EdgeInsets.fromLTRB(12, 8, 8, 8),
+      decoration: BoxDecoration(
+        color: AppTheme.bgSurface,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: check?.improves == true ? AppTheme.green800 : AppTheme.border),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    for (final e in top)
+                      Text('${e.key}${e.value.round()}',
+                          style: TextStyle(color: AppTheme.green400, fontSize: 11, fontFamily: 'Courier')),
+                    Text(c.label, style: TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600)),
+                  ],
+                ),
+                SizedBox(height: 2),
+                Text(c.reason, style: TextStyle(color: AppTheme.textSecondary, fontSize: 12, height: 1.3)),
+                if (check != null) ...[
+                  SizedBox(height: 2),
+                  Text(
+                    'Setelah ditukar: ${check.converged ? 'seimbang' : 'selisih maks ${exp(check.score).toStringAsFixed(1)}×'}'
+                    '${current == null ? '' : ' (sekarang ${exp(current!).toStringAsFixed(1)}×)'}'
+                    '${check.stuck.isEmpty ? '' : ' · mentok: ${check.stuck.join(', ')}'}',
+                    style: TextStyle(fontSize: 12, color: check.improves ? AppTheme.green200 : AppTheme.textMuted),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          SizedBox(width: 8),
+          OutlinedButton(
+            onPressed: onPressed,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppTheme.green200,
+              side: BorderSide(color: AppTheme.green800),
+            ),
+            child: Text(action),
           ),
         ],
       ),
