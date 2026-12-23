@@ -54,10 +54,12 @@ flowchart LR
 
 ## Login
 
+Login aktif hanya jika `SITE_PASSWORD` di `.env` VPS terisi. Kalau kosong, siapa pun yang tahu alamatnya bisa membaca dan mengubah data, jadi pakai data contoh saja. **Isi lagi sebelum memasukkan data pelanggan asli.**
+
 Nama pengguna `askreatif`, kata sandinya `SITE_PASSWORD` di `.env` VPS. Setelah mengganti `SITE_PASSWORD`, jalankan `docker compose -f docker-compose.prod.yml up -d`.
 
 - Ini satu kata sandi bersama. Server tidak membedakan konsultan, dan tidak membatasi percobaan login.
-- Aplikasi Android, iOS, dan desktop belum bisa mengirim login ini. Di HP, buka lewat browser.
+- Aplikasi Android, iOS, dan desktop belum bisa mengirim login ini. Selama login aktif, buka lewat browser di HP.
 
 ## Perintah sehari-hari
 

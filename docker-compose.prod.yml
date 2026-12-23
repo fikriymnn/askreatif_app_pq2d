@@ -34,7 +34,8 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgresql+psycopg://askreatif:${POSTGRES_PASSWORD}@db:5432/askreatif
-      SITE_PASSWORD: ${SITE_PASSWORD:?isi SITE_PASSWORD di .env}
+      # Empty = no login: anyone with the address can read and change the data.
+      SITE_PASSWORD: ${SITE_PASSWORD:-}
       WEB_DIR: /site/current
       # The web app and the API share one address; other sites get no access.
       CORS_ORIGINS: "[]"

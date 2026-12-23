@@ -18,7 +18,7 @@ Pemeriksa sudah ditulis ulang pada 23 Desember 2026 dan berlaku di kedua mode ([
 
 ### Login masih satu untuk semua
 
-Di VPS, seluruh situs dijaga satu kata sandi bersama ([modul 14](14-deploy-vps.md#login)). Belum ada akun per konsultan, dan percobaan login tidak dibatasi. Di laptop, `backend/docker-compose.yml` tetap tanpa login dan terbuka untuk semua asal, jadi hanya untuk jaringan tepercaya.
+Di VPS, seluruh situs bisa dijaga satu kata sandi bersama ([modul 14](14-deploy-vps.md#login)). Selama uji coba login itu dimatikan. Belum ada akun per konsultan, dan percobaan login tidak dibatasi. Di laptop, `backend/docker-compose.yml` tetap tanpa login dan terbuka untuk semua asal, jadi hanya untuk jaringan tepercaya.
 
 ## Kesalahan perhitungan
 
