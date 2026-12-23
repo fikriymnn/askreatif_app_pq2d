@@ -52,6 +52,7 @@ flowchart LR
 | 11 | [Perbandingan dengan jurnal](11-perbandingan-jurnal.md) | Kecocokan dengan jurnal Chemica Isola 2025 | `test_journal_reference.py`, `journal_reference_test.dart` |
 | 12 | [Perbandingan dengan Perfumer's Workbook](12-perbandingan-perfumers-workbook.md) | Rumus formulasi Workbook (PerfumersWorld) dan bedanya dengan ASKREATIF | – |
 | 13 | [Tampilan](13-tampilan.md) | Warna, font, komponen, dan aturan desain | `lib/color_theme.dart`, `lib/sheet.dart` |
+| 14 | [Deploy ke VPS](14-deploy-vps.md) | Menyiapkan server, deploy otomatis, login, cadangan | `docker-compose.prod.yml`, `deploy.sh`, `.github/` |
 
 Baru bergabung? Baca 1, lalu 2 atau 3, lalu 10.
 

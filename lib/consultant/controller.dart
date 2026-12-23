@@ -15,7 +15,8 @@ class ConsultantController extends ChangeNotifier {
     _client = _clientFactory(_baseUrl);
   }
 
-  static const defaultBaseUrl = 'http://localhost:8000';
+  /// Set with `--dart-define=API_URL=…` for the web build on the server.
+  static const defaultBaseUrl = String.fromEnvironment('API_URL', defaultValue: 'http://localhost:8000');
   static const _kBaseUrl = 'consultant.api_base_url';
   static const _kConsultant = 'consultant.name';
 

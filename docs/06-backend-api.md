@@ -4,7 +4,7 @@
 
 Alamat dasar: `http://localhost:8000/api/v1`. Skema lengkap dan interaktif ada di `/docs`.
 
-API **belum memakai autentikasi**. Siapa pun yang bisa menjangkau server dapat membaca dan mengubah data.
+Tanpa `SITE_PASSWORD`, API **tidak memakai login**: siapa pun yang bisa menjangkau server dapat membaca dan mengubah data. Di server, satu login bersama (HTTP Basic) menjaga semua alamat kecuali `/health`. Lihat [Deploy ke VPS](14-deploy-vps.md#login).
 
 ## Ringkasan endpoint
 

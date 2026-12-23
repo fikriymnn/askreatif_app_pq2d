@@ -68,6 +68,8 @@ Dibaca oleh [config.py](../backend/app/config.py) dari environment atau file `.e
 | `DATABASE_URL` | PostgreSQL di `localhost:5432` | Alamat database |
 | `CORS_ORIGINS` | `["*"]` | Asal web yang boleh mengakses, dalam format JSON |
 | `SEED_ON_STARTUP` | `true` | Muat data awal saat mulai |
+| `SITE_USER`, `SITE_PASSWORD` | `askreatif`, kosong | Login seluruh situs. Kosong berarti tanpa login |
+| `WEB_DIR` | kosong | Folder build Flutter web yang ikut disajikan |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | `askreatif` | Dipakai oleh Docker Compose |
 
 ## Menjalankan aplikasi
@@ -114,6 +116,5 @@ Alamat ini juga dipakai kalkulator untuk memperbarui data bahan.
 
 - Ganti ID aplikasi Android. Saat ini masih `com.example.askreatif_app`.
 - Buat kunci penandatanganan Android. Build release masih memakai kunci debug.
-- Pasang login dan HTTPS di depan API, lalu batasi `CORS_ORIGINS`. API belum punya autentikasi.
-- Tutup port 5432 dari luar jika server bisa diakses publik.
+- Untuk server publik, ikuti [Deploy ke VPS](14-deploy-vps.md), jangan `backend/docker-compose.yml`.
 - Baca [catatan teknis](10-catatan-teknis.md), terutama bagian keamanan bahan.

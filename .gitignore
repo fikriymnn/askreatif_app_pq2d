@@ -1,3 +1,8 @@
+# Server files (see docs/14-deploy-vps.md)
+/.env
+/site/
+/backups/
+
 # Miscellaneous
 *.class
 *.log

@@ -16,9 +16,9 @@ Pemeriksa sudah ditulis ulang pada 23 Desember 2026 dan berlaku di kedua mode ([
 - Kadar pengotor atau zat yang sama dari minyak alami tidak dihitung.
 - API tidak memeriksa keamanan. Pemeriksaan hanya berjalan di aplikasi.
 
-### API tanpa autentikasi
+### Login masih satu untuk semua
 
-Data pelanggan, termasuk nama, telepon, dan email, bisa dibaca siapa pun yang menjangkau server. `CORS_ORIGINS` juga terbuka untuk semua asal. Aman hanya untuk jaringan tepercaya.
+Di VPS, seluruh situs dijaga satu kata sandi bersama ([modul 14](14-deploy-vps.md#login)). Belum ada akun per konsultan, dan percobaan login tidak dibatasi. Di laptop, `backend/docker-compose.yml` tetap tanpa login dan terbuka untuk semua asal, jadi hanya untuk jaringan tepercaya.
 
 ## Kesalahan perhitungan
 
