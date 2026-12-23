@@ -30,6 +30,7 @@ from dataclasses import dataclass
 
 from ..engine.headspace import profile_or_family
 from ..engine.notes import role_from_psat
+from ..engine.regulatory import is_prohibited
 from ..engine.solver import MAX_SHARE_OF_CONCENTRATE, min_fraction_for
 from ..models import Material
 from ..schemas import (
@@ -165,7 +166,8 @@ def recommend(fragrances: list[Material], solvents: list[Material], catalogue: l
     targets = [l.upper() for l in req.target_families]
     target_vec = {l: 1.0 for l in targets}
     in_formula = {m.id for m in fragrances}
-    pool = [m for m in catalogue if not m.is_solvent and m.id not in in_formula]
+    pool = [m for m in catalogue if not m.is_solvent and m.id not in in_formula
+            and not is_prohibited(m.cas, m.name)]
 
     statuses = []
     for m, row, d in zip(fragrances, frag_rows, log_dev):
@@ -208,6 +210,8 @@ def recommend(fragrances: list[Material], solvents: list[Material], catalogue: l
         }.get(status)
         ref = target_vec if status == "off_brief" else _profile(m)
         ranked = _rank(pool, ref, m, ideal, role)
+        if status == "off_brief":  # nothing in the brief's families: say so, do not guess
+            ranked = [s for s in ranked if s.similarity > 0]
         singles = [_candidate(s, status, m, targets) for s in ranked[: req.max_candidates]]
 
         # A pair from two families when nothing single is close enough.

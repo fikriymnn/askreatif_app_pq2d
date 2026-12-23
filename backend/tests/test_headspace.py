@@ -164,3 +164,19 @@ def test_unifac_group_catalogue(client):
     # the seeded materials only use listed groups
     used = {g for m in client.get("/api/v1/materials").json() for g in m["unifac_groups"]}
     assert used <= set(groups)
+
+
+# ------------------------------------------------------------------ water thresholds
+def test_water_threshold_is_warned_until_it_gets_an_air_source(client):
+    def warned(d):
+        return [w for w in d["warnings"] if "ambang di air" in w]
+
+    ids, body = _solve_body(client)
+    [w] = warned(client.post("/api/v1/calc/solve", json=body).json())
+    assert "a- ionone" in w and "Limonene" not in w and "Galaxolide" not in w
+    r = client.patch(
+        f"/api/v1/materials/{ids[1]}",
+        json={"odor_threshold_g_m3": 3e-6, "sources": {"odor_threshold_g_m3": "Uji panel di udara"}},
+    )
+    assert r.status_code == 200
+    assert warned(client.post("/api/v1/calc/solve", json=body).json()) == []

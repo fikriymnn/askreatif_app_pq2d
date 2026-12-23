@@ -19,6 +19,9 @@ from ..schemas import ComponentResult, DryDownStep, SolveRequest, SolveResponse
 
 ENGINE_VERSION = "2.1.0"
 CONCENTRATION_ITERATIONS = 8
+# In a material's threshold citation: the value was measured in water, not air.
+# Same text as lib/threshold_note.dart.
+WATER_THRESHOLD_MARK = "NOT an air threshold"
 
 
 def _component(m: Material) -> Component:
@@ -80,6 +83,11 @@ def compute(fragrances: list[Material], solvents: list[Material], req: SolveRequ
     role_weights = {**DEFAULT_ROLE_WEIGHTS, **req.role_weights}
     weights = [role_weights[r] * req.material_weights.get(m.id, 1.0) for r, m in zip(roles, fragrances)]
     warnings: list[str] = []
+    in_water = [m.name for m in fragrances
+                if WATER_THRESHOLD_MARK in ((m.sources or {}).get("odor_threshold_g_m3") or "")]
+    if in_water:
+        warnings.append("Ambang bau " + ", ".join(in_water) + " adalah ambang di air, bukan di udara. "
+                        "Takaran dan OV hasil hitungan ini belum bisa dijadikan acuan.")
 
     def solve(s: float):
         return solve_ov_balance(frag_c, solv_c, ratios, s, weights=weights)

@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from ..db import get_session
 from ..engine.brief import MaterialStat, PastSession, Rule, content_words, suggest
+from ..engine.regulatory import is_prohibited
 from ..models import (
     AbcFamily,
     BriefKeyword,
@@ -115,12 +116,12 @@ def suggest_materials(
     families: list[str] = Query(default=[], description="ABC codes; empty = all fragrance materials"),
     db: Session = Depends(get_session),
 ):
-    """Fragrance materials ranked by how often customers liked them."""
+    """Fragrance materials ranked by how often customers liked them; prohibited ones are left out."""
     stmt = select(Material).where(Material.is_solvent.is_(False))
     if families:
         stmt = stmt.where(Material.abc_family.in_([f.upper() for f in families]))
     stats = _material_stats(db)
-    ranked = [_rank(m, stats.get(m.id)) for m in db.scalars(stmt)]
+    ranked = [_rank(m, stats.get(m.id)) for m in db.scalars(stmt) if not is_prohibited(m.cas, m.name)]
     return sorted(ranked, key=lambda r: (-r.rank, -r.liked, r.name))
 
 

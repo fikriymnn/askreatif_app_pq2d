@@ -157,6 +157,17 @@ customers liked, once a word has at least 2 sessions.
   mmHg (Hedione, Isoamyl Acetate, cis-3-Hexenyl Acetate, Fructone, Heptyl
   Acetate, DPG) or were far off (Oenanthic Ether); each now cites its source.
   Only rows still holding the legacy value are changed.
+- Odour threshold corrections (migration 0006): six unsourced values (Benzyl,
+  Isoamyl and Hexyl Acetate, Hedione, Cinnamaldehyde, Coumarin) replaced from
+  Teixeira's thesis (Porto, 2011) and *Perfumery Radar 2.0*, same rule.
+  Migration 0007: Romandolide, 0.4 ng/L air (Liu et al., EurJOC 2016, 976).
+  Migration 0008: Cashmeran 0.89 ng/L (Felker et al., ACIE 2015, 1960) and
+  Helvetolide 1.1 ng/L (Liu et al. 2016).
+  Migration 0009: six more thresholds and four citations; rows whose value or
+  source note was edited are skipped.
+  Migration 0010: Patchouli Alcohol 0.93 ng/L (van Beek & Joulain 2018).
+  Migration 0011: Menthol 0.022 ppm, an upper estimate (Abraham et al. 2012).
+  Migration 0012: flags three legacy values that are water thresholds.
 - ABC odour families: PerfumersWorld, *The ABCs of Perfumery*,
   https://www.perfumersworld.com/material-by-abc.php (the letter system only;
   per-material profiles are ASKREATIF estimates, see Phase 5).
