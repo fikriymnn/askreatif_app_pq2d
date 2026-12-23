@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:askreatif_app/compound.dart';
+import 'package:askreatif_app/formulation_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -11,6 +12,14 @@ void main() {
     final groups = {for (final m in seed) m['name'] as String: m['unifac_groups'] as Map};
     for (final c in builtinCompounds) {
       expect(c.groups, groups[c.name], reason: c.name);
+    }
+  });
+
+  test('built-in densities equal the backend seed; solids have none', () {
+    final seed = jsonDecode(File('backend/app/seed/materials.json').readAsStringSync()) as List;
+    final density = {for (final m in seed) m['name'] as String: (m['density_g_ml'] as num?)?.toDouble()};
+    for (final c in builtinCompounds) {
+      expect(densityForCompound(c), density[c.name], reason: c.name);
     }
   });
 

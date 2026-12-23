@@ -12,48 +12,42 @@ import 'package:askreatif_app/compound.dart';
 import 'package:askreatif_app/evaporation.dart';
 
 // ── Default densities (g/mL) at 25 °C ────────────────────
+// Same values as backend/app/seed/materials.json, where the sources are.
+// Solids and materials without a known density are left out.
 const Map<String, double> _defaultDensities = {
-  'Water': 1.000,
-  'Ethanol': 0.789,
-  'DPG': 1.023,
-  'Geraniol': 0.880,
-  'Linalool': 0.868,
-  'Citronellol': 0.857,
-  'Limonene': 0.842,
-  'Nerol': 0.877,
-  'Benzyl Acetate': 1.059,
-  'Eugenol': 1.066,
-  'Cinnamaldehyde': 1.050,
-  'Vanillin': 1.056,
-  'Coumarin': 0.935,
-  'Menthol': 0.890,
-  'Ambroxan': 1.000,
-  'Galaxolide': 0.990,
-  'Cashmeran': 0.960,
-  'Iso E Super': 0.965,
-  'Patchouli Alcohol': 0.983,
-  'Javanol': 0.952,
-  'Romandolide': 0.960,
-  'Hedione': 0.980,
-  'Isoamyl Acetate': 0.876,
-  'Hexyl Acetate': 0.878,
-  'Heptyl Acetate': 0.875,
-  'Octyl Acetate': 0.872,
-  'Benzaldehyde': 1.044,
-  'a- ionone': 0.933,
-  'Cedryl Acetate': 1.000,
-  'Cis-3-Hexenyl Acetate': 0.898,
-  'CIS-6-NONEAL': 0.850,
-  'Sandalmysore Core': 0.960,
-  'Bacdanol': 0.940,
-  'Frukton': 0.970,
-  'Helvetolida': 0.965,
-  'Evernyl': 1.050,
-  'b-caryophyllenol': 0.970,
-  'Caryophyllene Oxide': 1.000,
-  'Macrolide': 0.965,
-  'Oenanthic Ether': 0.875,
-  'Dodecanal': 0.830,
+  'Geraniol': 0.873,
+  'Romandolide': 1.006,
+  'Javanol': 0.945,
+  'Benzyl Acetate': 1.051,
+  'CIS-6-NONEAL': 0.845,
+  'Iso E Super': 0.961,
+  'Isoamyl Acetate': 0.866,
+  'Benzaldehyde': 1.040,
+  'Eugenol': 1.064,
+  'Oenanthic Ether': 0.867,
+  'Cis-3-Hexenyl Acetate': 0.897,
+  'Dodecanal': 0.828,
+  'Sandalmysore Core': 0.923,
+  'a- ionone': 0.928,
+  'Limonene': 0.838,
+  'Frukton': 1.081,
+  'Helvetolida': 0.938,
+  'Hexyl Acetate': 0.869,
+  'Hedione': 0.999,
+  'Nerol': 0.876,
+  'Citronellol': 0.852,
+  'Octyl Acetate': 0.864,
+  'Cinnamaldehyde': 1.045,
+  'Bacdanol': 0.912,
+  'Heptyl Acetate': 0.864,
+  'Galaxolide': 1.039,
+  'Linalool': 0.860,
+  'Cedryl Acetate': 0.988,
+  'Lily Aldehyde': 0.942,
+  'Alpha Hexyl Cinnamaldehyde': 0.952,
+  'Water': 0.997,
+  'Ethanol': 0.785,
+  'DPG': 1.018,
   'Linalyl Acetate': 0.895,
   'Alpha-Pinene': 0.859,
   'Beta-Pinene': 0.860,
@@ -69,7 +63,6 @@ const Map<String, double> _defaultDensities = {
   'Anethole': 0.988,
   'Anisaldehyde': 1.119,
   'Methyl Salicylate': 1.184,
-  'Guaiacol': 1.129,
   'Octanal': 0.821,
   'Nonanal': 0.826,
   'Decanal': 0.830,
@@ -79,9 +72,9 @@ const Map<String, double> _defaultDensities = {
   'Ethyl Hexanoate': 0.869,
 };
 
-double densityForCompound(Compound c) {
-  return _defaultDensities[c.name] ?? 1.00;
-}
+/// Density in g/mL, or null for solids and unknown materials: those are
+/// weighed, never measured by volume.
+double? densityForCompound(Compound c) => c.density ?? _defaultDensities[c.name];
 
 // ── Formulation Entry ─────────────────────────────────────
 class FormulationEntry {
@@ -90,9 +83,9 @@ class FormulationEntry {
   final double moleFraction;
   final double massFraction; // 0–1
   final double massGram; // grams in batch
-  final double volumeMl; // mL in batch
+  final double? volumeMl; // mL in batch; null = weigh it (see density)
   final double concentrationPct; // w/w percent (0–100)
-  final double density; // g/mL
+  final double? density; // g/mL; null for solids and unknown materials
   final double mw;
 
   const FormulationEntry({
@@ -107,6 +100,11 @@ class FormulationEntry {
     required this.mw,
   });
 }
+
+/// Approximate volume of the whole batch: the sum of the parts. Mixing
+/// shrinkage is ignored and a part without a density counts as 1 g/mL.
+double batchVolumeMl(List<FormulationEntry> entries) =>
+    entries.fold(0.0, (a, e) => a + (e.volumeMl ?? e.massGram));
 
 // ── Batch Formulation Builder ─────────────────────────────
 /// Generates a full lab-ready formulation for a given batch mass.
@@ -143,8 +141,8 @@ List<FormulationEntry> buildFormulation({
   for (int i = 0; i < allComps.length; i++) {
     final double massFrac = wMW[i] / totalWMW;
     final double massG = massFrac * batchGram;
-    final double density = densityForCompound(allComps[i]);
-    final double volMl = density > 0 ? massG / density : 0.0;
+    final double? density = densityForCompound(allComps[i]);
+    final double? volMl = density == null ? null : massG / density;
 
     entries.add(
       FormulationEntry(
@@ -208,7 +206,7 @@ String generateFormulationSheet({
       '${(e.moleFraction * 100).toStringAsFixed(2).padLeft(6)}  '
       '${e.concentrationPct.toStringAsFixed(2).padLeft(6)}  '
       '${e.massGram.toStringAsFixed(4).padLeft(10)}  '
-      '${e.volumeMl.toStringAsFixed(4).padLeft(9)}  '
+      '${(e.volumeMl?.toStringAsFixed(4) ?? '-').padLeft(9)}  '
       'Fragrance',
     );
   }
@@ -221,7 +219,7 @@ String generateFormulationSheet({
       '${(e.moleFraction * 100).toStringAsFixed(2).padLeft(6)}  '
       '${e.concentrationPct.toStringAsFixed(2).padLeft(6)}  '
       '${e.massGram.toStringAsFixed(4).padLeft(10)}  '
-      '${e.volumeMl.toStringAsFixed(4).padLeft(9)}  '
+      '${(e.volumeMl?.toStringAsFixed(4) ?? '-').padLeft(9)}  '
       'Solvent',
     );
   }
@@ -229,7 +227,7 @@ String generateFormulationSheet({
   sb.writeln(sep);
 
   final double totalMass = entries.fold(0.0, (a, e) => a + e.massGram);
-  final double totalVol = entries.fold(0.0, (a, e) => a + e.volumeMl);
+  final double totalVol = batchVolumeMl(entries);
 
   sb.writeln(
     '${'TOTAL'.padRight(26)}'

@@ -94,9 +94,11 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
   List<double> _lastGammas = [];
   List<ClimatePerformanceReport> _lastClimateReports = [];
 
-  double batchMassGram = 100.0;
+  /// Batch size as typed, in ml when [_inMl], otherwise in grams.
+  double _batchAmount = 100.0;
+  bool _inMl = false;
   late TextEditingController _batchController;
-  List<Map<String, dynamic>> _gramComposition = [];
+  List<FormulationEntry> _dosing = [];
 
   // ── Phase 1/2: Evaporation trajectory ────────────────────
   List<EvaporationPoint> _trajectory = [];
@@ -471,7 +473,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
         solventComps: solvents,
         solventRatios: solventRatios,
         totalSolventFraction: tsf,
-        batchGram: batchMassGram,
+        batchGram: 100, // only the percentages are used
       );
 
       _thresholdWarning = thresholdWarning(selectedList);
@@ -528,14 +530,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
       _lastClimateReports = climateReports;
     });
 
-    _gramComposition = gramComposition(
-      fragranceComps: selectedList,
-      fragranceFractions: optimizedFractions,
-      solventComps: solvents,
-      solventRatios: solventRatios,
-      totalSolventFraction: tsf,
-      batchGram: batchMassGram,
-    );
+    _dosing = _dosingFor(_batchAmount);
   }
 
   @override
@@ -1118,92 +1113,143 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
     ];
   }
 
-  /// The recipe: what to weigh, in grams.
+  /// The last result scaled to [amount] grams, or ml when [_inMl].
+  List<FormulationEntry> _dosingFor(double amount) {
+    List<FormulationEntry> build(double grams) => buildFormulation(
+          fragranceComps: _lastSelectedList,
+          fragranceFractions: _lastFractions,
+          solventComps: _lastSolvents,
+          solventRatios: _lastSolventRatios,
+          totalSolventFraction: _lastTsf,
+          batchGram: grams,
+        );
+    return build(_inMl ? 100 * amount / batchVolumeMl(build(100)) : amount);
+  }
+
+  /// Switches the unit; the batch itself stays the same size.
+  void _setUnit(bool ml) {
+    if (ml == _inMl) return;
+    setState(() {
+      _batchAmount = ml ? batchVolumeMl(_dosing) : _dosing.fold(0.0, (a, e) => a + e.massGram);
+      _inMl = ml;
+      _batchController.text = _batchAmount.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
+    });
+  }
+
+  /// The recipe: what to weigh in grams, or measure in ml.
   Widget _buildGramSection() {
-    if (_gramComposition.isEmpty) return const SizedBox.shrink();
-    const columns = [
-      DataColumnSpec('Bahan'),
-      DataColumnSpec('Gram', width: 88),
-      DataColumnSpec('% massa', width: 80),
-      DataColumnSpec('Fraksi mol', width: 92),
-      DataColumnSpec('Massa molar', width: 100),
+    if (_dosing.isEmpty) return const SizedBox.shrink();
+    final weighed = [for (final e in _dosing) if (e.volumeMl == null) e.name];
+    final columns = [
+      const DataColumnSpec('Bahan'),
+      DataColumnSpec(_inMl ? 'ml' : 'Gram', width: 88),
+      const DataColumnSpec('% massa', width: 80),
+      const DataColumnSpec('Fraksi mol', width: 92),
+      const DataColumnSpec('Massa molar', width: 100),
     ];
     final roles = {for (final c in _lastSelectedList) c.name: psatRole(c.psat)};
     return Sheet(
       title: 'Takaran',
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
+      trailing: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 16,
+        runSpacing: 8,
         children: [
-          const Text('Jumlah yang dibuat', style: TextStyle(color: AppTheme.textSecondary, fontSize: 14)),
-          const SizedBox(width: 10),
-          SizedBox(
-            width: 104,
-            child: TextField(
-              controller: _batchController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              textAlign: TextAlign.right,
-              style: figures(size: 15),
-              decoration: const InputDecoration(
-                isDense: true,
-                suffixText: ' g',
-                contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                border: OutlineInputBorder(),
+          SegmentedButton<bool>(
+            segments: const [
+              ButtonSegment(value: false, label: Text('g')),
+              ButtonSegment(value: true, label: Text('ml')),
+            ],
+            selected: {_inMl},
+            showSelectedIcon: false,
+            onSelectionChanged: (v) => _setUnit(v.first),
+          ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Jumlah yang dibuat', style: TextStyle(color: AppTheme.textSecondary, fontSize: 14)),
+              const SizedBox(width: 10),
+              SizedBox(
+                width: 104,
+                child: TextField(
+                  controller: _batchController,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  textAlign: TextAlign.right,
+                  style: figures(size: 15),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    suffixText: _inMl ? ' ml' : ' g',
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                    border: const OutlineInputBorder(),
+                  ),
+                  onChanged: (val) {
+                    final parsed = double.tryParse(val.trim().replaceAll(',', '.'));
+                    if (parsed == null || parsed <= 0) return;
+                    setState(() {
+                      _batchAmount = parsed;
+                      _dosing = _dosingFor(parsed);
+                    });
+                  },
+                ),
               ),
-              onChanged: (val) {
-                final parsed = double.tryParse(val);
-                if (parsed == null || parsed <= 0) return;
-                setState(() {
-                  batchMassGram = parsed;
-                  _gramComposition = gramComposition(
-                    fragranceComps: _lastSelectedList,
-                    fragranceFractions: _lastFractions,
-                    solventComps: _lastSolvents,
-                    solventRatios: _lastSolventRatios,
-                    totalSolventFraction: _lastTsf,
-                    batchGram: batchMassGram,
-                  );
-                });
-              },
-            ),
+            ],
           ),
         ],
       ),
-      child: MinWidthScroll(
-        minWidth: DataSheet.minWidthOf(columns),
-        child: DataSheet(
-          columns: columns,
-          rows: [
-            for (final e in _gramComposition)
-              DataSheetRow([
-                MaterialName(
-                  name: e['name'] as String,
-                  isSolvent: e['isSolvent'] as bool,
-                  sub: e['isSolvent'] as bool
-                      ? 'Pelarut'
-                      : roles[e['name']] == null
-                          ? null
-                          : psatRoleLabel(roles[e['name']]!),
-                  subColor: e['isSolvent'] as bool || roles[e['name']] == null
-                      ? AppTheme.solvent
-                      : psatRoleColor(roles[e['name']]!),
-                ),
-                Text(
-                  (e['massGram'] as double).toStringAsFixed(3),
-                  style: figures(size: 16, weight: FontWeight.w500),
-                ),
-                Text(((e['massFraction'] as double) * 100).toStringAsFixed(2), style: figures(size: 14)),
-                Text((e['moleFraction'] as double).toStringAsFixed(4), style: figures(size: 14)),
-                Text((e['MW'] as double).toStringAsFixed(1), style: figures(size: 14)),
-              ]),
-            DataSheetRow([
-              const Text('Total', style: TextStyle(color: AppTheme.textPrimary, fontSize: 14, fontWeight: FontWeight.w600)),
-              Text(batchMassGram.toStringAsFixed(3), style: figures(size: 16, weight: FontWeight.w500)),
-              Text('100', style: figures(size: 14)),
-              const SizedBox(),
-              const SizedBox(),
-            ], strong: true),
-          ],
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MinWidthScroll(
+            minWidth: DataSheet.minWidthOf(columns),
+            child: DataSheet(
+              columns: columns,
+              rows: [
+                for (final e in _dosing)
+                  DataSheetRow([
+                    MaterialName(
+                      name: e.name,
+                      isSolvent: e.isSolvent,
+                      sub: e.isSolvent
+                          ? 'Pelarut'
+                          : roles[e.name] == null
+                              ? null
+                              : psatRoleLabel(roles[e.name]!),
+                      subColor: e.isSolvent || roles[e.name] == null
+                          ? AppTheme.solvent
+                          : psatRoleColor(roles[e.name]!),
+                    ),
+                    Text(
+                      !_inMl
+                          ? e.massGram.toStringAsFixed(3)
+                          : e.volumeMl?.toStringAsFixed(3) ?? '${e.massGram.toStringAsFixed(3)} g',
+                      style: figures(size: 16, weight: FontWeight.w500),
+                    ),
+                    Text(e.concentrationPct.toStringAsFixed(2), style: figures(size: 14)),
+                    Text(e.moleFraction.toStringAsFixed(4), style: figures(size: 14)),
+                    Text(e.mw.toStringAsFixed(1), style: figures(size: 14)),
+                  ]),
+                DataSheetRow([
+                  const Text('Total', style: TextStyle(color: AppTheme.textPrimary, fontSize: 14, fontWeight: FontWeight.w600)),
+                  Text(_inMl ? '± ${_batchAmount.toStringAsFixed(2)}' : _batchAmount.toStringAsFixed(3), style: figures(size: 16, weight: FontWeight.w500)),
+                  Text('100', style: figures(size: 14)),
+                  const SizedBox(),
+                  const SizedBox(),
+                ], strong: true),
+              ],
+            ),
+          ),
+          if (_inMl)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(
+                [
+                  if (weighed.isNotEmpty) 'Timbang dalam gram: ${weighed.join(', ')} (padat atau belum ada densitasnya).',
+                  'Volume dihitung pada sekitar 25 °C. Totalnya perkiraan karena campuran etanol dan air sedikit menyusut. Untuk hasil paling tepat, timbang dalam gram.',
+                ].join(' '),
+                style: const TextStyle(color: AppTheme.textMuted, fontSize: 13, height: 1.45),
+              ),
+            ),
+        ],
       ),
     );
   }

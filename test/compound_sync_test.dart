@@ -4,6 +4,8 @@ import 'package:askreatif_app/abc_profiles.dart';
 import 'package:askreatif_app/compound.dart';
 import 'package:askreatif_app/compound_sync.dart';
 import 'package:askreatif_app/consultant/api/api_client.dart';
+import 'package:askreatif_app/consultant/api/models.dart';
+import 'package:askreatif_app/formulation_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -93,5 +95,13 @@ void main() {
     expect(CompoundCatalog.instance.status.value.source, CatalogSource.builtin);
     expect(compounds, hasLength(builtinCompounds.length));
     expect(byName('Limonene').psat, 205);
+  });
+
+  test('density from the server is used and survives the saved copy', () {
+    final m = {..._material(9, 'Limonene', 300, {'CH3': 1}), 'density_g_ml': 0.777};
+    final (ok, _) = entriesFromIngredients([Ingredient.fromJson(m)]);
+    expect(densityForCompound(ok.single.compound), 0.777);
+    final copy = CatalogEntry.fromJson(jsonDecode(jsonEncode(ok.single.toJson())) as Map<String, dynamic>);
+    expect(densityForCompound(copy.compound), 0.777);
   });
 }

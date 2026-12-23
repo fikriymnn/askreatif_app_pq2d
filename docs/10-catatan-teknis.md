@@ -46,7 +46,6 @@ Lokasi: `_std()` di [ml_data_layer.dart](../lib/ml_data_layer.dart). Fungsi meng
 | Mengubah penilaian bahan menambah baris baru | Satu pelanggan bisa terhitung dua kali di statistik dan peringkat |
 | `/suggest/materials` dan halaman Cium bahan hanya melihat famili utama | Bahan dengan famili itu sebagai sisi sekunder tidak muncul. Untuk X: 5 bahan, dibanding 9 di `/materials?family=X` |
 | Volume dan konsentrasi bisa diubah di dialog order | Resep tersimpan tidak ikut dihitung ulang |
-| Densitas kalkulator (`formulation_engine.dart`) terpisah dari database | Nilainya bisa berbeda, misalnya Hedione 0,980 dan 0,999 |
 | Daftar API tanpa pembagian halaman | Bisa melambat saat data banyak |
 
 ## Data yang belum lengkap

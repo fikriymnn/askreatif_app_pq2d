@@ -68,6 +68,7 @@ class CatalogEntry {
         'thr_in_water': compound.thrInWater,
         'thr_unverified': compound.thrUnverified,
         'unifac_groups': compound.groups,
+        if (compound.density != null) 'density_g_ml': compound.density,
         'abc_profile': profile,
       };
 
@@ -79,6 +80,7 @@ class CatalogEntry {
           psat: (j['psat_pa'] as num).toDouble(),
           thr: (j['odor_threshold_g_m3'] as num).toDouble(),
           groups: (j['unifac_groups'] as Map).map((k, v) => MapEntry(k as String, (v as num).toInt())),
+          density: (j['density_g_ml'] as num?)?.toDouble(),
           // Copies saved before this field existed: go by the built-in data.
           thrInWater: j['thr_in_water'] as bool? ??
               builtinCompounds.any((c) => c.thrInWater && c.name == j['name'] && c.thr == j['odor_threshold_g_m3']),
@@ -112,6 +114,7 @@ class CatalogEntry {
         psat: m.psatPa,
         thr: m.odorThresholdGM3,
         groups: groups,
+        density: (m.densityGMl ?? 0) > 0 ? m.densityGMl : null,
         thrInWater: isWaterThresholdNote(m.sources['odor_threshold_g_m3']),
         thrUnverified: isUnverifiedThresholdNote(m.sources['odor_threshold_g_m3']),
       ),

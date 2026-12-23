@@ -112,7 +112,8 @@ Sumber lain: [indeks IFRA Amandemen 51](https://d3t14p1xronwr0.cloudfront.net/do
 
 ## Formulasi — [formulation_engine.dart](../lib/formulation_engine.dart)
 
-- `buildFormulation()`: gram, ml, dan % massa tiap bahan. Densitas berasal dari tabel di file ini, atau 1,00 jika tidak ada.
+- `buildFormulation()`: gram, ml, dan % massa tiap bahan. Densitas berasal dari server jika katalog sudah disinkronkan, lalu dari tabel di file ini. Bahan padat dan bahan tanpa densitas tidak punya ml.
+- `batchVolumeMl()`: perkiraan volume total. Penyusutan campuran diabaikan, dan bahan tanpa densitas dianggap 1 g/ml.
 - `projectedLongevityHours()`: perkiraan waktu sampai bau turun 90 %.
 - `generateFormulationSheet()`: lembar formula teks; belum dipakai.
 

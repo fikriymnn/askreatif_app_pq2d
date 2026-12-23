@@ -260,13 +260,13 @@ class _Entries extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Text(
-          'Meracik apa hari ini?',
+          'Mau buat parfum apa hari ini?',
           style: TextStyle(color: AppTheme.textPrimary, fontSize: 28, fontWeight: FontWeight.w600, height: 1.15),
         ),
         const SizedBox(height: 20),
         _Entry(
           title: 'Kalkulator formula',
-          text: 'Pilih 2 sampai 12 bahan, lalu dapatkan takaran gram yang baunya seimbang.',
+          text: 'Pilih 2 sampai 12 bahan, lalu dapatkan takaran gram atau ml yang baunya seimbang.',
           filled: true,
           onTap: () => _go(context, const SolverPage()),
         ),

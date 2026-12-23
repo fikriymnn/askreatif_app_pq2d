@@ -24,6 +24,10 @@ class Compound {
   /// True when no reference was found for [thr] (see threshold_note.dart).
   final bool thrUnverified;
 
+  /// g/mL from the server; null for built-in compounds, solids and unknowns
+  /// (see densityForCompound).
+  final double? density;
+
   Compound({
     required this.name,
     required this.mw,
@@ -33,6 +37,7 @@ class Compound {
     this.cas,
     this.thrInWater = false,
     this.thrUnverified = false,
+    this.density,
   });
 }
 

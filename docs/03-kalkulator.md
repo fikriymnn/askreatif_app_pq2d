@@ -46,7 +46,7 @@ Urutan dari atas ke bawah:
 
 | Panel | Isi | Kode |
 |---|---|---|
-| Takaran | Gram, % massa, dan fraksi mol tiap bahan | `solver_page.dart`, `gramComposition()` |
+| Takaran | Gram atau ml (tombol **g / ml**), % massa, dan fraksi mol tiap bahan. Dalam ml, bahan padat atau tanpa densitas tetap ditulis dalam gram, dan totalnya perkiraan | `solver_page.dart`, `buildFormulation()` |
 | Peringatan ambang bau | Muncul jika ambang bau suatu bahan ternyata ambang di air atau tidak punya rujukan | [threshold_note.dart](../lib/threshold_note.dart) |
 | Diagnosis keseimbangan | Bahan terlalu lemah atau kuat, tombol **Cari pengganti** | [formula_advice.dart](../lib/engine/formula_advice.dart) |
 | Keamanan bahan | Larangan, batas IFRA, alergen, bahan tanpa data | [ifra_safety.dart](../lib/ifra_safety.dart) |

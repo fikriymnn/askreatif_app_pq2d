@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:askreatif_app/color_theme.dart';
 import 'package:askreatif_app/responsive.dart';
+import 'package:askreatif_app/sheet.dart';
 import 'package:askreatif_app/solver_page.dart';
 import 'package:askreatif_app/ternary_painter.dart';
 import 'package:flutter/gestures.dart';
@@ -72,6 +73,8 @@ void main() {
       await tester.pumpWidget(MaterialApp(theme: appTheme(), home: const SolverPage()));
       await tester.pumpAndSettle();
       await _solve(tester, names);
+      await tester.tap(find.text('ml'));
+      await tester.pumpAndSettle();
       FlutterError.onError = onError;
       expect(errors, isEmpty);
       expect(find.text('Hasil hitungan'), findsOneWidget);
@@ -83,6 +86,53 @@ void main() {
       }
     });
   }
+
+  testWidgets('dosing in ml: liquids by density, solids in grams, batch size kept', (tester) async {
+    _setWidth(tester, 1440);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(theme: appTheme(), home: const SolverPage()));
+    await tester.pumpAndSettle();
+    await _solve(tester, names);
+    await tester.pumpAndSettle();
+
+    List<String> column() {
+      final sheet = find.ancestor(of: find.text('Jumlah yang dibuat'), matching: find.byType(Sheet)).first;
+      return [
+        for (final r in tester.widget<DataSheet>(find.descendant(of: sheet, matching: find.byType(DataSheet))).rows)
+          (r.cells[1] as Text).data!,
+      ];
+    }
+
+    final field = find.ancestor(of: find.text('Jumlah yang dibuat'), matching: find.byType(Row)).first;
+    final input = find.descendant(of: field, matching: find.byType(TextField));
+    final grams = column();
+    expect(grams.last, '100.000');
+
+    await tester.tap(find.text('ml'));
+    await tester.pumpAndSettle();
+    final ml = column();
+    // Limonene 0.838 g/ml.
+    expect(double.parse(ml[0]), closeTo(double.parse(grams[0]) / 0.838, 0.002));
+    // Caryophyllene Oxide and Vanillin are solids.
+    expect(ml[3], '${grams[3]} g');
+    expect(ml[5], '${grams[5]} g');
+    expect(find.textContaining('Timbang dalam gram: Caryophyllene Oxide, Vanillin'), findsOneWidget);
+
+    await tester.enterText(input, '50,5');
+    await tester.pumpAndSettle();
+    final sum = column().take(names.length + 2).fold(0.0, (a, s) => a + double.parse(s.replaceAll(' g', '')));
+    expect(sum, closeTo(50.5, 0.01));
+    expect(column().last, '± 50.50');
+
+    // Back to grams: same batch, and a new calculation keeps the typed amount.
+    await tester.tap(find.text('g'));
+    await tester.pumpAndSettle();
+    final total = column().last;
+    expect(double.parse(total), lessThan(50.5));
+    await _solve(tester, names);
+    await tester.pumpAndSettle();
+    expect(column().last, total);
+  });
 
   testWidgets('narrow: Parameter and Hasil are tabs, solving opens Hasil', (tester) async {
     _setWidth(tester, 390);
