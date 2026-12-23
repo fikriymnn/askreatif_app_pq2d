@@ -1,16 +1,23 @@
-# askreatif_app
+# ASKREATIF
 
-A new Flutter project.
+Aplikasi formulasi parfum: kalkulator offline berbasis UNIFAC dan mode konsultan untuk melayani pelanggan dari brief sampai order.
 
-## Getting Started
+- `lib/`: aplikasi Flutter
+- `backend/`: API FastAPI + PostgreSQL
+- `docs/`: dokumentasi per modul
 
-This project is a starting point for a Flutter application.
+## Mulai cepat
 
-A few resources to get you started if this is your first Flutter project:
+```bash
+flutter pub get
+```
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+```bash
+flutter run
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Mode konsultan memerlukan backend. Caranya ada di [panduan instalasi](docs/01-instalasi.md).
+
+## Dokumentasi
+
+Mulai dari [docs/README.md](docs/README.md).
