@@ -61,7 +61,7 @@ File ini juga berisi `pickMaterials()`, pemilih bahan yang dipakai halaman formu
 |---|---|
 | Bahan | Minimal 2; peran tiap bahan otomatis atau ditentukan sendiri |
 | Konsentrasi | Extrait 25 %, EDP 18 %, EDT 10 %, EDC 4 %, atau slider 2–40 % |
-| Volume | 30, 50, 100 ml, atau angka lain sampai 5000 ml |
+| Jumlah yang dibuat | 30, 50, 100, atau angka lain sampai 5000, dalam **ml** (bawaan) atau **g**. Mengganti satuan tidak mengubah angkanya. Order selalu dalam ml |
 | Pelarut | Satu pelarut; bawaannya etanol |
 | Bobot peran | 0,5–4 untuk tiap peran; bawaan 2 : 1 : 1 |
 

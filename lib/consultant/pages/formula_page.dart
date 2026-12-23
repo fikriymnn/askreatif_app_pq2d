@@ -42,13 +42,16 @@ class _FormulaPageState extends State<FormulaPage> {
   final Map<int, NoteRole> _roles = {};
   int? _solventId;
   double _concentration = 18;
-  double _volume = 50;
+
+  /// Batch size as typed, in grams when [_inGram], otherwise in ml.
+  double _amount = 50;
+  bool _inGram = false;
   static const _defaultWeights = {NoteRole.top: 2.0, NoteRole.heart: 1.0, NoteRole.base: 1.0};
   final Map<NoteRole, double> _weights = {..._defaultWeights};
 
   /// Quick adjustments per material (1 = unchanged); see [_QuickAdjust].
   final Map<int, double> _materialWeights = {};
-  final _volumeCtl = TextEditingController(text: '50');
+  final _amountCtl = TextEditingController(text: '50');
 
   SolveResult? _result;
   SolveRequest? _resultFor;
@@ -87,7 +90,7 @@ class _FormulaPageState extends State<FormulaPage> {
 
   @override
   void dispose() {
-    _volumeCtl.dispose();
+    _amountCtl.dispose();
     super.dispose();
   }
 
@@ -97,7 +100,8 @@ class _FormulaPageState extends State<FormulaPage> {
       fragranceIds: [..._ids],
       solvents: [SolventPart(_solventId!)],
       concentrationPct: _concentration,
-      volumeMl: _volume,
+      volumeMl: _inGram ? null : _amount,
+      batchGram: _inGram ? _amount : null,
       roles: {..._roles},
       roleWeights: {..._weights},
       materialWeights: {
@@ -260,7 +264,7 @@ class _FormulaPageState extends State<FormulaPage> {
       context,
       customer: customer,
       formulation: f,
-      volumeMl: _volume,
+      volumeMl: _inGram ? _result?.volumeMl : _amount,
       concentrationPct: _concentration,
     );
     if (order != null && mounted) {
@@ -392,7 +396,20 @@ class _Inputs extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              const Text('Volume botol', style: TextStyle(color: AppTheme.textSecondary)),
+              Row(
+                children: [
+                  const Expanded(child: Text('Jumlah yang dibuat', style: TextStyle(color: AppTheme.textSecondary))),
+                  SegmentedButton<bool>(
+                    segments: const [
+                      ButtonSegment(value: true, label: Text('g')),
+                      ButtonSegment(value: false, label: Text('ml')),
+                    ],
+                    selected: {s._inGram},
+                    showSelectedIcon: false,
+                    onSelectionChanged: (v) => s._changed(() => s._inGram = v.first),
+                  ),
+                ],
+              ),
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -403,11 +420,11 @@ class _Inputs extends StatelessWidget {
                       children: [
                         for (final v in volumePresets)
                           ChoiceChip(
-                            label: Text('${fmtNum(v, digits: 0)} ml'),
-                            selected: s._volume == v,
+                            label: Text('${fmtNum(v, digits: 0)} ${s._inGram ? 'g' : 'ml'}'),
+                            selected: s._amount == v,
                             onSelected: (_) => s._changed(() {
-                              s._volume = v;
-                              s._volumeCtl.text = fmtNum(v, digits: 0);
+                              s._amount = v;
+                              s._amountCtl.text = fmtNum(v, digits: 0);
                             }),
                           ),
                       ],
@@ -416,13 +433,17 @@ class _Inputs extends StatelessWidget {
                   SizedBox(
                     width: 96,
                     child: TextField(
-                      controller: s._volumeCtl,
+                      controller: s._amountCtl,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       textAlign: TextAlign.end,
-                      decoration: const InputDecoration(suffixText: 'ml', isDense: true, border: OutlineInputBorder()),
+                      decoration: InputDecoration(
+                        suffixText: s._inGram ? 'g' : 'ml',
+                        isDense: true,
+                        border: const OutlineInputBorder(),
+                      ),
                       onChanged: (t) {
                         final v = double.tryParse(t.replaceAll(',', '.'));
-                        if (v != null && v > 0 && v <= 5000) s._changed(() => s._volume = v);
+                        if (v != null && v > 0 && v <= 5000) s._changed(() => s._amount = v);
                       },
                     ),
                   ),
@@ -574,7 +595,7 @@ class _ResultsPane extends StatelessWidget {
           child: MessagePanel(
             icon: Icons.science_outlined,
             title: 'Belum dihitung',
-            message: 'Pilih bahan, konsentrasi dan volume, lalu tekan “Hitung komposisi”. '
+            message: 'Pilih bahan, konsentrasi, dan jumlah yang dibuat, lalu tekan “Hitung komposisi”. '
                 'Hasilnya resep dalam gram dan ml, keseimbangan bau, dan perkiraan dry-down.',
           ),
         ),
@@ -590,7 +611,7 @@ class _ResultsPane extends StatelessWidget {
           ),
           const SizedBox(height: 12),
         ],
-        _Summary(result: r),
+        _Summary(result: r, inGram: s._resultFor?.batchGram != null),
         const SizedBox(height: 12),
         SafetyCard(alerts: componentSafety(context, r.components)),
         const SizedBox(height: 12),
@@ -636,16 +657,21 @@ class _ResultsPane extends StatelessWidget {
 }
 
 class _Summary extends StatelessWidget {
-  const _Summary({required this.result});
+  const _Summary({required this.result, required this.inGram});
 
   final SolveResult result;
+
+  /// The batch was asked for in grams: show grams first.
+  final bool inGram;
 
   @override
   Widget build(BuildContext context) {
     final r = result;
     final tiles = [
       ('Konsentrasi', fmtPct(r.concentrationPct), 'bahan wangi / total berat'),
-      ('Isi', r.volumeMl == null ? '—' : fmtMl(r.volumeMl!), 'total ${fmtGram(r.batchGram)}'),
+      inGram
+          ? ('Isi', fmtGram(r.batchGram), r.volumeMl == null ? 'volume belum diketahui' : 'sekitar ${fmtMl(r.volumeMl!)}')
+          : ('Isi', r.volumeMl == null ? '—' : fmtMl(r.volumeMl!), 'total ${fmtGram(r.batchGram)}'),
       (
         'Densitas campuran',
         r.mixtureDensityGMl == null ? '—' : '${fmtNum(r.mixtureDensityGMl!, digits: 3)} g/mL',

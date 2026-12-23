@@ -12,16 +12,19 @@ double? _parse(String t) => double.tryParse(t.trim().replaceAll('.', '').replace
 double? _parseDecimal(String t) => double.tryParse(t.trim().replaceAll(',', '.'));
 
 /// Creates an order for a saved formulation. Returns null when cancelled.
+/// Orders are always in ml; a null [volumeMl] leaves the field empty.
 Future<Order?> showCreateOrderDialog(
   BuildContext context, {
   required Customer customer,
   required Formulation formulation,
-  double volumeMl = 50,
+  double? volumeMl = 50,
   double concentrationPct = 18,
 }) {
   final api = ConsultantScope.read(context).api;
   final byId = ConsultantScope.read(context).materialById;
-  final volume = TextEditingController(text: fmtNum(volumeMl, digits: 0));
+  final volume = TextEditingController(
+    text: volumeMl == null ? '' : fmtNum(volumeMl, digits: volumeMl == volumeMl.roundToDouble() ? 0 : 1),
+  );
   final conc = TextEditingController(text: fmtNum(concentrationPct, digits: 0));
   final price = TextEditingController();
   final formKey = GlobalKey<FormState>();

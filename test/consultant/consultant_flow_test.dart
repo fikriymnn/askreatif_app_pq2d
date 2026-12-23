@@ -1,4 +1,5 @@
 import 'package:askreatif_app/consultant/api/api_client.dart';
+import 'package:askreatif_app/consultant/api/models.dart';
 import 'package:askreatif_app/consultant/controller.dart';
 import 'package:askreatif_app/consultant/consultant_scope.dart';
 import 'package:askreatif_app/consultant/pages/consultant_shell.dart';
@@ -294,6 +295,48 @@ void main() {
     });
   }
 
+  testWidgets('formula: batch size in grams is sent as grams, the order stays in ml', (tester) async {
+    final backend = await _pumpFormula(
+      tester,
+      const Size(1280, 2400),
+      customer: Customer(id: 1, name: 'Rina', createdAt: DateTime(2026)),
+    );
+    await tester.tap(find.text('g'));
+    await tester.pumpAndSettle();
+    expect(find.text('100 g'), findsOneWidget);
+    expect(find.text('100 ml'), findsNothing);
+    await tester.tap(find.text('100 g'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hitung komposisi'));
+    await tester.pumpAndSettle();
+
+    final sent = backend.requests.lastWhere((r) => r.url.path.endsWith('/calc/solve')).body;
+    expect(sent, contains('"batch_gram":100'));
+    expect(sent, isNot(contains('volume_ml')));
+    expect(find.text('sekitar 50,0 ml'), findsOneWidget);
+
+    // 100 g is about 50 ml here: the order gets the volume, not "100".
+    await _reveal(tester, find.text('Simpan formula'));
+    await tester.tap(find.text('Simpan formula'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Simpan'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 10)); // the "disimpan" message covers the button
+    await tester.pumpAndSettle();
+    await _reveal(tester, find.text('Buat order'));
+    await tester.tap(find.text('Buat order'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(find.widgetWithText(TextField, 'Volume')).controller!.text, '50');
+    await tester.tap(find.text('Batal'));
+    await tester.pumpAndSettle();
+
+    // Same number, other unit: a different batch, so the result is stale.
+    await tester.tap(find.text('ml').first);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Input berubah'), findsOneWidget);
+    expect(find.text('sekitar 50,0 ml'), findsOneWidget);
+  });
+
   testWidgets('formula: quick adjustments recompute with new targets', (tester) async {
     final backend = await _pumpFormula(tester, const Size(1280, 1600));
     await tester.tap(find.text('Hitung komposisi'));
@@ -425,7 +468,7 @@ void main() {
   });
 }
 
-Future<FakeBackend> _pumpFormula(WidgetTester tester, Size size) async {
+Future<FakeBackend> _pumpFormula(WidgetTester tester, Size size, {Customer? customer}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -440,7 +483,7 @@ Future<FakeBackend> _pumpFormula(WidgetTester tester, Size size) async {
       controller: controller,
       child: Theme(
         data: consultantTheme(),
-        child: const FormulaPage(initialMaterialIds: [1, 2, 3]),
+        child: FormulaPage(customer: customer, initialMaterialIds: const [1, 2, 3]),
       ),
     ),
   ));
