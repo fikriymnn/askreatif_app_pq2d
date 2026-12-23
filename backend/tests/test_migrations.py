@@ -35,7 +35,7 @@ def test_legacy_create_all_database_is_stamped(tmp_path, monkeypatch):
     migrate.run_migrations()  # stamps 0001, then applies later migrations only
     with engine.connect() as conn:
         assert "alembic_version" in inspect(conn).get_table_names()
-        assert conn.exec_driver_sql("select version_num from alembic_version").scalar() == "0013"
+        assert conn.exec_driver_sql("select version_num from alembic_version").scalar() == "0014"
         assert "physical_state" in {c["name"] for c in inspect(conn).get_columns("materials")}
 
 
@@ -104,11 +104,16 @@ def test_threshold_fix_migration_matches_seed_and_keeps_edits(tmp_path, monkeypa
     assert back == {**legacy, "Coumarin": 1e-6}
 
 
-def test_reference_check_migration_matches_seed_and_keeps_edits(tmp_path, monkeypatch):
+@pytest.mark.parametrize("filename, before_rev, edited", [
+    ("0013_reference_check.py", "0012", "Eugenol"),
+    ("0014_linalool_threshold.py", "0013", None),
+    ("0014_linalool_threshold.py", "0013", "Linalool"),
+])
+def test_reference_migrations_match_seed_and_keep_edits(tmp_path, monkeypatch, filename, before_rev, edited):
     import importlib.util
 
-    path = Path(__file__).parents[1] / "migrations" / "versions" / "0013_reference_check.py"
-    spec = importlib.util.spec_from_file_location("m0013", path)
+    path = Path(__file__).parents[1] / "migrations" / "versions" / filename
+    spec = importlib.util.spec_from_file_location("reference_migration", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     seed = {m["name"]: m for m in json.loads(SEED.read_text(encoding="utf-8"))}
@@ -119,10 +124,10 @@ def test_reference_check_migration_matches_seed_and_keeps_edits(tmp_path, monkey
     query = "select name, psat_pa, odor_threshold_g_m3, sources from materials"
     with engine.begin() as conn:
         cfg.attributes["connection"] = conn
-        command.downgrade(cfg, "0012")
+        command.downgrade(cfg, before_rev)
         before = {}
         for name, col, old, _new, old_src, _src in mod.FIXES:
-            src = "Uji panel sendiri" if name == "Eugenol" else old_src  # edited by a consultant
+            src = "Uji panel sendiri" if name == edited else old_src  # edited by a consultant
             row = {"psat_pa": 7.0, "odor_threshold_g_m3": 7.0, col: old}
             before[name] = (row["psat_pa"], row["odor_threshold_g_m3"], {col: src})
             conn.exec_driver_sql(
@@ -132,11 +137,11 @@ def test_reference_check_migration_matches_seed_and_keeps_edits(tmp_path, monkey
             )
         command.upgrade(cfg, "head")
         new = {n: ({"psat_pa": p, "odor_threshold_g_m3": t}, json.loads(s)) for n, p, t, s in conn.exec_driver_sql(query)}
-        command.downgrade(cfg, "0012")
+        command.downgrade(cfg, before_rev)
         back = {n: (p, t, json.loads(s)) for n, p, t, s in conn.exec_driver_sql(query)}
     for name, col, old, *_ in mod.FIXES:
         values, sources = new[name]
-        if name == "Eugenol":
+        if name == edited:
             assert values[col] == old and sources[col] == "Uji panel sendiri"
         else:
             assert values[col] == seed[name][col] and sources[col] == seed[name]["sources"][col]

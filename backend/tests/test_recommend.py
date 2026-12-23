@@ -35,7 +35,7 @@ def test_cosine():
 def advice(client):
     body = _body(
         client,
-        ["Limonene", "Linalool", "Iso E Super", "Vanillin", "Galaxolide"],
+        ["Limonene", "Menthol", "Iso E Super", "Vanillin", "Galaxolide"],
         ["top", "top", "heart", "heart", "heart"],
         target_families=["v", "W", "X", "R"],
     )
@@ -46,7 +46,7 @@ def advice(client):
 
 def test_stuck_materials_are_flagged_with_checked_replacements(advice):
     by = {a["name"]: a for a in advice["materials"]}
-    assert by["Vanillin"]["status"] == "ok" and by["Vanillin"]["candidates"] == []  # Linalool may be edited by other tests
+    assert by["Vanillin"]["status"] == "ok" and by["Vanillin"]["candidates"] == []
     assert by["Galaxolide"]["status"] == "too_strong"
     cands = by["Galaxolide"]["candidates"]
     assert cands and all(c["name"] not in by for c in cands)  # never suggests what is already in
@@ -59,6 +59,14 @@ def test_stuck_materials_are_flagged_with_checked_replacements(advice):
     # swaps that help come first
     flags = [c["check"]["improves"] for c in checked]
     assert flags == sorted(flags, reverse=True)
+
+
+def test_material_at_the_ceiling_is_too_weak(client):
+    body = _body(client, ["Limonene", "Linalool", "Iso E Super", "Vanillin", "Galaxolide"],
+                 ["top", "top", "heart", "heart", "heart"])
+    materials = client.post("/api/v1/calc/recommend", json=body).json()["materials"]
+    assert [a["name"] for a in materials if a["status"] == "too_weak"] == ["Vanillin"]
+    assert [a["name"] for a in materials if a["status"] == "too_strong"] == []
 
 
 def test_off_brief_and_missing_family(advice):

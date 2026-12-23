@@ -93,7 +93,7 @@ and threshold come from a cited reference.
   pure ethanol (7870 Pa) dries in ~10 min; the order in which notes fade is
   the useful output, absolute times depend on that assumption.
 
-### `POST /calc/solve` (engine 2.2.0)
+### `POST /calc/solve` (engine 2.3.0)
 
 Give either `total_solvent_fraction` (mole fraction) or `concentration_pct`
 (fragrance materials as mass % of the product, e.g. EDP 15–20), and either
@@ -170,6 +170,7 @@ customers liked, once a word has at least 2 sessions.
   Migration 0012: flags three legacy values that are water thresholds.
   Migration 0013: four thresholds (van Gemert 2011) and six vapour pressures
   (Almeida et al. 2021, PubChem, RIFM 2026); same rule.
+  Migration 0014: Linalool threshold 1.26e-5 g/m³ (Teixeira et al. 2011).
 - ABC odour families: PerfumersWorld, *The ABCs of Perfumery*,
   https://www.perfumersworld.com/material-by-abc.php (the letter system only;
   per-material profiles are ASKREATIF estimates, see Phase 5).

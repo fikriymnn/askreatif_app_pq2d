@@ -161,12 +161,13 @@ List<double> renormalizeBounded(List<double> x, double target, double lo, double
   return [for (var i = 0; i < n; i++) pin[i] ?? out[i]];
 }
 
-double _targetLevel(List<double> logOv, List<double> x, double ceiling) {
+/// The level the materials are steered towards, and those that can reach it.
+(double, List<int>) _targetLevel(List<double> logOv, List<double> x, double ceiling) {
   var active = [for (var i = 0; i < logOv.length; i++) i];
   while (true) {
     final m = active.fold<double>(0, (a, i) => a + logOv[i]) / active.length;
     final stuck = [for (final i in active) if (x[i] >= ceiling * (1 - 1e-9) && logOv[i] < m) i];
-    if (stuck.isEmpty || stuck.length == active.length) return m;
+    if (stuck.isEmpty || stuck.length == active.length) return (m, active);
     active = [for (final i in active) if (!stuck.contains(i)) i];
   }
 }
@@ -196,23 +197,34 @@ OvSolverResult solveOvBalance(OvSolverInput input) {
   x = renormalizeBounded([for (final v in x) v / s0 * fragrant], fragrant, floor, ceiling);
 
   List<double> bestX = List.of(x);
-  double bestScore = double.infinity;
+  double bestScore = double.infinity, bestReachable = double.infinity;
+  double score = double.infinity, reachable = double.infinity;
+  List<double> last = bestX;
   int iter = 0;
   for (; iter < input.maxIterations; iter++) {
     final gammas = activityCoefficients(allComps, [...x, ...solventFractions]);
     final ov = odorValues(fragrances, x, gammas.sublist(0, n));
     final logOv = [for (var i = 0; i < n; i++) log(max(ov[i], 1e-30)) - logW[i]];
-    final m = _targetLevel(logOv, x, ceiling);
-    final score = logOv.map((v) => (v - m).abs()).reduce(max);
+    final (m, active) = _targetLevel(logOv, x, ceiling);
+    score = logOv.map((v) => (v - m).abs()).reduce(max);
+    reachable = active.map((i) => (logOv[i] - m).abs()).reduce(max);
+    last = x;
     if (score < bestScore) {
       bestScore = score;
-      bestX = List.of(x);
+      bestX = x;
+      bestReachable = reachable;
     }
     if (score < input.tolerance) break;
     final alpha = score > 5.0 ? 0.7 : (score > 2.0 ? 0.5 : 0.4);
     x = renormalizeBounded([
       for (var i = 0; i < n; i++) x[i] * exp((-alpha * (logOv[i] - m)).clamp(-3.0, 3.0)),
     ], fragrant, floor, ceiling);
+  }
+  // With a material stuck at the ceiling the score mostly measures that one, so
+  // its minimum can be an early step where the others are still unbalanced.
+  if (bestScore >= input.tolerance && reachable < bestReachable) {
+    bestScore = score;
+    bestX = last;
   }
   return OvSolverResult(fractions: bestX, score: bestScore, iterations: iter, converged: bestScore < input.tolerance);
 }

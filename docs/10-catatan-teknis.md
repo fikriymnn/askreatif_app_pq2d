@@ -32,6 +32,7 @@ Data pelanggan, termasuk nama, telepon, dan email, bisa dibaca siapa pun yang me
 | Batas tekanan di model iklim ditulis untuk kPa, tetapi nilainya Pa | Nilai diubah ke kPa sebelum dibandingkan |
 | Ambang bau untuk intensitas Stevens dalam g/m³, kadarnya dalam mg/m³ | Satuan disamakan. Hasilnya belum ditampilkan di layar |
 | Ketahanan di model iklim memakai konstanta penguapan lama | Memakai konstanta yang sama dengan model penguapan |
+| Saat satu bahan mentok di batas 50 % konsentrat, solver memilih langkah awal yang bahan lainnya belum seimbang | Keseimbangan bahan yang masih bisa diatur ikut dibandingkan. Berlaku di server dan kalkulator |
 
 ### Simpangan baku tanpa akar
 
@@ -87,7 +88,7 @@ Lokasi: `_std()` di [ml_data_layer.dart](../lib/ml_data_layer.dart). Fungsi meng
   | Alpha Hexyl Cinnamaldehyde | Psat (Pa) | 3,85 | 0,0712 | RIFM 2026 (perkiraan EPI Suite) |
 
   van Gemert: *Odour Thresholds*, edisi 2, 2011. Almeida dkk.: *Int. J. Cosmet. Sci.* 2021, 43, 225–234. RIFM: *Food Chem. Toxicol.* 2026, 210, 115920. Coumarin dan Alpha Hexyl Cinnamaldehyde ikut berpindah dari top ke heart, kecuali jika perannya diisi manual.
-- **Ambang Linalool belum diputuskan.** Project memakai 3,72 × 10⁻⁴ g/m³, sedangkan Teixeira dkk. 2011 memakai 1,26 × 10⁻⁵. Linalool adalah acuan RI, jadi menggantinya mengubah RI semua bahan.
+- Ambang bau Linalool diganti dari 3,72 × 10⁻⁴ menjadi 1,26 × 10⁻⁵ g/m³ (migrasi 0014), dari Teixeira dkk., *Ind. Eng. Chem. Res.* 2011, 50, 9390–9402, Tabel 1. Nilai di van Gemert 2011 tersebar dari 0,0004 sampai 6 mg/m³, kebanyakan di bawah 0,1. Linalool adalah acuan RI, jadi RI semua bahan lain naik sekitar 30 kali; urutannya tetap, kecuali posisi Linalool sendiri. RI lama dan baru tidak bisa dibandingkan langsung.
 - **Dua ambang bau adalah ambang di air, bukan di udara:** Caryophyllene Oxide (410 µg/L) dan Heptyl Acetate (0,42 mg/kg). Nilainya belum diganti: untuk Caryophyllene Oxide ambang di udara tidak ditemukan, dan untuk Heptyl Acetate hanya ada angka lama 1,9–6,3 mg/m³ yang tampak terlalu tinggi. Hasil solver untuk keduanya jangan dijadikan acuan takaran; kalkulator dan mode konsultan menampilkan peringatan. Peringatan hilang setelah catatan sumber ambang bau diganti di halaman edit bahan (teks penandanya `NOT an air threshold`).
 - **Hati-hati memakai kolom udara di tabel Yang dkk.** Judulnya ng/L, tetapi sebagian isinya memakai satuan lain. Contohnya Acrolein 0,21, yang di dokumen AIHA tercatat sebagai 0,21 ppm (Leonardos 1969). Karena itu nilai Dodecanal di sana (0,0151) tidak dipakai.
 - **Enam ambang bau tidak punya rujukan sama sekali:** Iso E Super, Frukton, b-caryophyllenol, Bacdanol, Cedryl Acetate, dan Alpha Hexyl Cinnamaldehyde. Kalkulator dan mode konsultan menampilkan peringatan "belum terverifikasi" saat dipakai. Penandanya adalah awal teks sumber `ASKREATIF legacy dataset (source not recorded`, dan peringatan hilang setelah sumbernya diganti.

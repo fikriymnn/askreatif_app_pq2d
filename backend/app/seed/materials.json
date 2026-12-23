@@ -1176,7 +1176,7 @@
     "cas": "78-70-6",
     "mw": 154.25,
     "psat_pa": 21.3,
-    "odor_threshold_g_m3": 0.000372,
+    "odor_threshold_g_m3": 1.26e-05,
     "density_g_ml": 0.86,
     "physical_state": "liquid",
     "unifac_groups": {
@@ -1192,7 +1192,7 @@
     "sources": {
       "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
       "psat_pa": "Almeida et al., Int. J. Cosmet. Sci. 2021, 43, 225–234 (doi:10.1111/ics.12686), Table 1. Corrected 2026-12-23 from 31 (Mata, Gomes & Rodrigues, Ind. Eng. Chem. Res. 44 (2005) 4435, Table 1).",
-      "odor_threshold_g_m3": "Mata, Gomes & Rodrigues, Ind. Eng. Chem. Res. 44 (2005) 4435, Table 1",
+      "odor_threshold_g_m3": "1.26e-5 g/m³ in air (detection) — Teixeira et al., Ind. Eng. Chem. Res. 2011, 50, 9390–9402 (doi:10.1021/ie200290r), Table 1, from van Gemert 2003. The 2011 edition lists 0.0004–6 mg/m³, mostly below 0.1. Corrected 2026-12-23 from 3.72e-4 (Mata, Gomes & Rodrigues, Ind. Eng. Chem. Res. 44 (2005) 4435, Table 1).",
       "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3LL00278 Linalool Synthetic\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/linalool-003463",

@@ -13,7 +13,7 @@ void main() {
     final lin = intrinsicStrength(_c('Linalool'));
     final lim = intrinsicStrength(_c('Limonene'));
     expect(relativeImpactOf('Limonene'), closeTo(100 * lin / lim, 1e-9));
-    expect(relativeImpactOf('Limonene'), closeTo(77.5, 0.1));
+    expect(relativeImpactOf('Limonene'), closeTo(2287.6, 0.1));
     // A stronger material needs less: lower RI.
     expect(relativeImpactOf('Galaxolide'), lessThan(relativeImpactOf('Limonene')));
   });

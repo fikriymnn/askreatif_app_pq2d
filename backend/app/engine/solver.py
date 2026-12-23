@@ -77,8 +77,9 @@ class SolveResult:
     converged: bool
 
 
-def _target_level(log_ov: Sequence[float], x: Sequence[float], ceiling: float) -> float:
-    """Mean weighted log-OV that the materials are steered towards.
+def _target_level(log_ov: Sequence[float], x: Sequence[float], ceiling: float) -> tuple[float, list[int]]:
+    """Mean weighted log-OV that the materials are steered towards, and the
+    materials that can still reach it.
 
     A material already at the ceiling and still below the level cannot rise
     any further, so it is left out of the mean; otherwise it drags the target
@@ -88,7 +89,7 @@ def _target_level(log_ov: Sequence[float], x: Sequence[float], ceiling: float) -
         m = sum(log_ov[i] for i in active) / len(active)
         stuck = [i for i in active if x[i] >= ceiling * (1 - 1e-9) and log_ov[i] < m]
         if not stuck or len(stuck) == len(active):
-            return m
+            return m, active
         active = [i for i in active if i not in stuck]
 
 
@@ -122,15 +123,18 @@ def solve_ov_balance(
     ceiling = max(MAX_SHARE_OF_CONCENTRATE * fragrant, fragrant / n)
     x = renormalize([v / s * fragrant for v in x], fragrant, floor, ceiling)
 
-    best_x, best = list(x), math.inf
+    best_x, best, best_reachable = list(x), math.inf, math.inf
+    reachable = score = math.inf
+    last = best_x
     it = 0
     for it in range(max_iterations):
         _, ov = mixture_odor_values(comps, [*x, *solvent_x])
         log_ov = [math.log(max(v, 1e-30)) - lw for v, lw in zip(ov[:n], log_w)]
-        m = _target_level(log_ov, x, ceiling)
+        m, active = _target_level(log_ov, x, ceiling)
         score = max(abs(v - m) for v in log_ov)
+        reachable, last = max(abs(log_ov[i] - m) for i in active), x
         if score < best:
-            best, best_x = score, list(x)
+            best, best_x, best_reachable = score, x, reachable
         if score < tolerance:
             break
         alpha = 0.7 if score > 5 else 0.5 if score > 2 else 0.4
@@ -140,7 +144,11 @@ def solve_ov_balance(
             floor,
             ceiling,
         )
-    return SolveResult(best_x, best, it, best < tolerance)
+    # With a material stuck at the ceiling the score mostly measures that one, so
+    # its minimum can be an early step where the others are still unbalanced.
+    if best >= tolerance and reachable < best_reachable:
+        best, best_x = score, last
+    return SolveResult(list(best_x), best, it, best < tolerance)
 
 
 def weighted_balance(ov: Sequence[float], weights: Sequence[float]) -> float:

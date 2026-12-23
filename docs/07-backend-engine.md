@@ -2,7 +2,7 @@
 
 [← Daftar modul](README.md) · Kode: [engine/](../backend/app/engine), [services/](../backend/app/services)
 
-`engine/` berisi rumus murni tanpa database. `services/` menghubungkan rumus dengan data dan bentuk respons API. Versi engine saat ini **2.2.0** (`ENGINE_VERSION` di `formulate.py`) dan tersimpan di setiap formula.
+`engine/` berisi rumus murni tanpa database. `services/` menghubungkan rumus dengan data dan bentuk respons API. Versi engine saat ini **2.3.0** (`ENGINE_VERSION` di `formulate.py`) dan tersimpan di setiap formula.
 
 ## Engine
 

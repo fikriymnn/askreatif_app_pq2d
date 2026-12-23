@@ -17,7 +17,7 @@ from ..engine.solver import gram_composition, solve_ov_balance, weighted_balance
 from ..models import Material
 from ..schemas import ComponentResult, DryDownStep, SolveRequest, SolveResponse
 
-ENGINE_VERSION = "2.2.0"
+ENGINE_VERSION = "2.3.0"
 CONCENTRATION_ITERATIONS = 8
 # In a material's threshold citation: the value was measured in water, not air.
 # Same text as lib/threshold_note.dart.

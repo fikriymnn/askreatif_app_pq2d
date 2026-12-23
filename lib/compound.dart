@@ -310,7 +310,7 @@ final List<Compound> builtinCompounds = [
     name: "Linalool",
     mw: 154.25,
     psat: 21.3, // Pa — Almeida et al., Int. J. Cosmet. Sci. 2021; was 31
-    thr: 3.72e-4, // g/m³ — Mata et al., Ind Eng Chem Res 44 (2005) Table 1
+    thr: 1.26e-5, // g/m³ — Teixeira et al., Ind Eng Chem Res 50 (2011) 9390, Table 1
     groups: {"CH3": 3, "CH2": 2, "C": 1, "CH2=CH": 1, "CH=C": 1, "OH": 1},
   ),
   Compound(

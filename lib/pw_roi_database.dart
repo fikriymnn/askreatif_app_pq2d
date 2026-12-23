@@ -57,7 +57,7 @@ class PwRoiEntry {
 }
 
 /// Linalool, used when the catalogue has no Linalool (values as in compound.dart).
-const double _linaloolPsat = 21.3, _linaloolMw = 154.25, _linaloolThr = 3.72e-4;
+const double _linaloolPsat = 21.3, _linaloolMw = 154.25, _linaloolThr = 1.26e-5;
 
 const double maxModelOdourLifeHours = 2000;
 
