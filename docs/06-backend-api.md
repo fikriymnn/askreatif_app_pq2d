@@ -81,10 +81,10 @@ Hasilnya, diringkas:
 
 | Bahan | Peran | OV | Gram | ml |
 |---|---|---|---|---|
-| Limonene | top | 422 | 0,70 | 0,84 |
-| Geraniol | top | 422 | 3,20 | 3,66 |
-| Vanillin | heart | 125 | 3,94 | ditimbang |
-| Ethanol | – | 2291 | 35,72 | 45,50 |
+| Limonene | top | 422 | 0,65 | 0,78 |
+| Geraniol | top | 422 | 2,96 | 3,39 |
+| Vanillin | heart | 125 | 3,65 | ditimbang |
+| Ethanol | – | 2291 | 33,11 | 42,18 |
 
 Di contoh ini `converged` bernilai `false`, karena Vanillin mendekati batas 50 % konsentrat. Respons menyertakan `warnings` yang menjelaskannya, ditambah `headspace_abc`, `dry_down`, `mixture_density_g_ml`, dan `suggested_solvent_fraction`.
 

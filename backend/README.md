@@ -95,7 +95,7 @@ and threshold come from a cited reference.
   pure ethanol (7870 Pa) dries in ~10 min; the order in which notes fade is
   the useful output, absolute times depend on that assumption.
 
-### `POST /calc/solve` (engine 2.3.0)
+### `POST /calc/solve` (engine 2.3.1)
 
 Give either `total_solvent_fraction` (mole fraction) or `concentration_pct`
 (fragrance materials as mass % of the product, e.g. EDP 15–20), and either

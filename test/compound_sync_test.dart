@@ -103,5 +103,9 @@ void main() {
     expect(densityForCompound(ok.single.compound), 0.777);
     final copy = CatalogEntry.fromJson(jsonDecode(jsonEncode(ok.single.toJson())) as Map<String, dynamic>);
     expect(densityForCompound(copy.compound), 0.777);
+    final (solid, _) = entriesFromIngredients([
+      Ingredient.fromJson({...m, 'name': 'Padat', 'physical_state': 'solid'}),
+    ]);
+    expect(densityForCompound(solid.single.compound), isNull);
   });
 }

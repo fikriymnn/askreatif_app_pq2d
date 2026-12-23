@@ -116,13 +116,15 @@ def test_solve_by_concentration_and_volume(client):
     assert d["volume_ml"] == 50
     assert sum(c["mass_gram"] for c in d["components"]) == pytest.approx(d["batch_gram"])
     by = {c["name"]: c for c in d["components"]}
+    # The parts fill the bottle; the dissolved solid counts as 1 g/ml.
+    assert sum(c["mass_gram"] if c["volume_ml"] is None else c["volume_ml"] for c in d["components"]) == pytest.approx(50)
     assert by["Vanillin"]["physical_state"] == "solid" and by["Vanillin"]["volume_ml"] is None
     assert by["Linalool"]["volume_ml"] == pytest.approx(by["Linalool"]["mass_gram"] / 0.86, rel=0.01)
     assert by["Limonene"]["role"] == "top" and by["Limonene"]["target_weight"] == 2
     assert any("Vanillin" in w for w in d["warnings"])
     assert [s["label"] for s in d["dry_down"]] == ["0 min", "15 min", "1 jam", "4 jam", "8 jam"]
     assert d["dry_down"][1]["odor_values"]["Ethanol"] < d["dry_down"][0]["odor_values"]["Ethanol"]
-    assert d["engine_version"] == "2.3.0"
+    assert d["engine_version"] == "2.3.1"
 
 
 def test_role_override_and_custom_weights(client):

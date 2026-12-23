@@ -2,7 +2,7 @@
 
 [← Daftar modul](README.md) · Kode: [engine/](../backend/app/engine), [services/](../backend/app/services)
 
-`engine/` berisi rumus murni tanpa database. `services/` menghubungkan rumus dengan data dan bentuk respons API. Versi engine saat ini **2.3.0** (`ENGINE_VERSION` di `formulate.py`) dan tersimpan di setiap formula.
+`engine/` berisi rumus murni tanpa database. `services/` menghubungkan rumus dengan data dan bentuk respons API. Versi engine saat ini **2.3.1** (`ENGINE_VERSION` di `formulate.py`) dan tersimpan di setiap formula.
 
 ## Engine
 
@@ -67,7 +67,7 @@ Kode: [brief.py](../backend/app/engine/brief.py)
 
 1. Tentukan peran: dari permintaan, lalu `note_role` bahan, lalu Psat.
 2. Jalankan solver. Untuk target konsentrasi, fraksi pelarut dicari dengan maksimal 8 iterasi.
-3. Hitung γ, OV, gram, dan ml. Bahan padat tidak diberi ml dan dianggap tidak menambah volume.
+3. Hitung γ, OV, gram, dan ml. Bahan padat tidak diberi ml. Untuk volume campuran, bahan padat dan bahan tanpa densitas dianggap 1 g/ml, sama seperti di kalkulator.
 4. Susun peringatan dalam bahasa Indonesia.
 5. Hitung profil ABC dan dry-down.
 

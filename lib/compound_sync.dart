@@ -114,7 +114,7 @@ class CatalogEntry {
         psat: m.psatPa,
         thr: m.odorThresholdGM3,
         groups: groups,
-        density: (m.densityGMl ?? 0) > 0 ? m.densityGMl : null,
+        density: !m.isSolid && (m.densityGMl ?? 0) > 0 ? m.densityGMl : null, // solids are weighed
         thrInWater: isWaterThresholdNote(m.sources['odor_threshold_g_m3']),
         thrUnverified: isUnverifiedThresholdNote(m.sources['odor_threshold_g_m3']),
       ),

@@ -17,7 +17,7 @@ from ..engine.solver import gram_composition, solve_ov_balance, weighted_balance
 from ..models import Material
 from ..schemas import ComponentResult, DryDownStep, SolveRequest, SolveResponse
 
-ENGINE_VERSION = "2.3.0"
+ENGINE_VERSION = "2.3.1"
 CONCENTRATION_ITERATIONS = 8
 # In a material's threshold citation: the value was measured in water, not air.
 # Same text as lib/threshold_note.dart.
@@ -136,12 +136,14 @@ def compute(fragrances: list[Material], solvents: list[Material], req: SolveRequ
     mass = gram_composition(comps, x, 1.0)  # mass fractions
     concentration = 100 * sum(g["mass_fraction"] for g in mass[:n])
 
-    # Batch size and volumes. Liquids: ml = g / density. Solids are weighed and
-    # assumed to add no volume of their own once dissolved (estimate).
+    # Batch size and volumes. Liquids: ml = g / density. Solids are weighed;
+    # dissolved, they and materials without a density count as about 1 g/ml
+    # (same as batchVolumeMl in lib/formulation_engine.dart).
     known = [(g["mass_fraction"], m) for g, m in zip(mass, materials)]
     unknown_density = [m.name for _, m in known if m.physical_state != "solid" and not m.density_g_ml]
-    liquid_volume_per_g = sum(w / m.density_g_ml for w, m in known if m.physical_state != "solid" and m.density_g_ml)
-    mix_density = 1 / liquid_volume_per_g if liquid_volume_per_g > 0 else None
+    measurable = [m.physical_state != "solid" and bool(m.density_g_ml) for _, m in known]
+    volume_per_g = sum(w / m.density_g_ml if ok else w for (w, m), ok in zip(known, measurable))
+    mix_density = 1 / volume_per_g if any(measurable) else None
     if unknown_density:
         warnings.append("Densitas belum ada untuk: " + ", ".join(unknown_density)
                         + " — volume ml campuran hanya perkiraan.")
