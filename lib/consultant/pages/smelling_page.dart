@@ -66,7 +66,8 @@ class _SmellingPageState extends State<SmellingPage> {
       ];
 
   List<int> get _likedIds {
-    final liked = _marks.entries.where((e) => e.value.liked == true).toList()
+    final ok = {for (final m in ConsultantScope.read(context).selectableMaterials) m.id};
+    final liked = _marks.entries.where((e) => e.value.liked == true && ok.contains(e.key)).toList()
       ..sort((a, b) => (b.value.score ?? 0).compareTo(a.value.score ?? 0));
     return [for (final e in liked) e.key];
   }
@@ -97,7 +98,7 @@ class _SmellingPageState extends State<SmellingPage> {
     final c = ConsultantScope.read(context);
     final picked = await pickMaterials(
       context,
-      exclude: {..._visibleIds(c.fragranceMaterials)},
+      exclude: {..._visibleIds(c.selectableMaterials)},
       title: 'Tambah bahan untuk dicium',
     );
     if (picked.isNotEmpty) setState(() => _extra.addAll(picked));
@@ -114,8 +115,8 @@ class _SmellingPageState extends State<SmellingPage> {
   @override
   Widget build(BuildContext context) {
     final c = ConsultantScope.of(context);
-    final visible = _visibleIds(c.fragranceMaterials);
-    final mats = c.fragranceMaterials.where((m) => visible.contains(m.id)).toList();
+    final visible = _visibleIds(c.selectableMaterials);
+    final mats = c.selectableMaterials.where((m) => visible.contains(m.id)).toList();
     final groups = <String, List<Ingredient>>{};
     for (final m in mats) {
       groups.putIfAbsent(m.abcFamily ?? '?', () => []).add(m);
@@ -132,13 +133,12 @@ class _SmellingPageState extends State<SmellingPage> {
       ...widget.session.suggestedFamilies.where(groups.containsKey),
       ...(groups.keys.where((k) => !widget.session.suggestedFamilies.contains(k)).toList()..sort()),
     ];
-    final likedCount = _marks.values.where((m) => m.liked == true).length;
+    final likedCount = _likedIds.length;
     final wide = windowSizeOf(context) != WindowSize.compact;
 
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppTheme.bg,
-        surfaceTintColor: Colors.transparent,
         title: const Text('Cium bahan'),
         actions: [
           TextButton.icon(
@@ -157,8 +157,8 @@ class _SmellingPageState extends State<SmellingPage> {
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: NoticeBox(
                   icon: Icons.format_quote,
-                  color: AppTheme.green400,
-                  text: '“${widget.session.brief}” — cium satu per satu di blotter, '
+                  color: AppTheme.brand,
+                  text: '“${widget.session.brief}”. Cium satu per satu di blotter, '
                       'catat suka/tidak dan beri nilai. Bahan yang disukai otomatis masuk formula.',
                 ),
               ),
@@ -187,7 +187,7 @@ class _SmellingPageState extends State<SmellingPage> {
                       const SizedBox(width: 8),
                       Text(
                         '${groups[code]!.length} bahan',
-                        style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+                        style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
                       ),
                     ],
                   ),
@@ -282,15 +282,15 @@ class _SmellCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final border = switch (liked) {
-      true => AppTheme.green400,
-      false => const Color(0xFF8D6E63),
+      true => AppTheme.brand,
+      false => AppTheme.textMuted,
       null => AppTheme.border,
     };
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       decoration: BoxDecoration(
-        color: liked == true ? AppTheme.green900.withValues(alpha: 0.35) : AppTheme.bgCard,
-        borderRadius: BorderRadius.circular(12),
+        color: liked == true ? AppTheme.brandTint.withValues(alpha: 0.35) : AppTheme.bgCard,
+        borderRadius: BorderRadius.circular(AppTheme.radius),
         border: Border.all(color: border, width: liked == null ? 1 : 1.5),
       ),
       padding: const EdgeInsets.fromLTRB(14, 10, 8, 8),
@@ -328,7 +328,7 @@ class _SmellCard extends StatelessWidget {
                     'disukai ${history!.liked} dari ${history!.rated} sesi',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+                    style: const TextStyle(fontSize: 12.5, color: AppTheme.textSecondary),
                   ),
                 ),
               ],
@@ -344,7 +344,7 @@ class _SmellCard extends StatelessWidget {
                 activeIcon: Icons.thumb_down_alt,
                 tooltip: 'Tidak suka',
                 active: liked == false,
-                color: const Color(0xFFBCAAA4),
+                color: AppTheme.textSecondary,
                 onTap: () => onLiked(false),
               ),
               _ToggleIcon(
@@ -352,7 +352,7 @@ class _SmellCard extends StatelessWidget {
                 activeIcon: Icons.thumb_up_alt,
                 tooltip: 'Suka',
                 active: liked == true,
-                color: AppTheme.green400,
+                color: AppTheme.brand,
                 onTap: () => onLiked(true),
               ),
             ],
@@ -393,7 +393,7 @@ class _ToggleIcon extends StatelessWidget {
   }
 }
 
-/// Multi-select picker over the catalogue (fragrance materials only).
+/// Multi-select picker over the catalogue (fragrance materials that may be used).
 Future<Set<int>> pickMaterials(
   BuildContext context, {
   Set<int> exclude = const {},
@@ -403,7 +403,7 @@ Future<Set<int>> pickMaterials(
   final selected = <int>{};
   var query = '';
   String? family; // ABC letter, null = all
-  final families = {for (final m in c.fragranceMaterials) ...m.abcShares.keys};
+  final families = {for (final m in c.selectableMaterials) ...m.abcShares.keys};
   final result = await showModalBottomSheet<Set<int>>(
     context: context,
     isScrollControlled: true,
@@ -411,14 +411,17 @@ Future<Set<int>> pickMaterials(
     showDragHandle: true,
     backgroundColor: AppTheme.bgSurface,
     constraints: const BoxConstraints(maxWidth: 640),
-    builder: (context) => StatefulBuilder(
+    // The sheet is a route of its own, outside the page's scope; the tiles need it.
+    builder: (context) => ConsultantScope(
+      controller: c,
+      child: StatefulBuilder(
       builder: (context, setSheet) => DraggableScrollableSheet(
         expand: false,
         initialChildSize: 0.85,
         maxChildSize: 0.95,
         builder: (context, scroll) {
           final q = query.toLowerCase();
-          final list = c.fragranceMaterials
+          final list = c.selectableMaterials
               .where((m) =>
                   !exclude.contains(m.id) &&
                   (q.isEmpty || m.name.toLowerCase().contains(q)) &&
@@ -471,7 +474,7 @@ Future<Set<int>> pickMaterials(
                       Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: ChoiceChip(
-                          label: Text('${f.code} · ${f.name}'),
+                          label: Text('${f.code} ${f.name}'),
                           selected: family == f.code,
                           selectedColor: familyColor(f.code).withValues(alpha: 0.25),
                           onSelected: (v) => setSheet(() => family = v ? f.code : null),
@@ -501,6 +504,7 @@ Future<Set<int>> pickMaterials(
             ],
           );
         },
+      ),
       ),
     ),
   );

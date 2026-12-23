@@ -5,6 +5,7 @@ import '../api/api_client.dart';
 import '../api/models.dart';
 import '../consultant_scope.dart';
 import '../format.dart';
+import '../safety.dart';
 import '../widgets/common.dart';
 
 double? _parse(String t) => double.tryParse(t.trim().replaceAll('.', '').replaceAll(',', '.'));
@@ -19,6 +20,7 @@ Future<Order?> showCreateOrderDialog(
   double concentrationPct = 18,
 }) {
   final api = ConsultantScope.read(context).api;
+  final byId = ConsultantScope.read(context).materialById;
   final volume = TextEditingController(text: fmtNum(volumeMl, digits: 0));
   final conc = TextEditingController(text: fmtNum(concentrationPct, digits: 0));
   final price = TextEditingController();
@@ -54,7 +56,12 @@ Future<Order?> showCreateOrderDialog(
           return d == null || d <= 0 || d > max ? 'Isi angka yang valid' : null;
         }
 
+        // Follows the concentration typed here, not only the saved formula.
+        final risks = safetyOf(formulation.components, byId, concentrationPct: _parseDecimal(conc.text))
+            .where((a) => a.severity != AlertSeverity.info);
+
         return AlertDialog(
+          scrollable: true,
           title: const Text('Buat order'),
           content: SizedBox(
             width: 400,
@@ -65,9 +72,10 @@ Future<Order?> showCreateOrderDialog(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    '${customer.name} · ${formulation.name}',
+                    '${customer.name}, ${formulation.name}',
                     style: const TextStyle(color: AppTheme.textSecondary),
                   ),
+                  for (final a in risks) ...[const SizedBox(height: 12), SafetyNotice(alert: a)],
                   const SizedBox(height: 16),
                   Row(
                     children: [
@@ -83,6 +91,7 @@ Future<Order?> showCreateOrderDialog(
                       Expanded(
                         child: TextFormField(
                           controller: conc,
+                          onChanged: (_) => setDialog(() {}),
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
                           decoration: const InputDecoration(labelText: 'Konsentrasi', suffixText: '%', border: OutlineInputBorder()),
                           validator: (v) => positive(v, max: 100),

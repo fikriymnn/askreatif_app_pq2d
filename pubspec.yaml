@@ -64,6 +64,18 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - assets/
+
+  fonts:
+    # Teks. Lafontype, SIL Open Font License (assets/fonts/gantari/OFL.txt).
+    - family: Gantari
+      fonts:
+        - asset: assets/fonts/gantari/Gantari.ttf
+    # Angka di tabel (lebar digit sama) dan huruf Yunani. Apache 2.0.
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/roboto/Roboto-Regular.ttf
+        - asset: assets/fonts/roboto/Roboto-Medium.ttf
+          weight: 500
   #   - images/a_dot_burr.jpeg
   #   - images/a_dot_ham.jpeg
 

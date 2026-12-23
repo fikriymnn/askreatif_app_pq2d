@@ -1,298 +1,217 @@
-// ============================================================
-// ASKREATIF Perfumery Engine — Phase 9
-// IFRA Safety & Regulatory System
-// ============================================================
-// IFRA 51st Amendment limits (2023) — leave-on skin product
-// category as primary reference. Extend with other categories.
-// Allergen flags per EU Regulation (EC) No 1223/2009.
-// Phototoxicity warnings based on published data.
-// ============================================================
-// ⚠️  Data is provided for RESEARCH purposes only.
-//     Always verify against the official IFRA standard and
-//     consult a qualified regulatory toxicologist before
-//     commercial use.
-// ============================================================
+// Safety check for a finished fine fragrance (IFRA Category 4, leave-on).
+//
+// Used by the offline calculator and by consultant mode. Every figure below
+// was read from the source documents on 2026-12-23:
+//
+// * IFRA Standards, index of the 51st Amendment (30 June 2023), and the
+//   individual standard of each restricted material. Limits are the maximum
+//   concentration in the FINISHED product, Category 4 "fine fragrance".
+//   https://ifrafragrance.org/standards-library
+// * EU labelling of fragrance allergens: Regulation (EU) 2023/1545, and the
+//   earlier list of 26 allergens (European Commission / SCCS).
+//   Leave-on products: label above 0.001 %.
+// * EU prohibition of CAS 80-54-6: Regulation (EU) 2021/1902, Annex II no.
+//   1666, applies from 1 March 2022.
+//
+// This is a screening aid, not a safety assessment. Indonesian (BPOM) rules
+// are not covered. Re-check the table whenever IFRA publishes an amendment.
 
-// ── IFRA Product Categories ────────────────────────────────
-enum IfraCategory {
-  cat1,  // Hydroalcoholic products applied to non-protected skin (EDT etc.)
-  cat2,  // Deodorant, body spray
-  cat4,  // Fine fragrance (Parfum, EDP)
-  cat11, // Rinse-off: shampoo, bath gel
-}
-
-// ── IFRA Limit Entry ──────────────────────────────────────
-class IfraLimit {
-  final String compound;
-  final Map<IfraCategory, double> limits; // % w/w in finished product
-  final bool isRestricted;
-  final bool isBanned;
-  final String? note;
-
-  const IfraLimit({
-    required this.compound,
-    required this.limits,
-    this.isRestricted = false,
-    this.isBanned = false,
-    this.note,
+/// What the sources say about one substance.
+class SafetyRule {
+  const SafetyRule(
+    this.cas,
+    this.name, {
+    this.ifraMaxPct,
+    this.ifraStandard,
+    this.needsAntioxidant = false,
+    this.euAllergen = false,
+    this.euProhibited = false,
   });
+
+  final String cas;
+
+  /// Name in the ASKREATIF catalogue; only used when a material has no CAS.
+  final String name;
+
+  /// IFRA Category 4 maximum, % w/w of the finished product.
+  final double? ifraMaxPct;
+
+  /// File name of the standard the limit was read from.
+  final String? ifraStandard;
+
+  /// IFRA specification: peroxide value below 20 mmol/L.
+  final bool needsAntioxidant;
+  final bool euAllergen;
+  final bool euProhibited;
 }
 
-// ── IFRA Database (51st Amendment, selected compounds) ─────
-const List<IfraLimit> ifraDatabase = [
-  IfraLimit(
-    compound: 'Geraniol',
-    limits: {
-      IfraCategory.cat1: 6.4,
-      IfraCategory.cat4: 100.0,
-      IfraCategory.cat11: 5.3,
-    },
-    isRestricted: true,
-    note: 'Skin sensitiser at high concentrations.',
-  ),
-  IfraLimit(
-    compound: 'Linalool',
-    limits: {
-      IfraCategory.cat1: 100.0,
-      IfraCategory.cat4: 100.0,
-      IfraCategory.cat11: 100.0,
-    },
-  ),
-  IfraLimit(
-    compound: 'Citronellol',
-    limits: {
-      IfraCategory.cat1: 13.0,
-      IfraCategory.cat4: 100.0,
-      IfraCategory.cat11: 5.0,
-    },
-    isRestricted: true,
-  ),
-  IfraLimit(
-    compound: 'Eugenol',
-    limits: {
-      IfraCategory.cat1: 0.5,
-      IfraCategory.cat4: 0.5,
-      IfraCategory.cat11: 0.5,
-    },
-    isRestricted: true,
-    note: 'Strong allergen; EU-listed sensitiser; Declaration required ≥0.001%.',
-  ),
-  IfraLimit(
-    compound: 'Cinnamaldehyde',
-    limits: {
-      IfraCategory.cat1: 0.05,
-      IfraCategory.cat4: 0.05,
-      IfraCategory.cat11: 0.2,
-    },
-    isRestricted: true,
-    note: 'Potent sensitiser. Likely prohibited in leave-on above 0.05%.',
-  ),
-  IfraLimit(
-    compound: 'Isoamyl Acetate',
-    limits: {
-      IfraCategory.cat1: 100.0,
-      IfraCategory.cat4: 100.0,
-      IfraCategory.cat11: 100.0,
-    },
-  ),
-  IfraLimit(
-    compound: 'Coumarin',
-    limits: {
-      IfraCategory.cat1: 0.3,
-      IfraCategory.cat4: 0.3,
-      IfraCategory.cat11: 0.5,
-    },
-    isRestricted: true,
-    note: 'EU-listed allergen; Declaration required ≥0.001% rinse-off, ≥0.01% leave-on.',
-  ),
-  IfraLimit(
-    compound: 'Benzaldehyde',
-    limits: {
-      IfraCategory.cat1: 0.1,
-      IfraCategory.cat4: 0.1,
-      IfraCategory.cat11: 3.0,
-    },
-    isRestricted: true,
-  ),
-  IfraLimit(
-    compound: 'Benzyl Acetate',
-    limits: {
-      IfraCategory.cat1: 4.9,
-      IfraCategory.cat4: 100.0,
-      IfraCategory.cat11: 100.0,
-    },
-  ),
-  IfraLimit(
-    compound: 'Limonene',
-    limits: {
-      IfraCategory.cat1: 1.0,
-      IfraCategory.cat4: 10.0,
-      IfraCategory.cat11: 2.0,
-    },
-    isRestricted: true,
-    note: 'Oxidises to allergen limonene hydroperoxide; use antioxidant.',
-  ),
-  IfraLimit(
-    compound: 'Vanillin',
-    limits: {
-      IfraCategory.cat1: 1.5,
-      IfraCategory.cat4: 100.0,
-      IfraCategory.cat11: 100.0,
-    },
-  ),
-  IfraLimit(
-    compound: 'Galaxolide',
-    limits: {
-      IfraCategory.cat1: 7.0,
-      IfraCategory.cat4: 100.0,
-      IfraCategory.cat11: 3.9,
-    },
-  ),
-  IfraLimit(
-    compound: 'Ambroxan',
-    limits: {
-      IfraCategory.cat1: 100.0,
-      IfraCategory.cat4: 100.0,
-      IfraCategory.cat11: 100.0,
-    },
-  ),
+const List<SafetyRule> safetyRules = [
+  // Restricted by an IFRA standard.
+  SafetyRule('80-54-6', 'Lily Aldehyde', ifraMaxPct: 1.4, ifraStandard: 'IFRA_STD_015', euProhibited: true),
+  SafetyRule('100-52-7', 'Benzaldehyde', ifraMaxPct: 0.25, ifraStandard: 'IFRA_STD_007', euAllergen: true),
+  SafetyRule('104-55-2', 'Cinnamaldehyde', ifraMaxPct: 0.25, ifraStandard: 'IFRA_STD_018', euAllergen: true),
+  SafetyRule('91-64-5', 'Coumarin', ifraMaxPct: 1.5, ifraStandard: 'IFRA_STD_023', euAllergen: true),
+  SafetyRule('106-02-5', 'Macrolide', ifraMaxPct: 2.4, ifraStandard: 'IFRA_STD_026'),
+  SafetyRule('97-53-0', 'Eugenol', ifraMaxPct: 2.5, ifraStandard: 'IFRA_STD_035', euAllergen: true),
+  SafetyRule('33704-61-9', 'Cashmeran', ifraMaxPct: 3.8, ifraStandard: 'IFRA_STD_028'),
+  SafetyRule('106-24-1', 'Geraniol', ifraMaxPct: 4.7, ifraStandard: 'IFRA_STD_037', euAllergen: true),
+  SafetyRule('101-86-0', 'Alpha Hexyl Cinnamaldehyde',
+      ifraMaxPct: 9.9, ifraStandard: 'IFRA_STD_040', euAllergen: true),
+  SafetyRule('106-22-9', 'Citronellol', ifraMaxPct: 12, ifraStandard: 'IFRA_STD_022', euAllergen: true),
+  SafetyRule('54464-57-2', 'Iso E Super', ifraMaxPct: 20, ifraStandard: 'IFRA_STD_068', euAllergen: true),
+  // IFRA specification only.
+  SafetyRule('5989-27-5', 'Limonene', ifraStandard: 'IFRA_STD_186', needsAntioxidant: true, euAllergen: true),
+  SafetyRule('78-70-6', 'Linalool', ifraStandard: 'IFRA_STD_187', needsAntioxidant: true, euAllergen: true),
+  // No IFRA standard, but an EU label allergen.
+  SafetyRule('121-33-5', 'Vanillin', euAllergen: true),
+  SafetyRule('89-78-1', 'Menthol', euAllergen: true),
+  SafetyRule('1222-05-5', 'Galaxolide', euAllergen: true),
+  // Looked up: not in the IFRA index and not found in the EU allergen lists.
+  SafetyRule('236391-76-7', 'Romandolide'),
+  SafetyRule('198404-98-7', 'Javanol'),
+  SafetyRule('140-11-4', 'Benzyl Acetate'),
+  SafetyRule('2277-19-2', 'CIS-6-NONEAL'),
+  SafetyRule('123-92-2', 'Isoamyl Acetate'),
+  SafetyRule('106-30-9', 'Oenanthic Ether'),
+  SafetyRule('3681-71-8', 'Cis-3-Hexenyl Acetate'),
+  SafetyRule('112-54-9', 'Dodecanal'),
+  SafetyRule('28219-60-5', 'Sandalmysore Core'),
+  SafetyRule('127-41-3', 'a- ionone'),
+  SafetyRule('6413-10-1', 'Frukton'),
+  SafetyRule('6790-58-5', 'Ambroxan'),
+  SafetyRule('141773-73-1', 'Helvetolida'),
+  SafetyRule('142-92-7', 'Hexyl Acetate'),
+  SafetyRule('24851-98-7', 'Hedione'),
+  SafetyRule('106-25-2', 'Nerol'),
+  SafetyRule('112-14-1', 'Octyl Acetate'),
+  SafetyRule('4707-47-5', 'Evernyl'),
+  SafetyRule('28219-61-6', 'Bacdanol'),
+  SafetyRule('112-06-1', 'Heptyl Acetate'),
+  SafetyRule('1139-30-6', 'Caryophyllene Oxide'),
+  SafetyRule('5986-55-0', 'Patchouli Alcohol'),
+  SafetyRule('77-54-3', 'Cedryl Acetate'),
 ];
 
-// ── EU Allergen Declaration List ──────────────────────────
-const Set<String> euAllergens = {
-  'Geraniol',
-  'Linalool',
-  'Citronellol',
-  'Eugenol',
-  'Cinnamaldehyde',
-  'Coumarin',
-  'Limonene',
-  'Benzaldehyde',
-};
+/// EU label threshold for leave-on products, % w/w.
+const double euAllergenLabelPct = 0.001;
 
-// ── Phototoxic Compounds ──────────────────────────────────
-const Set<String> phototoxicCompounds = {
-  // Furanocoumarins, bergapten-containing materials
-  // These are fragrance raw materials, not explicitly in our
-  // compound list, but included as a safeguard pattern.
-  'Benzyl Acetate', // mild phototoxicity reports
-};
+/// One fragrance material of a finished product (leave solvents out).
+class SafetyInput {
+  const SafetyInput({required this.name, this.cas, required this.pct});
 
-// ── Safety Check Result ───────────────────────────────────
-class SafetyAlert {
-  final String compound;
-  final AlertSeverity severity;
-  final String message;
-  final double? limitPct;      // IFRA limit for category
-  final double? actualPct;     // Actual concentration in formula
+  final String name;
+  final String? cas;
 
-  const SafetyAlert({
-    required this.compound,
-    required this.severity,
-    required this.message,
-    this.limitPct,
-    this.actualPct,
-  });
+  /// % w/w of the finished product.
+  final double pct;
 }
 
 enum AlertSeverity { info, warning, critical }
 
-// ── Safety Checker ────────────────────────────────────────
-class FormulaSafetyChecker {
-  final IfraCategory category;
+class SafetyAlert {
+  const SafetyAlert({required this.severity, required this.message, this.materials = const []});
 
-  const FormulaSafetyChecker({
-    this.category = IfraCategory.cat1,
-  });
+  final AlertSeverity severity;
+  final String message;
+  final List<String> materials;
+}
 
-  /// Check a formula's safety. Returns list of alerts (may be empty).
-  List<SafetyAlert> check({
-    required List<String> compoundNames,
-    required List<double> massFractionsPct, // 0–100 w/w%
-  }) {
-    final List<SafetyAlert> alerts = [];
+/// CAS decides. The name only counts when there is no CAS, so a material that
+/// merely shares a name is never cleared by mistake.
+SafetyRule? safetyRuleFor({String? cas, required String name}) {
+  final c = cas?.trim() ?? '';
+  final n = name.trim().toLowerCase();
+  for (final r in safetyRules) {
+    if (c.isNotEmpty ? r.cas == c : r.name.toLowerCase() == n) return r;
+  }
+  return null;
+}
 
-    for (int i = 0; i < compoundNames.length; i++) {
-      final String name = compoundNames[i];
-      final double actualPct = massFractionsPct[i];
+/// True for materials that must not be offered in pickers or suggestions.
+/// They stay in the catalogue so old formulas can still be opened. Keep in
+/// step with backend/app/engine/regulatory.py.
+bool isProhibitedMaterial({String? cas, required String name}) =>
+    safetyRuleFor(cas: cas, name: name)?.euProhibited ?? false;
 
-      // ── IFRA limit check ──────────────────────────────
-      final IfraLimit? entry = _findEntry(name);
-      if (entry != null) {
-        if (entry.isBanned) {
-          alerts.add(SafetyAlert(
-            compound: name,
-            severity: AlertSeverity.critical,
-            message: '$name is BANNED by IFRA. Remove from formula.',
-          ));
-          continue;
-        }
-        final double? limit = entry.limits[category];
-        if (limit != null && actualPct > limit) {
-          alerts.add(SafetyAlert(
-            compound: name,
-            severity: AlertSeverity.critical,
-            message: '$name exceeds IFRA limit for category '
-                '${_catName(category)}: '
-                '${actualPct.toStringAsFixed(2)}% > ${limit.toStringAsFixed(2)}%.',
-            limitPct: limit,
-            actualPct: actualPct,
-          ));
-        } else if (entry.isRestricted) {
-          alerts.add(SafetyAlert(
-            compound: name,
-            severity: AlertSeverity.warning,
-            message: '$name is restricted. '
-                '${entry.note ?? "Check IFRA 51st Amendment."}',
-            limitPct: limit,
-            actualPct: actualPct,
-          ));
-        }
-      }
+/// Checks a finished fine fragrance; most serious alerts first. Materials the
+/// table does not know are reported, never silently passed.
+List<SafetyAlert> checkFormulaSafety(List<SafetyInput> materials) {
+  final critical = <SafetyAlert>[], warning = <SafetyAlert>[], info = <SafetyAlert>[];
+  final names = <SafetyRule, List<String>>{};
+  final totals = <SafetyRule, double>{};
+  final unknown = <String>[];
 
-      // ── EU Allergen declaration ───────────────────────
-      if (euAllergens.contains(name) && actualPct >= 0.01) {
-        alerts.add(SafetyAlert(
-          compound: name,
-          severity: AlertSeverity.info,
-          message: '$name is an EU-listed allergen. '
-              'Declaration required on label (≥0.01% leave-on).',
-          actualPct: actualPct,
+  for (final m in materials) {
+    if (m.pct <= 0) continue;
+    final rule = safetyRuleFor(cas: m.cas, name: m.name);
+    if (rule == null) {
+      unknown.add(m.name);
+      continue;
+    }
+    // The same substance under two names counts as one.
+    (names[rule] ??= []).add(m.name);
+    totals[rule] = (totals[rule] ?? 0) + m.pct;
+  }
+
+  final within = <String>[], label = <String>[], oxidise = <String>[], noStandard = <String>[];
+  for (final MapEntry(key: rule, value: pct) in totals.entries) {
+    final who = names[rule]!;
+    final name = who.join(' + ');
+    final max = rule.ifraMaxPct;
+    if (rule.euProhibited) {
+      critical.add(SafetyAlert(
+        severity: AlertSeverity.critical,
+        materials: who,
+        message: '$name (CAS ${rule.cas}) dilarang dalam kosmetik di Uni Eropa sejak 1 Maret 2022. '
+            'Ganti bahan ini.',
+      ));
+    }
+    if (max != null) {
+      if (pct > max + 1e-9) {
+        critical.add(SafetyAlert(
+          severity: AlertSeverity.critical,
+          materials: who,
+          message: '$name ${_pct(pct)} melebihi batas IFRA untuk parfum, yaitu ${_pct(max)} dari produk jadi.',
         ));
+      } else {
+        within.add('$name ${_pct(pct)} (maks. ${_pct(max)})');
       }
-
-      // ── Phototoxicity ─────────────────────────────────
-      if (phototoxicCompounds.contains(name)) {
-        alerts.add(SafetyAlert(
-          compound: name,
-          severity: AlertSeverity.warning,
-          message: '$name has reported phototoxicity. '
-              'Avoid high sun-exposure application.',
-          actualPct: actualPct,
-        ));
-      }
+    } else if (!rule.needsAntioxidant) {
+      noStandard.add(name);
     }
-
-    // Sort: critical → warning → info
-    alerts.sort((a, b) =>
-        b.severity.index.compareTo(a.severity.index));
-    return alerts;
+    if (rule.needsAntioxidant) oxidise.add(name);
+    if (rule.euAllergen && pct > euAllergenLabelPct) label.add(name);
   }
 
-  IfraLimit? _findEntry(String name) {
-    try {
-      return ifraDatabase.firstWhere((e) => e.compound == name);
-    } catch (_) {
-      return null;
-    }
+  if (unknown.isNotEmpty) {
+    warning.add(SafetyAlert(
+      severity: AlertSeverity.warning,
+      materials: unknown,
+      message: 'Belum ada data keamanan untuk: ${unknown.join(', ')}. '
+          'Periksa dokumen IFRA dan SDS pemasok sebelum dipakai.',
+    ));
+  }
+  void note(List<String> items, String message) {
+    if (items.isNotEmpty) info.add(SafetyAlert(severity: AlertSeverity.info, message: message, materials: items));
   }
 
-  String _catName(IfraCategory c) {
-    switch (c) {
-      case IfraCategory.cat1:  return 'Cat 1 (EDT/Spray)';
-      case IfraCategory.cat2:  return 'Cat 2 (Deo Spray)';
-      case IfraCategory.cat4:  return 'Cat 4 (Parfum)';
-      case IfraCategory.cat11: return 'Cat 11 (Rinse-off)';
-    }
-  }
+  note(within, 'Dalam batas IFRA: ${within.join(', ')}.');
+  note(label, 'Alergen yang wajib ditulis di label untuk Uni Eropa: ${label.join(', ')}.');
+  note(oxidise, 'Mudah teroksidasi menjadi pemicu alergi: ${oxidise.join(', ')}. '
+      'IFRA mensyaratkan nilai peroksida di bawah 20 mmol/L; antioksidan membantu.');
+  note(noStandard, 'Tidak punya standar IFRA (Amandemen 51): ${noStandard.join(', ')}. '
+      'Ini bukan jaminan aman.');
+
+  return [...critical, ...warning, ...info];
+}
+
+/// Shown under every result.
+const String safetyDisclaimer = 'Pemeriksaan awal untuk parfum (IFRA Kategori 4) dan aturan label Uni Eropa. '
+    'Aturan BPOM belum tercakup. Pastikan ke dokumen resmi sebelum menjual.';
+
+String _pct(double v) {
+  final digits = v >= 0.1 ? 2 : (v >= 0.001 ? 4 : 6);
+  var s = v.toStringAsFixed(digits);
+  s = s.replaceFirst(RegExp(r'\.?0+$'), '');
+  return '${s.replaceFirst('.', ',')} %';
 }

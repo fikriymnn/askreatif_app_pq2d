@@ -1,4 +1,5 @@
 import 'package:askreatif_app/color_theme.dart';
+import 'package:askreatif_app/ifra_safety.dart' show isProhibitedMaterial;
 import 'package:material_ui/material_ui.dart';
 
 import '../api/models.dart';
@@ -61,11 +62,17 @@ class _SessionsPageState extends State<SessionsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const TabHeader(title: 'Sesi konsultasi', subtitle: 'Brief pelanggan → cium bahan → formula'),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _newSession,
-        icon: const Icon(Icons.add),
-        label: const Text('Sesi baru'),
+      appBar: const TabHeader(title: 'Sesi konsultasi', subtitle: 'Dari brief pelanggan, cium bahan, sampai jadi formula'),
+      // The empty state already has this button.
+      floatingActionButton: FutureBuilder(
+        future: _future,
+        builder: (context, snap) => snap.data?.$1.isNotEmpty ?? false
+            ? FloatingActionButton.extended(
+                onPressed: _newSession,
+                icon: const Icon(Icons.add),
+                label: const Text('Sesi baru'),
+              )
+            : const SizedBox.shrink(),
       ),
       body: FutureBuilder(
         future: _future,
@@ -129,20 +136,14 @@ class _SessionTile extends StatelessWidget {
     final liked = session.ratings.where((r) => r.liked).length;
     return Material(
       color: AppTheme.bgCard,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppTheme.radius),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              CircleAvatar(
-                backgroundColor: AppTheme.green900,
-                foregroundColor: AppTheme.green100,
-                child: Text((customer?.name ?? '?').substring(0, 1).toUpperCase()),
-              ),
-              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -166,9 +167,9 @@ class _SessionTile extends StatelessWidget {
                       children: [
                         for (final f in session.suggestedFamilies) FamilyBadge(code: f),
                         Text(
-                          '${fmtDate(session.createdAt.toLocal())} · '
+                          '${fmtDate(session.createdAt.toLocal())}, '
                           '${session.ratings.isEmpty ? 'belum mencium bahan' : '$liked disukai dari ${session.ratings.length}'}',
-                          style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                          style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
                         ),
                       ],
                     ),
@@ -218,7 +219,6 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
         return Scaffold(
           appBar: AppBar(
             backgroundColor: AppTheme.bg,
-            surfaceTintColor: Colors.transparent,
             title: Text(data == null ? 'Sesi' : data.$2.name),
           ),
           body: switch (snap.connectionState) {
@@ -238,6 +238,12 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
     final rated = [...s.ratings]..sort((a, b) => (b.score ?? 0).compareTo(a.score ?? 0));
     final liked = rated.where((r) => r.liked).toList();
     final disliked = rated.where((r) => !r.liked).toList();
+    bool blocked(Rating r) {
+      final m = byId[r.materialId];
+      return m != null && isProhibitedMaterial(cas: m.cas, name: m.name);
+    }
+
+    final usable = liked.where((r) => !blocked(r)).toList();
 
     Future<void> smell() async {
       await pushConsultant<void>(context, SmellingPage(session: s));
@@ -250,7 +256,7 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
         FormulaPage(
           session: s,
           customer: customer,
-          initialMaterialIds: [for (final r in liked) r.materialId],
+          initialMaterialIds: [for (final r in usable) r.materialId],
         ),
       );
       if (mounted) _reload();
@@ -267,7 +273,7 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
               fmtDate(s.createdAt.toLocal()),
               if (s.consultant != null) 'konsultan ${s.consultant}',
               if (customer.phone != null) customer.phone!,
-            ].join(' · '),
+            ].join(', '),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -290,7 +296,7 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
             title: 'Hasil mencium',
             subtitle: s.ratings.isEmpty
                 ? 'Belum ada bahan yang dicium'
-                : '${liked.length} disukai · ${disliked.length} tidak',
+                : '${liked.length} disukai, ${disliked.length} tidak',
             trailing: TextButton.icon(
               onPressed: smell,
               icon: const Icon(Icons.air),
@@ -309,13 +315,15 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
                           dense: true,
                           leading: Icon(
                             r.liked ? Icons.thumb_up_alt : Icons.thumb_down_alt_outlined,
-                            color: r.liked ? AppTheme.green400 : AppTheme.textMuted,
+                            color: r.liked ? AppTheme.brand : AppTheme.textMuted,
                           ),
                           title: Text(byId[r.materialId]?.name ?? 'Bahan #${r.materialId}'),
-                          subtitle: r.note == null ? null : Text(r.note!),
+                          subtitle: blocked(r)
+                              ? const Text('Dilarang, tidak dimasukkan ke formula baru')
+                              : (r.note == null ? null : Text(r.note!)),
                           trailing: r.score == null
                               ? null
-                              : Text('★' * r.score!, style: const TextStyle(color: Color(0xFFFFCA28))),
+                              : Text('★' * r.score!, style: const TextStyle(color: AppTheme.star)),
                         ),
                     ],
                   ),
@@ -331,9 +339,9 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
             ),
             child: formulas.isEmpty
                 ? Text(
-                    liked.isEmpty
+                    usable.isEmpty
                         ? 'Setelah mencium bahan, bahan yang disukai otomatis masuk ke formula.'
-                        : '${liked.length} bahan yang disukai siap disusun menjadi formula.',
+                        : '${usable.length} bahan yang disukai siap disusun menjadi formula.',
                     style: const TextStyle(color: AppTheme.textSecondary),
                   )
                 : Column(
@@ -341,11 +349,11 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
                       for (final f in formulas)
                         ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.science_outlined, color: AppTheme.green400),
+                          leading: const Icon(Icons.science_outlined, color: AppTheme.brand),
                           title: Text(f.name),
                           subtitle: Text(
-                            '${f.components.where((x) => !x.isSolvent).length} bahan · '
-                            '${fmtDate(f.createdAt.toLocal())} · engine ${f.engineVersion}',
+                            '${f.components.where((x) => !x.isSolvent).length} bahan, '
+                            '${fmtDate(f.createdAt.toLocal())}, engine ${f.engineVersion}',
                           ),
                           trailing: OutlinedButton(
                             onPressed: () async {

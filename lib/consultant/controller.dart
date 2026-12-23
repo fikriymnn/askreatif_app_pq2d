@@ -1,3 +1,4 @@
+import 'package:askreatif_app/ifra_safety.dart' show isProhibitedMaterial;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -36,6 +37,11 @@ class ConsultantController extends ChangeNotifier {
   Map<String, AbcFamily> get familyByCode => {for (final f in families) f.code: f};
   Map<int, Ingredient> get materialById => {for (final m in materials) m.id: m};
   List<Ingredient> get fragranceMaterials => materials.where((m) => !m.isSolvent).toList();
+
+  /// What may go into a new formula: prohibited materials stay visible in the
+  /// catalogue but are not offered.
+  List<Ingredient> get selectableMaterials =>
+      fragranceMaterials.where((m) => !isProhibitedMaterial(cas: m.cas, name: m.name)).toList();
   List<Ingredient> get solventMaterials => materials.where((m) => m.isSolvent).toList();
 
   Future<void> loadSettings() async {

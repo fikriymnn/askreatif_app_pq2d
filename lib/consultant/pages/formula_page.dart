@@ -10,6 +10,7 @@ import '../consultant_scope.dart';
 import '../format.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../safety.dart';
 import 'order_actions.dart';
 import 'smelling_page.dart';
 
@@ -229,7 +230,7 @@ class _FormulaPageState extends State<FormulaPage> {
 
   Future<String?> _askName() {
     final who = _customer?.name;
-    final ctl = TextEditingController(text: '${who ?? 'Formula'} · ${fmtDate(DateTime.now())}');
+    final ctl = TextEditingController(text: '${who ?? 'Formula'}, ${fmtDate(DateTime.now())}');
     return showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
@@ -263,7 +264,7 @@ class _FormulaPageState extends State<FormulaPage> {
       concentrationPct: _concentration,
     );
     if (order != null && mounted) {
-      showInfo(context, 'Order #${order.id} dibuat — lihat di tab Order');
+      showInfo(context, 'Order #${order.id} dibuat, lihat di tab Order');
     }
   }
 
@@ -275,8 +276,7 @@ class _FormulaPageState extends State<FormulaPage> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppTheme.bg,
-        surfaceTintColor: Colors.transparent,
-        title: Text(_customer == null ? 'Susun formula' : 'Formula · ${_customer!.name}'),
+        title: Text(_customer == null ? 'Susun formula' : 'Formula untuk ${_customer!.name}'),
       ),
       body: size == WindowSize.expanded
           ? Row(
@@ -321,7 +321,7 @@ class _Inputs extends StatelessWidget {
       children: [
         SectionCard(
           title: 'Bahan',
-          subtitle: '${s._ids.length} bahan · minimal 2',
+          subtitle: '${s._ids.length} bahan, minimal 2',
           trailing: IconButton.filledTonal(
             tooltip: 'Tambah bahan',
             onPressed: s._addMaterials,
@@ -451,8 +451,7 @@ class _Inputs extends StatelessWidget {
         Material(
           color: AppTheme.bgCard,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: const BorderSide(color: AppTheme.border),
+            borderRadius: BorderRadius.circular(AppTheme.radius),
           ),
           clipBehavior: Clip.antiAlias,
           child: Theme(
@@ -463,14 +462,14 @@ class _Inputs extends StatelessWidget {
                 'Top ${fmtNum(s._weights[NoteRole.top]!, digits: 1)} : '
                 'Heart ${fmtNum(s._weights[NoteRole.heart]!, digits: 1)} : '
                 'Base ${fmtNum(s._weights[NoteRole.base]!, digits: 1)}',
-                style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
               ),
               childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               children: [
                 const Text(
                   'Target OV relatif tiap peran. 2 : 1 : 1 artinya top note dibuat dua kali lebih '
                   'tercium daripada heart dan base saat baru disemprot.',
-                  style: TextStyle(fontSize: 12, color: AppTheme.textSecondary, height: 1.4),
+                  style: TextStyle(fontSize: 13, color: AppTheme.textSecondary, height: 1.4),
                 ),
                 for (final r in NoteRole.values)
                   Row(
@@ -566,7 +565,7 @@ class _ResultsPane extends StatelessWidget {
     final s = state;
     final r = s._result;
     if (s._error != null) {
-      return NoticeBox(text: s._error!, icon: Icons.error_outline, color: const Color(0xFFE57373));
+      return NoticeBox(text: s._error!, icon: Icons.error_outline, color: AppTheme.danger);
     }
     if (r == null) {
       return const SectionCard(
@@ -592,6 +591,8 @@ class _ResultsPane extends StatelessWidget {
           const SizedBox(height: 12),
         ],
         _Summary(result: r),
+        const SizedBox(height: 12),
+        SafetyCard(alerts: componentSafety(context, r.components)),
         const SizedBox(height: 12),
         for (final w in r.warnings) ...[NoticeBox(text: w), const SizedBox(height: 8)],
         _Recipe(result: r),
@@ -619,7 +620,7 @@ class _ResultsPane extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: null,
                 icon: const Icon(Icons.check),
-                label: Text('Tersimpan · ${s._saved!.name}'),
+                label: Text('Tersimpan: ${s._saved!.name}'),
               ),
               FilledButton.icon(
                 onPressed: s._customer == null ? null : s._order,
@@ -656,41 +657,40 @@ class _Summary extends StatelessWidget {
         'skor ${fmtNum(r.ovBalance, digits: 2)} (0 = tepat target)',
       ),
     ];
-    return LayoutBuilder(
+    return SectionCard(
+      child: LayoutBuilder(
       builder: (context, box) {
         final cols = box.maxWidth >= 640 ? 4 : 2;
-        final w = (box.maxWidth - (cols - 1) * 10) / cols;
+        final w = (box.maxWidth - (cols - 1) * 20) / cols;
         return Wrap(
-          spacing: 10,
-          runSpacing: 10,
+          spacing: 20,
+          runSpacing: 16,
           children: [
             for (final (label, value, hint) in tiles)
-              Container(
+              SizedBox(
                 width: w,
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: AppTheme.bgCard,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: label == 'Keseimbangan' && !r.converged
-                        ? const Color(0xFFFFCA28).withValues(alpha: 0.5)
-                        : AppTheme.border,
-                  ),
-                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(label, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                    Text(label, style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
                     const SizedBox(height: 4),
-                    Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+                    Text(
+                      value,
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w600,
+                        color: label == 'Keseimbangan' && !r.converged ? AppTheme.warn : AppTheme.textPrimary,
+                      ),
+                    ),
                     const SizedBox(height: 2),
-                    Text(hint, style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                    Text(hint, style: const TextStyle(fontSize: 12.5, color: AppTheme.textMuted)),
                   ],
                 ),
               ),
           ],
         );
       },
+    ),
     );
   }
 }
@@ -715,14 +715,14 @@ class _Recipe extends StatelessWidget {
             padding: EdgeInsets.only(bottom: 6),
             child: Row(
               children: [
-                Expanded(child: Text('Bahan', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary))),
+                Expanded(child: Text('Bahan', style: TextStyle(fontSize: 13, color: AppTheme.textSecondary))),
                 SizedBox(
                   width: 84,
-                  child: Text('Gram', textAlign: TextAlign.end, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                  child: Text('Gram', textAlign: TextAlign.end, style: TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
                 ),
                 SizedBox(
                   width: 84,
-                  child: Text('ml', textAlign: TextAlign.end, style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                  child: Text('ml', textAlign: TextAlign.end, style: TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
                 ),
               ],
             ),
@@ -742,7 +742,7 @@ class _Recipe extends StatelessWidget {
                         Text(c.name, style: TextStyle(fontWeight: c.isSolvent ? FontWeight.w400 : FontWeight.w600)),
                         if (c.role != null) RoleChip(role: c.role!),
                         if (c.isSolvent)
-                          const Text('pelarut', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                          const Text('pelarut', style: TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
                       ],
                     ),
                   ),
@@ -820,8 +820,8 @@ class _OdourBalance extends StatelessWidget {
                       fmtOv(rows[i].odorValue),
                       textAlign: TextAlign.end,
                       style: TextStyle(
-                        fontSize: 12,
-                        color: rows[i].odorValue < 1 ? const Color(0xFFE57373) : AppTheme.textSecondary,
+                        fontSize: 13,
+                        color: rows[i].odorValue < 1 ? AppTheme.danger : AppTheme.textSecondary,
                       ),
                     ),
                   ),
@@ -924,7 +924,7 @@ class _QuickAdjust extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      '${c.familyByCode[e.key]?.name ?? e.key} · ${fmtNum(e.value, digits: 0)} %',
+                      '${c.familyByCode[e.key]?.name ?? e.key} ${fmtNum(e.value, digits: 0)} %',
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -954,8 +954,8 @@ class _QuickAdjust extends StatelessWidget {
                       if (rolesChanged)
                         'Bobot peran ${fmtNum(top, digits: 1)} : ${fmtNum(s._weights[NoteRole.heart]!, digits: 1)} : ${fmtNum(base, digits: 1)}',
                       for (final m in changedMaterials) '${m.name} ×${fmtNum(s._materialWeights[m.id]!, digits: 2)}',
-                    ].join(' · '),
-                    style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary, height: 1.4),
+                    ].join(', '),
+                    style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary, height: 1.4),
                   ),
                 ),
                 TextButton(
@@ -1019,19 +1019,19 @@ class _Recommendations extends StatelessWidget {
           ),
           if (s._recError != null) ...[
             const SizedBox(height: 8),
-            Text(s._recError!, style: const TextStyle(color: Color(0xFFE57373))),
+            Text(s._recError!, style: const TextStyle(color: AppTheme.danger)),
           ],
           if (rec != null) ...[
             const SizedBox(height: 12),
             if (rec.allGood)
               const Text('Semua bahan sudah bisa mencapai targetnya dan sesuai brief.',
-                  style: TextStyle(color: AppTheme.green200)),
+                  style: TextStyle(color: AppTheme.brand)),
             for (final a in rec.materials.where((a) => !a.isOk)) ...[
               _AdviceHeader(title: a.name, chip: _statusLabel[a.status] ?? a.status, message: a.message),
               if (a.candidates.isEmpty)
                 const Padding(
                   padding: EdgeInsets.only(bottom: 12),
-                  child: Text('Belum ada calon yang cocok di katalog.', style: TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+                  child: Text('Belum ada calon yang cocok di katalog.', style: TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
                 ),
               for (final c in a.candidates)
                 _CandidateRow(
@@ -1082,15 +1082,15 @@ class _AdviceHeader extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFB74D).withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(10),
+                  color: AppTheme.warn.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(AppTheme.radius),
                 ),
-                child: Text(chip, style: const TextStyle(color: Color(0xFFFFB74D), fontSize: 11)),
+                child: Text(chip, style: const TextStyle(color: AppTheme.warn, fontSize: 12.5)),
               ),
             ],
           ),
           const SizedBox(height: 2),
-          Text(message, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12, height: 1.35)),
+          Text(message, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13, height: 1.35)),
         ],
       ),
     );
@@ -1116,8 +1116,8 @@ class _CandidateRow extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
       decoration: BoxDecoration(
         color: AppTheme.bgSurface,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: check?.improves == true ? AppTheme.green800 : AppTheme.border),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+        border: Border.all(color: check?.improves == true ? AppTheme.brand : AppTheme.border),
       ),
       child: Row(
         children: [
@@ -1136,17 +1136,17 @@ class _CandidateRow extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 2),
-                Text(c.reason, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12, height: 1.3)),
+                Text(c.reason, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13, height: 1.3)),
                 if (check != null) ...[
                   const SizedBox(height: 2),
                   Text(
                     'Setelah ditukar: S ${fmtNum(check.ovBalance)}'
                     '${current == null ? '' : ' (sekarang ${fmtNum(current!)})'}'
-                    '${check.converged ? ' · konvergen' : ''}'
-                    '${check.stuck.isEmpty ? '' : ' · mentok: ${check.stuck.join(', ')}'}',
+                    '${check.converged ? ', konvergen' : ''}'
+                    '${check.stuck.isEmpty ? '' : ', mentok: ${check.stuck.join(', ')}'}',
                     style: TextStyle(
-                      fontSize: 12,
-                      color: check.improves ? AppTheme.green200 : AppTheme.textMuted,
+                      fontSize: 13,
+                      color: check.improves ? AppTheme.brand : AppTheme.textMuted,
                     ),
                   ),
                 ],
@@ -1179,14 +1179,14 @@ class _HeadspaceAbc extends StatelessWidget {
       title: 'Profil aroma ABC',
       subtitle: 'Porsi tiap famili di udara di atas parfum (ditimbang dengan odour value, tanpa pelarut). '
           'Pilih waktu untuk melihat perubahan karakter.',
-      borderRadius: 12,
+      borderRadius: AppTheme.radius,
       style: const AbcHeadspaceStyle(
         surface: AppTheme.bgCard,
-        border: AppTheme.border,
+        border: AppTheme.bgCard,
         text: AppTheme.textPrimary,
         muted: AppTheme.textSecondary,
-        track: AppTheme.bgSurface,
-        accent: AppTheme.green400,
+        track: AppTheme.bgCardHover,
+        accent: AppTheme.brand,
       ),
     );
   }
@@ -1257,7 +1257,7 @@ class _DryDownStepView extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppTheme.bgSurface,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1268,7 +1268,7 @@ class _DryDownStepView extends StatelessWidget {
               const Spacer(),
               Text(
                 'sisa ${fmtPct(step.remainingMassPct, digits: 0)}',
-                style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+                style: const TextStyle(fontSize: 12.5, color: AppTheme.textSecondary),
               ),
             ],
           ),
@@ -1278,11 +1278,11 @@ class _DryDownStepView extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 6),
               child: Text(
                 '${step.dominant} masih dominan',
-                style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary, fontStyle: FontStyle.italic),
+                style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary, fontStyle: FontStyle.italic),
               ),
             ),
           if (top.isEmpty)
-            const Text('Hampir tidak tercium', style: TextStyle(fontSize: 12, color: AppTheme.textSecondary))
+            const Text('Hampir tidak tercium', style: TextStyle(fontSize: 13, color: AppTheme.textSecondary))
           else
             for (final e in top)
               Padding(
@@ -1290,7 +1290,7 @@ class _DryDownStepView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(e.key, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
+                    Text(e.key, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
                     const SizedBox(height: 3),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(3),

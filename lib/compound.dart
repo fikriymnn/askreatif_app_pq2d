@@ -13,12 +13,22 @@ class Compound {
   final double thr;
   final Map<String, int> groups;
 
+  /// CAS number from the server; null for built-in compounds, which the
+  /// safety check recognises by name.
+  final String? cas;
+
+  /// True when [thr] is really a threshold in water, so computed amounts
+  /// cannot be trusted (see threshold_note.dart).
+  final bool thrInWater;
+
   Compound({
     required this.name,
     required this.mw,
     required this.psat,
     required this.thr,
     required this.groups,
+    this.cas,
+    this.thrInWater = false,
   });
 }
 
@@ -35,14 +45,14 @@ final List<Compound> builtinCompounds = [
     name: "Romandolide",
     mw: 270.36,
     psat: 0.1,
-    thr: 0.00004,
+    thr: 4e-7, // g/m³ — 0.4 ng/L, Liu et al., Eur. J. Org. Chem. 2016, 976; was 0.00004
     groups: {"CH3": 4, "CH2": 4, "CH": 2, "C": 1, "CH2COO": 2},
   ),
   Compound(
     name: "Cashmeran",
     mw: 206.32,
     psat: 1.24,
-    thr: 0.00001,
+    thr: 8.9e-7, // g/m³ — 0.89 ng/L, Felker et al., Angew. Chem. Int. Ed. 2015, 54, 1960; was 0.00001
     groups: {"CH3": 5, "CH2": 2, "CH": 1, "C": 2, "C=C": 1, "CH2CO": 1},
   ),
   Compound(
@@ -56,7 +66,7 @@ final List<Compound> builtinCompounds = [
     name: "Benzyl Acetate",
     mw: 150.18,
     psat: 0.219e2,
-    thr: 1.66e-3,
+    thr: 3.32e-4, // g/m³ — Teixeira et al., Perfumery Radar 2.0, Table 3; was 1.66e-3
     groups: {"ACH": 5, "ACCH2": 1, "CH3COO": 1},
   ),
   Compound(
@@ -84,14 +94,14 @@ final List<Compound> builtinCompounds = [
     name: "Isoamyl Acetate",
     mw: 130.19,
     psat: 746.6, // Pa — 5.6 mmHg × 133.322 (Parchem); was 5.33, an mmHg-range value
-    thr: 0.002,
+    thr: 3.01e-4, // g/m³ — Teixeira, PhD thesis (2011) Table S1; was 0.002
     groups: {"CH3": 2, "CH2": 2, "CH": 1, "CH3COO": 1},
   ),
   Compound(
     name: "Macrolide",
     mw: 240.39,
     psat: 0.08,
-    thr: 0.001,
+    thr: 2.1e-6, // g/m³ — 2.1 ng/L, Gautschi et al., Chimia 2001, 55, 379; was 0.001
     groups: {"CH2": 13, "CH2COO": 1}, // ω-pentadecalactone, C15H28O2
   ),
   Compound(
@@ -113,6 +123,7 @@ final List<Compound> builtinCompounds = [
     mw: 158.24,
     psat: 90.66, // Pa — 0.68 mmHg (EPI Suite via TGSC); was 0.0427
     thr: 0.002,
+    thrInWater: true,
     groups: {"CH3": 2, "CH2": 5, "CH2COO": 1},
   ),
   Compound(
@@ -133,7 +144,7 @@ final List<Compound> builtinCompounds = [
     name: "Sandalmysore Core",
     mw: 194.31,
     psat: 0.128,
-    thr: 0.051,
+    thr: 1e-7, // g/m³ — 0.1 ng/L, Gautschi et al., Chimia 2001, 55, 379; was 0.051
     groups: {"CH3": 4, "CH2": 3, "CH": 1, "C": 1, "CH=C": 2, "OH": 1},
   ),
   Compound(
@@ -141,6 +152,7 @@ final List<Compound> builtinCompounds = [
     mw: 192.3,
     psat: 1.8,
     thr: 0.00003,
+    thrInWater: true,
     groups: {
       "CH3": 3,
       "CH2": 2,
@@ -176,49 +188,49 @@ final List<Compound> builtinCompounds = [
     name: "Helvetolida",
     mw: 284.44,
     psat: 1.33,
-    thr: 0.0000017,
+    thr: 1.1e-6, // g/m³ — 1.1 ng/L, Liu et al., Eur. J. Org. Chem. 2016, 976; was 0.0000017
     groups: {"CH3": 6, "CH2": 5, "CH": 1, "C": 2, "CH-O": 1, "CH2COO": 1},
   ),
   Compound(
     name: "Hexyl Acetate",
     mw: 144.21,
     psat: 176, // Pa at 25 °C (was 1.76e-5, exponent typo)
-    thr: 2e-9,
+    thr: 2.62e-4, // g/m³ — Teixeira, PhD thesis (2011) Table S1; was 2e-9
     groups: {"CH3": 1, "CH2": 5, "CH3COO": 1},
   ),
   Compound(
     name: "Hedione",
     mw: 226.31,
     psat: 0.0947, // Pa — 0.00071 mmHg × 133.322 (Parchem); was 71e-5 (the mmHg figure)
-    thr: 1.5e-2,
+    thr: 2.28e-6, // g/m³ — Teixeira, PhD thesis (2011) Table S1; was 1.5e-2
     groups: {"CH3": 2, "CH2": 5, "CH": 2, "CH2CO": 1, "CH2COO": 1},
   ),
   Compound(
     name: "Nerol",
     mw: 154.25,
     psat: 2.39,
-    thr: 0.0000006,
+    thr: 6e-5, // g/m³ — 60 ng/L, J. Agric. Food Chem. 2016, doi:10.1021/acs.jafc.6b04534; was 0.0000006
     groups: {"CH3": 3, "CH2": 3, "CH=C": 2, "OH": 1},
   ),
   Compound(
     name: "Citronellol",
     mw: 156.27,
     psat: 8.6,
-    thr: 0.018,
+    thr: 1e-5, // g/m³ — 10 ng/L, Food Chem. 2017, doi:10.1016/j.foodchem.2017.04.053; was 0.018
     groups: {"CH3": 3, "CH2": 4, "CH=C": 1, "CH": 1, "OH": 1},
   ),
   Compound(
     name: "Octyl Acetate",
     mw: 172.26,
     psat: 25.86,
-    thr: 0.00019,
+    thr: 1.41e-4, // g/m³ — 20 ppb v/v at 25 °C, Physiol. Behav. 2008, doi:10.1016/j.physbeh.2008.09.021; was 0.00019
     groups: {"CH3": 1, "CH2": 7, "CH3COO": 1},
   ),
   Compound(
     name: "Cinnamaldehyde",
     mw: 132.16,
     psat: 3.85,
-    thr: 0.05,
+    thr: 4.42e-6, // g/m³ — Teixeira, PhD thesis (2011) Table S1; was 0.05
     groups: {"ACH": 5, "AC": 1, "CH=CH": 1, "CHO": 1},
   ),
   Compound(
@@ -232,7 +244,7 @@ final List<Compound> builtinCompounds = [
     name: "Coumarin",
     mw: 146.14,
     psat: 1.33,
-    thr: 0.034,
+    thr: 3.13e-6, // g/m³ — Teixeira, PhD thesis (2011) Table S1; was 0.034
     groups: {"ACH": 4, "AC": 2, "CH=CH": 1, "COO": 1},
   ),
   Compound(
@@ -253,7 +265,7 @@ final List<Compound> builtinCompounds = [
     name: "Menthol",
     mw: 156.27,
     psat: 7.99,
-    thr: 0.0021,
+    thr: 1.4e-4, // g/m³ — 0.022 ppm (upper estimate), Abraham et al., Chem. Senses 2012, Table 3; was 0.0021
     groups: {"CH3": 3, "CH2": 3, "CH": 4, "OH": 1},
   ),
   Compound(
@@ -268,6 +280,7 @@ final List<Compound> builtinCompounds = [
     mw: 220.35,
     psat: 1,
     thr: 0.41,
+    thrInWater: true,
     groups: {"CH3": 3, "CH2": 5, "CH": 2, "C": 2, "CH2=C": 1, "CH-O": 1},
   ),
   Compound(
@@ -297,7 +310,7 @@ final List<Compound> builtinCompounds = [
     name: "Patchouli Alcohol",
     mw: 222.36,
     psat: 37e-3,
-    thr: 1.27e-9,
+    thr: 9.3e-7, // g/m³ — 0.93 ng/L, van Beek & Joulain, Flavour Fragr. J. 2018, 33, 6; was 1.27e-9
     groups: {"CH3": 4, "CH2": 5, "CH": 3, "C": 3, "OH": 1},
   ),
   Compound(
@@ -311,7 +324,7 @@ final List<Compound> builtinCompounds = [
     name: "Lily Aldehyde",
     mw: 204.31,
     psat: 0.67,
-    thr: 2.7e-4,
+    thr: 2.7e-7, // g/m³ — 0.27 ng/L, ScenTree (secondary source); was 2.7e-4
     groups: {
       "CH3": 4,
       "C": 1,

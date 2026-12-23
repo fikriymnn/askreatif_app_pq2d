@@ -19,7 +19,6 @@ import 'package:askreatif_app/roi.dart';
 // ── Accord Archetype Definitions (unchanged) ──────────────
 class AccordProfile {
   final String name;
-  final String icon;
   final String description;
   final List<String> keyGroups;
   final List<String> keyCompounds;
@@ -32,7 +31,6 @@ class AccordProfile {
 
   const AccordProfile({
     required this.name,
-    required this.icon,
     required this.description,
     required this.keyGroups,
     required this.keyCompounds,
@@ -44,7 +42,6 @@ class AccordProfile {
 const List<AccordProfile> accordArchetypes = [
   AccordProfile(
     name: 'Floral',
-    icon: '🌸',
     description: 'Delicate, petal-like, rosy, jasmine, ylang character.',
     keyGroups: ['OH', 'ACH', 'ACOH', 'CH=C', 'ACCH2'],
     keyCompounds: ['Geraniol', 'Nerol', 'Citronellol', 'Linalool'],
@@ -53,7 +50,6 @@ const List<AccordProfile> accordArchetypes = [
   ),
   AccordProfile(
     name: 'Woody',
-    icon: '🌲',
     description: 'Dry, cedar, sandalwood, vetiver, earthy warmth.',
     keyGroups: ['CH3', 'CH2', 'CH', 'C', 'C=C'],
     keyCompounds: ['Javanol', 'Sandalmysore Core', 'Cashmeran', 'Iso E Super'],
@@ -62,7 +58,6 @@ const List<AccordProfile> accordArchetypes = [
   ),
   AccordProfile(
     name: 'Amber / Oriental',
-    icon: '🍯',
     description: 'Warm, resinous, sweet-balsamic, animalic depth.',
     keyGroups: ['COO', 'CH2COO', 'CH3COO', 'CH3CO', 'CH2CO'],
     keyCompounds: ['Ambroxan', 'Vanillin', 'Coumarin', 'Romandolide'],
@@ -71,7 +66,6 @@ const List<AccordProfile> accordArchetypes = [
   ),
   AccordProfile(
     name: 'Musk',
-    icon: '🌫️',
     description: 'Soft, skin-like, powdery, clean, diffusive.',
     keyGroups: ['CH2O', 'CH3COO', 'CH2COO', 'COO'],
     keyCompounds: ['Galaxolide', 'Ambroxan', 'Romandolide'],
@@ -80,7 +74,6 @@ const List<AccordProfile> accordArchetypes = [
   ),
   AccordProfile(
     name: 'Fresh / Citrus',
-    icon: '🍃',
     description: 'Bright, airy, green, citrus, ozonic, uplifting.',
     keyGroups: ['CH=CH', 'CH2=CH', 'CH2=C', 'CH=C'],
     keyCompounds: [
@@ -94,7 +87,6 @@ const List<AccordProfile> accordArchetypes = [
   ),
   AccordProfile(
     name: 'Gourmand',
-    icon: '🍮',
     description: 'Sweet, edible, caramel, vanilla, lactonic.',
     keyGroups: ['CH3CO', 'CH2CO', 'CH3COO'],
     keyCompounds: ['Vanillin', 'Isoamyl Acetate', 'Benzyl Acetate', 'Coumarin'],
@@ -103,7 +95,6 @@ const List<AccordProfile> accordArchetypes = [
   ),
   AccordProfile(
     name: 'Aromatic / Spicy',
-    icon: '🌿',
     description: 'Herbal, medicinal, warm spice, clove, cinnamon.',
     keyGroups: ['ACH', 'AC', 'ACOH', 'CHO'],
     keyCompounds: ['Eugenol', 'Cinnamaldehyde', 'Vanillin', 'Benzaldehyde'],
@@ -112,7 +103,6 @@ const List<AccordProfile> accordArchetypes = [
   ),
   AccordProfile(
     name: 'Fougère',
-    icon: '☘️',
     description: 'Mossy, lavender-like, hay, coumarinic green.',
     keyGroups: ['COO', 'CH=CH', 'ACH', 'OH'],
     keyCompounds: ['Coumarin', 'Geraniol', 'Evernyl', 'Linalool'],
@@ -395,8 +385,8 @@ AccordIntelligenceResult analyzeAccords({
   // ── Dominant Profile ──────────────────────────────────
   final String dominantProfile =
       scores.isNotEmpty
-          ? '${scores.first.accord.icon} ${scores.first.accord.name}'
-          : 'Undefined';
+          ? scores.first.accord.name
+          : 'Belum jelas';
 
   // ── Blend Character (perfumer summary) ───────────────
   final String blendCharacter = _generateBlendCharacter(scores, harmonyScore);
@@ -418,22 +408,22 @@ String _generateBlendCharacter(List<AccordScore> scores, double harmony) {
   final List<AccordScore> supporting =
       scores.where((s) => s.role == AccordRole.supporting).toList();
 
-  if (dominant.isEmpty) return 'Diffuse, undefined character.';
+  if (dominant.isEmpty) return 'Karakternya menyebar, belum ada accord yang menonjol.';
 
   final String domName = dominant.first.accord.name;
   final String harmonyDesc =
       harmony >= 0.80
-          ? 'well-harmonised'
+          ? 'Campurannya harmonis.'
           : harmony >= 0.60
-          ? 'moderately balanced'
-          : 'contrasting';
+          ? 'Campurannya cukup seimbang.'
+          : 'Campurannya kontras.';
 
-  String character = 'Primarily $domName';
+  String character = 'Terutama $domName';
   if (supporting.isNotEmpty) {
-    final String suppNames = supporting.map((s) => s.accord.name).join(' and ');
-    character += ', supported by $suppNames';
+    final String suppNames = supporting.map((s) => s.accord.name).join(' dan ');
+    character += ', didukung $suppNames';
   }
-  character += '. A $harmonyDesc blend.';
+  character += '. $harmonyDesc';
   return character;
 }
 

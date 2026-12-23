@@ -226,7 +226,7 @@ class _OrderCard extends StatelessWidget {
                       [
                         '#${o.id}',
                         formulation?.name ?? 'Formula #${o.formulationId}',
-                      ].join(' · '),
+                      ].join(', '),
                       style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
                     ),
                   ],
@@ -253,15 +253,15 @@ class _OrderCard extends StatelessWidget {
                 Icon(
                   readyNow ? Icons.notifications_active_outlined : Icons.hourglass_bottom,
                   size: 16,
-                  color: readyNow ? AppTheme.green400 : AppTheme.textSecondary,
+                  color: readyNow ? AppTheme.brand : AppTheme.textSecondary,
                 ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     readyNow
-                        ? 'Maserasi selesai (${fmtDate(ready)}) — tandai siap dan kabari pelanggan'
-                        : 'Siap ${fmtDate(ready)} · ${fmtRelativeDay(ready)}',
-                    style: TextStyle(color: readyNow ? AppTheme.green400 : null),
+                        ? 'Maserasi selesai (${fmtDate(ready)}). Tandai siap dan kabari pelanggan'
+                        : 'Siap ${fmtDate(ready)}, ${fmtRelativeDay(ready)}',
+                    style: TextStyle(color: readyNow ? AppTheme.brand : null),
                   ),
                 ),
               ],

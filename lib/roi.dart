@@ -9,6 +9,7 @@
 
 import 'dart:math';
 import 'package:askreatif_app/compound.dart';
+import 'package:askreatif_app/note_role.dart';
 
 // ── ROI Calculation ───────────────────────────────────────
 /// Relative Odor Impact for compound i in a mixture.
@@ -136,15 +137,12 @@ NoteState classifyDynamicNote({
   required double normRoi, // 0–1
   required double t, // elapsed time (hours)
 }) {
-  // ── Classic note by Psat ──────────────────────────────
-  String classic;
-  if (c.psat >= 5.0) {
-    classic = 'Top';
-  } else if (c.psat >= 0.3) {
-    classic = 'Heart';
-  } else {
-    classic = 'Base';
-  }
+  // ── Classic note by Psat (shared thresholds, lib/note_role.dart) ──
+  final String classic = switch (psatRole(c.psat)) {
+    PsatRole.top => 'Top',
+    PsatRole.heart => 'Heart',
+    PsatRole.base => 'Base',
+  };
 
   // ── Evaporation fraction ──────────────────────────────
   final double k = _kConst(c);

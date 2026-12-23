@@ -3,6 +3,7 @@
 // consultant mode, so all colours come in through [AbcHeadspaceStyle].
 
 import 'package:askreatif_app/abc_profiles.dart';
+import 'package:askreatif_app/color_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One moment in time: a label ("0 menit", "1 jam") and letter → %.
@@ -93,7 +94,7 @@ class _AbcHeadspaceCardState extends State<AbcHeadspaceCard> {
     }
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: st.surface,
         borderRadius: BorderRadius.circular(widget.borderRadius),
@@ -104,14 +105,14 @@ class _AbcHeadspaceCardState extends State<AbcHeadspaceCard> {
         children: [
           Text(
             widget.title,
-            style: TextStyle(color: st.text, fontSize: 15, fontWeight: FontWeight.w600),
+            style: TextStyle(color: st.text, fontSize: 18, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 2),
           Text(
             widget.subtitle ??
                 'Porsi tiap famili di udara di atas parfum, ditimbang dengan odour value. '
                     'Pelarut tidak dihitung.',
-            style: TextStyle(color: st.muted, fontSize: 12),
+            style: TextStyle(color: st.muted, fontSize: 13, height: 1.45),
           ),
           const SizedBox(height: 14),
           if (frames.length > 1) ...[
@@ -125,16 +126,16 @@ class _AbcHeadspaceCardState extends State<AbcHeadspaceCard> {
           ],
           // Stacked bar
           ClipRRect(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.zero,
             child: SizedBox(
-              height: 22,
+              height: 34,
               child: Row(
                 children: [
                   for (final e in main)
                     Expanded(
                       flex: (e.value * 10).round().clamp(1, 1000),
                       child: Tooltip(
-                        message: '${e.key} · ${abcFamily(e.key).name}: ${e.value.toStringAsFixed(1)} %',
+                        message: '${abcFamily(e.key).name}: ${e.value.toStringAsFixed(1)} %',
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 250),
                           color: abcFamily(e.key).color,
@@ -143,9 +144,11 @@ class _AbcHeadspaceCardState extends State<AbcHeadspaceCard> {
                               e.value >= 8
                                   ? Text(
                                     e.key,
-                                    style: const TextStyle(
-                                      color: Color(0xFF1A1A1A),
-                                      fontSize: 11,
+                                    style: TextStyle(
+                                      color: abcFamily(e.key).color.computeLuminance() < 0.2
+                                          ? Colors.white
+                                          : AppTheme.textPrimary,
+                                      fontSize: 13,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   )
@@ -171,7 +174,7 @@ class _AbcHeadspaceCardState extends State<AbcHeadspaceCard> {
               padding: const EdgeInsets.only(top: 4),
               child: Text(
                 'Famili lain di bawah ${widget.minShare.toStringAsFixed(0)} %: ${rest.toStringAsFixed(1)} %',
-                style: TextStyle(color: st.muted, fontSize: 11),
+                style: TextStyle(color: st.muted, fontSize: 13),
               ),
             ),
         ],
@@ -207,7 +210,7 @@ class _TimePicker extends StatelessWidget {
               onSelected: (_) => onChanged(k),
               labelStyle: TextStyle(
                 color: k == index ? style.text : style.muted,
-                fontSize: 12,
+                fontSize: 13,
                 fontWeight: k == index ? FontWeight.w600 : FontWeight.w400,
               ),
               selectedColor: style.accent.withValues(alpha: 0.22),
@@ -227,7 +230,7 @@ class _TimePicker extends StatelessWidget {
           width: 86,
           child: Text(
             frames[index].label,
-            style: TextStyle(color: style.text, fontSize: 12, fontWeight: FontWeight.w600),
+            style: TextStyle(color: style.text, fontSize: 13, fontWeight: FontWeight.w600),
           ),
         ),
         Expanded(
@@ -238,7 +241,7 @@ class _TimePicker extends StatelessWidget {
               inactiveTrackColor: style.track,
               thumbColor: style.accent,
               overlayColor: style.accent.withValues(alpha: 0.12),
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7, elevation: 0, pressedElevation: 0),
             ),
             child: Slider(
               value: index.toDouble(),
@@ -268,13 +271,13 @@ class _LegendRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: LayoutBuilder(
         builder: (context, box) {
-          final labelWidth = box.maxWidth < 420 ? 120.0 : 190.0;
+          final labelWidth = box.maxWidth < 420 ? 120.0 : 260.0;
           return Row(
             children: [
               Container(
                 width: 10,
                 height: 10,
-                decoration: BoxDecoration(color: f.color, borderRadius: BorderRadius.circular(2)),
+                decoration: BoxDecoration(color: f.color, borderRadius: BorderRadius.zero),
               ),
               const SizedBox(width: 8),
               SizedBox(
@@ -283,13 +286,13 @@ class _LegendRow extends StatelessWidget {
                   TextSpan(
                     children: [
                       TextSpan(
-                        text: '${f.code} · ${f.name}',
-                        style: TextStyle(color: style.text, fontSize: 12.5, fontWeight: FontWeight.w600),
+                        text: '${f.code}  ${f.name}',
+                        style: TextStyle(color: style.text, fontSize: 14, fontWeight: FontWeight.w600),
                       ),
                       if (box.maxWidth >= 420)
                         TextSpan(
                           text: '  ${f.description}',
-                          style: TextStyle(color: style.muted, fontSize: 11),
+                          style: TextStyle(color: style.muted, fontSize: 13),
                         ),
                     ],
                   ),
@@ -300,10 +303,10 @@ class _LegendRow extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
+                  borderRadius: BorderRadius.zero,
                   child: LinearProgressIndicator(
                     value: (share / 100).clamp(0.0, 1.0),
-                    minHeight: 6,
+                    minHeight: 8,
                     backgroundColor: style.track,
                     color: f.color,
                   ),
@@ -311,11 +314,11 @@ class _LegendRow extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               SizedBox(
-                width: 48,
+                width: 52,
                 child: Text(
                   '${share.toStringAsFixed(share >= 10 ? 0 : 1)} %',
                   textAlign: TextAlign.right,
-                  style: TextStyle(color: style.text, fontSize: 12),
+                  style: TextStyle(color: style.text, fontSize: 13),
                 ),
               ),
             ],

@@ -14,6 +14,7 @@ import 'package:askreatif_app/consultant/api/api_client.dart';
 import 'package:askreatif_app/consultant/api/models.dart';
 import 'package:askreatif_app/consultant/controller.dart';
 import 'package:askreatif_app/group_params.dart';
+import 'package:askreatif_app/threshold_note.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -60,9 +61,11 @@ class CatalogEntry {
 
   Map<String, Object?> toJson() => {
         'name': compound.name,
+        if (compound.cas != null) 'cas': compound.cas,
         'mw': compound.mw,
         'psat_pa': compound.psat,
         'odor_threshold_g_m3': compound.thr,
+        'thr_in_water': compound.thrInWater,
         'unifac_groups': compound.groups,
         'abc_profile': profile,
       };
@@ -70,10 +73,14 @@ class CatalogEntry {
   static CatalogEntry fromJson(Map<String, dynamic> j) => CatalogEntry(
         Compound(
           name: j['name'] as String,
+          cas: j['cas'] as String?,
           mw: (j['mw'] as num).toDouble(),
           psat: (j['psat_pa'] as num).toDouble(),
           thr: (j['odor_threshold_g_m3'] as num).toDouble(),
           groups: (j['unifac_groups'] as Map).map((k, v) => MapEntry(k as String, (v as num).toInt())),
+          // Copies saved before this field existed: go by the built-in data.
+          thrInWater: j['thr_in_water'] as bool? ??
+              builtinCompounds.any((c) => c.thrInWater && c.name == j['name'] && c.thr == j['odor_threshold_g_m3']),
         ),
         (j['abc_profile'] as Map? ?? const {}).map((k, v) => MapEntry(k as String, (v as num).toDouble())),
       );
@@ -95,7 +102,15 @@ class CatalogEntry {
       continue;
     }
     ok.add(CatalogEntry(
-      Compound(name: m.name, mw: m.mw, psat: m.psatPa, thr: m.odorThresholdGM3, groups: groups),
+      Compound(
+        name: m.name,
+        cas: m.cas,
+        mw: m.mw,
+        psat: m.psatPa,
+        thr: m.odorThresholdGM3,
+        groups: groups,
+        thrInWater: isWaterThresholdNote(m.sources['odor_threshold_g_m3']),
+      ),
       m.abcShares,
     ));
   }

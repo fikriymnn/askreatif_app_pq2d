@@ -10,6 +10,27 @@ import 'package:flutter_test/flutter_test.dart';
 Compound byName(String n) => builtinCompounds.firstWhere((c) => c.name == n);
 
 void main() {
+  test('Lilial is never proposed, even where it is the natural match', () {
+    // The catalogue offers only Lilial and one alternative.
+    final r = recommendForFormula(FormulaAdviceInput(
+      fragrances: [byName('Limonene'), byName('Menthol')],
+      solvents: [byName('Ethanol')],
+      solventRatios: const [1.0],
+      useConcentration: true,
+      concentrationPct: 18,
+      totalSolventFraction: 0.3,
+      useRoleWeights: true,
+      catalogue: [byName('Lily Aldehyde'), byName('Vanillin')],
+      profiles: {for (final c in builtinCompounds) c.name: abcProfileOf(c.name)},
+    ));
+    final proposed = {
+      for (final m in r.materials) for (final c in m.candidates) ...c.names,
+      for (final a in r.additions) for (final c in a.candidates) ...c.names,
+    };
+    expect(proposed, contains('Vanillin'));
+    expect(proposed, isNot(contains('Lily Aldehyde')));
+  });
+
   // The formula from the calculator screenshot: EDP 18 % in ethanol, role
   // weights on. Menthol hits the ceiling, Iso E Super the floor.
   final names = ['Menthol', 'Limonene', 'Vanillin', 'Iso E Super', 'Romandolide'];

@@ -15,6 +15,7 @@
 
 import 'dart:math';
 import 'package:askreatif_app/compound.dart';
+import 'package:askreatif_app/note_role.dart';
 
 // ── Climate Conditions ────────────────────────────────────
 class ClimateCondition {
@@ -37,7 +38,7 @@ class ClimateCondition {
 
 // ── Preset Climate Profiles ───────────────────────────────
 const ClimateCondition climateEuropeanSpring = ClimateCondition(
-  name: 'European Spring',
+  name: 'Musim semi Eropa',
   ambientTempC: 18.0,
   skinTempC: 32.0,
   relativeHumidity: 0.55,
@@ -46,7 +47,7 @@ const ClimateCondition climateEuropeanSpring = ClimateCondition(
 );
 
 const ClimateCondition climateTropicalHot = ClimateCondition(
-  name: 'Tropical Hot',
+  name: 'Tropis panas',
   ambientTempC: 34.0,
   skinTempC: 36.5,
   relativeHumidity: 0.85,
@@ -55,7 +56,7 @@ const ClimateCondition climateTropicalHot = ClimateCondition(
 );
 
 const ClimateCondition climateMiddleEastDry = ClimateCondition(
-  name: 'Middle East Dry',
+  name: 'Kering Timur Tengah',
   ambientTempC: 40.0,
   skinTempC: 37.5,
   relativeHumidity: 0.15,
@@ -64,7 +65,7 @@ const ClimateCondition climateMiddleEastDry = ClimateCondition(
 );
 
 const ClimateCondition climateNordicWinter = ClimateCondition(
-  name: 'Nordic Winter',
+  name: 'Musim dingin Nordik',
   ambientTempC: -5.0,
   skinTempC: 30.0,
   relativeHumidity: 0.70,
@@ -73,7 +74,7 @@ const ClimateCondition climateNordicWinter = ClimateCondition(
 );
 
 const ClimateCondition climateSEAsiaIndoor = ClimateCondition(
-  name: 'SE Asia Indoor (AC)',
+  name: 'Ruangan ber-AC',
   ambientTempC: 24.0,
   skinTempC: 33.0,
   relativeHumidity: 0.60,
@@ -263,7 +264,7 @@ ClimatePerformanceReport evaluateClimatePerformance({
   // at t=5min normalized
   double projSum = 0.0;
   for (int i = 0; i < fragranceComps.length; i++) {
-    if (fragranceComps[i].psat > 1.0) {
+    if (psatRole(fragranceComps[i].psat) == PsatRole.top) {
       projSum += odorValues[i] * exp(-kValues[i] * (5.0 / 60.0));
     }
   }
@@ -292,23 +293,15 @@ ClimatePerformanceReport evaluateClimatePerformance({
   }
 
   // Summary
-  String summary = '${climate.name}: ';
-  if (longevity > 8) {
-    summary += 'Excellent longevity. ';
-  } else if (longevity > 4) {
-    summary += 'Good longevity. ';
-  } else {
-    summary += 'Short-lived. ';
-  }
-
+  String summary = '';
   if (climate.ambientTempC > 30) {
-    summary += 'Hot conditions amplify top notes and reduce drydown. ';
+    summary += 'Panas menguatkan top note dan memendekkan drydown. ';
   }
   if (climate.relativeHumidity > 0.75) {
-    summary += 'High humidity retards polar compound evaporation. ';
+    summary += 'Udara lembap menahan penguapan bahan polar. ';
   }
   if (climate.airflowMs > 1.5) {
-    summary += 'High airflow enhances projection but reduces longevity. ';
+    summary += 'Angin memperkuat pancaran tapi mengurangi ketahanan. ';
   }
 
   return ClimatePerformanceReport(
@@ -317,6 +310,6 @@ ClimatePerformanceReport evaluateClimatePerformance({
     projectionStrength: projStrength,
     topNoteIntensity: topI,
     drydownBalance: balance,
-    performanceSummary: summary,
+    performanceSummary: summary.trim(),
   );
 }

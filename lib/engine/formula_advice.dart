@@ -26,6 +26,7 @@ import 'package:askreatif_app/compound.dart';
 import 'package:askreatif_app/engine/odor_value.dart';
 import 'package:askreatif_app/engine/ov_solver.dart';
 import 'package:askreatif_app/engine/unifac.dart';
+import 'package:askreatif_app/ifra_safety.dart' show isProhibitedMaterial;
 
 const double adviceTolerance = 0.1; // |ln(OV/w) − mean| beyond which a stuck material is off target
 const double singleSimilarity = 0.7;
@@ -282,7 +283,10 @@ FormulaAdvice recommendForFormula(FormulaAdviceInput inp) {
   final floor = minFractionFor(fragrant);
   final ceiling = max(maxShareOfConcentrate * fragrant, fragrant / n);
   final inFormula = {for (final c in inp.fragrances) c.name};
-  final pool = [for (final c in inp.catalogue) if (!inFormula.contains(c.name)) c];
+  final pool = [
+    for (final c in inp.catalogue)
+      if (!inFormula.contains(c.name) && !isProhibitedMaterial(cas: c.cas, name: c.name)) c,
+  ];
 
   List<_Scored> rank(List<Compound> from, Map<String, double> ref, Compound? orig, double? ideal, String? role) {
     final s0 = orig == null ? 0.0 : compoundStrength(orig);

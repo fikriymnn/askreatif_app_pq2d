@@ -1,10 +1,12 @@
 import 'package:askreatif_app/color_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:askreatif_app/sheet.dart';
+
 import '../api/models.dart';
 import '../theme.dart';
 
-/// Centres content and caps its width so lines stay readable on tablets
+/// Lines content up with the page title and caps its width so lines stay readable on tablets
 /// and desktops; padding shrinks on phones.
 class PageFrame extends StatelessWidget {
   const PageFrame({super.key, required this.child, this.maxWidth = 1100});
@@ -16,7 +18,7 @@ class PageFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final compact = windowSizeOf(context) == WindowSize.compact;
     return Align(
-      alignment: Alignment.topCenter,
+      alignment: Alignment.topLeft,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
         child: Padding(
@@ -35,7 +37,7 @@ class SectionCard extends StatelessWidget {
     this.subtitle,
     this.trailing,
     required this.child,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = const EdgeInsets.all(20),
   });
 
   final String? title;
@@ -52,8 +54,7 @@ class SectionCard extends StatelessWidget {
     return Material(
       color: AppTheme.bgCard,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppTheme.border),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
@@ -70,7 +71,7 @@ class SectionCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title!, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                      Text(title!, style: t.titleMedium?.copyWith(fontSize: 18, fontWeight: FontWeight.w600)),
                       if (subtitle != null) ...[
                         const SizedBox(height: 2),
                         Text(subtitle!, style: t.bodySmall?.copyWith(color: AppTheme.textSecondary)),
@@ -99,23 +100,19 @@ class FamilyBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = familyColor(code);
     final letter = code ?? '?';
     return Tooltip(
-      message: name == null ? 'Famili $letter' : 'Famili $letter · $name',
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: name == null ? 0 : 8),
-        constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: c.withValues(alpha: 0.16),
-          borderRadius: BorderRadius.circular(13),
-          border: Border.all(color: c.withValues(alpha: 0.55)),
-        ),
-        child: Text(
-          name == null ? letter : '$letter · $name',
-          style: TextStyle(color: c, fontWeight: FontWeight.w700, fontSize: 12),
-        ),
+      message: name == null ? 'Famili $letter' : 'Famili $letter $name',
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Blotter(color: familyColor(code)),
+          const SizedBox(width: 6),
+          Text(
+            name == null ? letter : '$letter $name',
+            style: const TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600, fontSize: 13.5),
+          ),
+        ],
       ),
     );
   }
@@ -132,16 +129,9 @@ class RoleChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = roleColor(role.api);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: c.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(
-        auto ? '${role.label} · auto' : role.label,
-        style: TextStyle(color: c, fontSize: 12, fontWeight: FontWeight.w600),
-      ),
+    return Text(
+      auto ? '${role.label} (auto)' : role.label,
+      style: TextStyle(color: c, fontSize: 13.5, fontWeight: FontWeight.w600),
     );
   }
 }
@@ -154,25 +144,25 @@ class StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (Color c, IconData icon) = switch (status) {
-      OrderStatus.pending => (const Color(0xFFFFB74D), Icons.schedule),
-      OrderStatus.paid => (const Color(0xFF64B5F6), Icons.payments_outlined),
-      OrderStatus.macerating => (const Color(0xFFBA68C8), Icons.hourglass_bottom),
-      OrderStatus.ready => (AppTheme.green400, Icons.check_circle_outline),
+      OrderStatus.pending => (AppTheme.warn, Icons.schedule),
+      OrderStatus.paid => (AppTheme.info, Icons.payments_outlined),
+      OrderStatus.macerating => (const Color(0xFF66509A), Icons.hourglass_bottom),
+      OrderStatus.ready => (AppTheme.brand, Icons.check_circle_outline),
       OrderStatus.delivered => (AppTheme.textSecondary, Icons.inventory_2_outlined),
-      OrderStatus.cancelled => (const Color(0xFFE57373), Icons.block),
+      OrderStatus.cancelled => (AppTheme.danger, Icons.block),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: c.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(20),
+        color: c.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(4),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 14, color: c),
           const SizedBox(width: 6),
-          Text(status.label, style: TextStyle(color: c, fontSize: 12, fontWeight: FontWeight.w600)),
+          Text(status.label, style: TextStyle(color: c, fontSize: 13, fontWeight: FontWeight.w600)),
         ],
       ),
     );
@@ -205,7 +195,7 @@ class StarRating extends StatelessWidget {
                 child: Icon(
                   (value ?? 0) >= i ? Icons.star_rounded : Icons.star_outline_rounded,
                   size: size,
-                  color: (value ?? 0) >= i ? const Color(0xFFFFCA28) : AppTheme.textMuted,
+                  color: (value ?? 0) >= i ? AppTheme.star : AppTheme.textMuted,
                 ),
               ),
             ),
@@ -274,7 +264,7 @@ class ErrorPanel extends StatelessWidget {
         icon: Icons.cloud_off_outlined,
         title: 'Gagal memuat data',
         message: message,
-        tone: const Color(0xFFE57373),
+        tone: AppTheme.danger,
         action: onRetry == null
             ? null
             : OutlinedButton.icon(
@@ -287,7 +277,7 @@ class ErrorPanel extends StatelessWidget {
 
 /// Amber note box used for solver warnings and hints.
 class NoticeBox extends StatelessWidget {
-  const NoticeBox({super.key, required this.text, this.icon = Icons.info_outline, this.color = const Color(0xFFFFCA28)});
+  const NoticeBox({super.key, required this.text, this.icon = Icons.info_outline, this.color = AppTheme.warn});
 
   final String text;
   final IconData icon;
@@ -298,9 +288,11 @@ class NoticeBox extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
+        // Opaque, so it looks the same on a card and on the page.
+        color: color == AppTheme.warn
+            ? AppTheme.warnTint
+            : Color.alphaBlend(color.withValues(alpha: 0.13), AppTheme.bgCard),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

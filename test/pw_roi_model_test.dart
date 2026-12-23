@@ -9,7 +9,7 @@ void main() {
     expect(relativeImpactOf('Linalool'), closeTo(100, 1e-9));
   });
 
-  test('RI = 100 · S_linalool / S, with S = Psat · M / Thr', () {
+  test('RI = 100, S_linalool / S, with S = Psat, M / Thr', () {
     final lin = intrinsicStrength(_c('Linalool'));
     final lim = intrinsicStrength(_c('Limonene'));
     expect(relativeImpactOf('Limonene'), closeTo(100 * lin / lim, 1e-9));

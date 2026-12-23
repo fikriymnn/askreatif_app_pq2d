@@ -92,7 +92,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     'Di laptop yang sama: http://localhost:8000. Emulator Android: '
                     'http://10.0.2.2:8000. HP/tablet di Wi-Fi yang sama: alamat IP laptop, '
                     'misalnya http://192.168.1.10:8000.',
-                    style: TextStyle(fontSize: 12, color: AppTheme.textSecondary, height: 1.4),
+                    style: TextStyle(fontSize: 13, color: AppTheme.textSecondary, height: 1.4),
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -111,7 +111,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     NoticeBox(
                       text: _testResult!,
                       icon: _testOk ? Icons.check_circle_outline : Icons.error_outline,
-                      color: _testOk ? AppTheme.green400 : const Color(0xFFE57373),
+                      color: _testOk ? AppTheme.brand : AppTheme.danger,
                     ),
                   ],
                 ],

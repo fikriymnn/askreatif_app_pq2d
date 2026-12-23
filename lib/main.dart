@@ -1,3 +1,4 @@
+import 'package:askreatif_app/color_theme.dart';
 import 'package:askreatif_app/welcome_page.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,10 +17,7 @@ class MyApp extends StatelessWidget {
       shortcuts: {},
       debugShowCheckedModeBanner: false,
       title: 'POS Perfume Calculator',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-        visualDensity: VisualDensity.adaptivePlatformDensity,
-      ),
+      theme: appTheme(),
       home: WelcomePage(),
     );
   }

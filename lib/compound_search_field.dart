@@ -199,12 +199,12 @@ class _CompoundSearchFieldState extends State<CompoundSearchField> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(4),
-            borderSide: BorderSide(color: AppTheme.green400),
+            borderSide: BorderSide(color: AppTheme.brand),
           ),
           prefixIcon: Icon(Icons.search, color: AppTheme.textMuted, size: 16),
           suffixIcon:
               widget.selectedValue.isNotEmpty
-                  ? Icon(Icons.check_circle, color: AppTheme.green400, size: 16)
+                  ? Icon(Icons.check_circle, color: AppTheme.brand, size: 16)
                   : Icon(
                     Icons.arrow_drop_down,
                     color: AppTheme.textMuted,
@@ -252,9 +252,9 @@ class _DropdownItemState extends State<_DropdownItem> {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           color:
               widget.isSelected
-                  ? AppTheme.green900.withValues(alpha: 0.6)
+                  ? AppTheme.brandTint.withValues(alpha: 0.6)
                   : _hovered
-                  ? AppTheme.green900.withValues(alpha: 0.3)
+                  ? AppTheme.brandTint.withValues(alpha: 0.3)
                   : Colors.transparent,
           child: Row(
             children: [
@@ -264,14 +264,14 @@ class _DropdownItemState extends State<_DropdownItem> {
                   style: TextStyle(
                     color:
                         widget.isSelected
-                            ? AppTheme.green200
+                            ? AppTheme.brand
                             : AppTheme.textPrimary,
                     fontSize: 13,
                   ),
                 ),
               ),
               if (widget.isSelected)
-                Icon(Icons.check, color: AppTheme.green400, size: 14),
+                Icon(Icons.check, color: AppTheme.brand, size: 14),
             ],
           ),
         ),

@@ -6,9 +6,11 @@
 // (pw_roi_database.dart): Psat, molar mass, odour threshold.
 // ============================================================
 
-import 'dart:math';
+import 'package:askreatif_app/responsive.dart';
+import 'package:askreatif_app/sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:askreatif_app/compound.dart';
+import 'package:askreatif_app/note_role.dart';
 import 'package:askreatif_app/color_theme.dart';
 import 'pw_roi_database.dart';
 
@@ -132,16 +134,13 @@ PwNoteState _buildPwNoteState({
   final String abc = entry?.abcClass ?? '?';
   final String abcLbl = entry?.abcLabel ?? c.name;
 
-  // Classic note — same Psat thresholds as the solver and the backend
-  // (top > 1 Pa, heart > 0.01 Pa), so every panel agrees on the role.
-  String classic;
-  if (c.psat > 1.0) {
-    classic = 'Top';
-  } else if (c.psat > 0.01) {
-    classic = 'Heart';
-  } else {
-    classic = 'Base';
-  }
+  // Classic note — shared Psat thresholds (lib/note_role.dart), the same as
+  // the solver and the backend, so every panel agrees on the role.
+  final String classic = switch (psatRole(c.psat)) {
+    PsatRole.top => 'Top',
+    PsatRole.heart => 'Heart',
+    PsatRole.base => 'Base',
+  };
 
   // Perceptual role by PW-ROI dominance
   String role;
@@ -159,13 +158,13 @@ PwNoteState _buildPwNoteState({
   String hex;
   switch (classic) {
     case 'Top':
-      hex = '#4FC3F7';
+      hex = '#4B7519';
       break;
     case 'Heart':
-      hex = '#A5D6A7';
+      hex = '#A23A60';
       break;
     default:
-      hex = '#CE93D8';
+      hex = '#6B4A33';
       break;
   }
 
@@ -182,510 +181,79 @@ PwNoteState _buildPwNoteState({
   );
 }
 
-// ════════════════════════════════════════════════════════════
-// COMPOUND PROFILE WIDGET — shows ABC, RI, OL, ROI bar
-// ════════════════════════════════════════════════════════════
-
-class CompoundProfileCard extends StatelessWidget {
-  final Compound compound;
-  final double moleFraction;
-  final double pwRoiNorm; // 0–1 normalised
-
-  const CompoundProfileCard({
-    super.key,
-    required this.compound,
-    required this.moleFraction,
-    required this.pwRoiNorm,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final PwRoiEntry? entry = pwRoiFor(compound.name);
-    final double ri = entry?.relativeImpact ?? 100.0;
-    final double ol = entry?.odourLifeHours ?? 12.0;
-    final String abc = entry?.abcClass ?? '?';
-    final String lbl = entry?.abcLabel ?? 'Unknown class';
-    final String src = entry?.source ?? 'MODEL';
-
-    // Impact strength label (inverse of RI)
-    String impactLabel;
-    if (ri <= 10) {
-      impactLabel = 'ULTRA HIGH';
-    } else if (ri <= 50) {
-      impactLabel = 'HIGH';
-    } else if (ri <= 150) {
-      impactLabel = 'MEDIUM';
-    } else if (ri <= 500) {
-      impactLabel = 'LOW';
-    } else {
-      impactLabel = 'VERY LOW';
-    }
-
-    // Note tier by odour life
-    String noteTier;
-    if (ol <= 8) {
-      noteTier = 'TOP';
-    } else if (ol <= 48) {
-      noteTier = 'HEART';
-    } else {
-      noteTier = 'BASE';
-    }
-
-    // Tier colour
-    Color tierColor;
-    switch (noteTier) {
-      case 'TOP':
-        tierColor = const Color(0xFF4FC3F7);
-        break;
-      case 'HEART':
-        tierColor = const Color(0xFFA5D6A7);
-        break;
-      default:
-        tierColor = const Color(0xFFCE93D8);
-        break;
-    }
-
-    // RI normalised bar (log scale, Linalool=100 as midpoint)
-    final double riBar = (1.0 - (log(ri.clamp(1, 10000)) / log(10000))).clamp(
-      0.0,
-      1.0,
-    );
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppTheme.bgCard,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: tierColor.withValues(alpha: 0.3)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ── Header row ───────────────────────────────────
-          Row(
-            children: [
-              // ABC badge
-              Container(
-                width: 26,
-                height: 26,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: tierColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: tierColor.withValues(alpha: 0.5)),
-                ),
-                child: Text(
-                  abc,
-                  style: TextStyle(
-                    color: tierColor,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'Courier',
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      compound.name,
-                      style: TextStyle(
-                        color: AppTheme.textPrimary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(
-                      lbl,
-                      style: TextStyle(color: AppTheme.textMuted, fontSize: 9),
-                    ),
-                  ],
-                ),
-              ),
-              // Note tier chip
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                decoration: BoxDecoration(
-                  color: tierColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(3),
-                  border: Border.all(color: tierColor.withValues(alpha: 0.4)),
-                ),
-                child: Text(
-                  noteTier,
-                  style: TextStyle(
-                    color: tierColor,
-                    fontSize: 9,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.8,
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 10),
-
-          // ── Data grid ────────────────────────────────────
-          Row(
-            children: [
-              _dataCell('RI', ri.toStringAsFixed(0), sub: 'vs Linalool=100'),
-              _dataCell('OL', '${ol.toStringAsFixed(0)} h', sub: 'Odour life'),
-              _dataCell('IMPACT', impactLabel, sub: 'Strength tier'),
-              _dataCell('SOURCE', src, sub: 'Data source'),
-            ],
-          ),
-
-          const SizedBox(height: 8),
-
-          // ── Relative Impact bar ───────────────────────────
-          _labeledBar(
-            label: 'Relative Impact',
-            value: riBar,
-            color: tierColor,
-            hint: 'Higher bar = stronger material',
-          ),
-
-          const SizedBox(height: 4),
-
-          // ── PW-ROI dominance bar ──────────────────────────
-          _labeledBar(
-            label: 'Perceptual Dominance',
-            value: pwRoiNorm.clamp(0.0, 1.0),
-            color: AppTheme.green400,
-            hint: '${(pwRoiNorm * 100).toStringAsFixed(1)}% of blend impact',
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _dataCell(String label, String value, {String? sub}) {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              color: AppTheme.textMuted,
-              fontSize: 8,
-              letterSpacing: 0.8,
-            ),
-          ),
-          Text(
-            value,
-            style: TextStyle(
-              color: AppTheme.textPrimary,
-              fontSize: 11,
-              fontFamily: 'Courier',
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          if (sub != null)
-            Text(sub, style: TextStyle(color: AppTheme.textMuted, fontSize: 8)),
-        ],
-      ),
-    );
-  }
-
-  Widget _labeledBar({
-    required String label,
-    required double value,
-    required Color color,
-    String? hint,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              label,
-              style: TextStyle(color: AppTheme.textMuted, fontSize: 9),
-            ),
-            if (hint != null)
-              Text(
-                hint,
-                style: TextStyle(color: AppTheme.textMuted, fontSize: 9),
-              ),
-          ],
-        ),
-        const SizedBox(height: 3),
-        Stack(
-          children: [
-            Container(
-              height: 5,
-              decoration: BoxDecoration(
-                color: AppTheme.bg,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            FractionallySizedBox(
-              widthFactor: value,
-              child: Container(
-                height: 5,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.7),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
+/// RI ranges over many orders of magnitude: 0.0001 … 5000.
+String fmtRi(double ri) {
+  if (ri.isInfinite || ri.isNaN) return '-';
+  if (ri >= 10) return ri.toStringAsFixed(0);
+  if (ri >= 1) return ri.toStringAsFixed(1);
+  return ri.toStringAsPrecision(2);
 }
 
-// ════════════════════════════════════════════════════════════
-// FULL BLEND PROFILE PANEL
-// ════════════════════════════════════════════════════════════
-/// Shows all compound profile cards (model RI and odour life) for a mixture.
+String impactLabel(double ri) {
+  if (ri <= 10) return 'Sangat kuat';
+  if (ri <= 50) return 'Kuat';
+  if (ri <= 150) return 'Sedang';
+  if (ri <= 500) return 'Lemah';
+  return 'Sangat lemah';
+}
+
+/// Strength (RI), odour life and dominance of every material, strongest
+/// contribution first.
 class BlendProfilePanel extends StatelessWidget {
   final List<Compound> compounds;
   final List<double> moleFractions;
 
-  const BlendProfilePanel({
-    super.key,
-    required this.compounds,
-    required this.moleFractions,
-  });
+  const BlendProfilePanel({super.key, required this.compounds, required this.moleFractions});
+
+  static String _life(double h) {
+    if (h < 1) return '${(h * 60).toStringAsFixed(0)} mnt';
+    if (h < 24) return '${h.toStringAsFixed(0)} jam';
+    if (h < 168) return '${(h / 24).toStringAsFixed(0)} hari';
+    return '${(h / 168).toStringAsFixed(0)} minggu';
+  }
+
+  /// Note by how long the pure film lasts (not by vapour pressure).
+  static (String, Color) _noteByLife(double h) {
+    if (h <= 8) return ('Top', AppTheme.roleTop);
+    if (h <= 48) return ('Heart', AppTheme.roleHeart);
+    return ('Base', AppTheme.roleBase);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final List<double> nRoi = normalisedPwRoi(
-      compounds: compounds,
-      moleFractions: moleFractions,
-    );
-
-    final int n = nRoi.length;
-
-    // Sort only over the safe range
-    final List<int> order = List.generate(n, (i) => i)
-      ..sort((a, b) => nRoi[b].compareTo(nRoi[a]));
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(0, 0, 0, 12),
-          child: Row(
-            children: [
-              Container(width: 3, height: 18, color: AppTheme.green400),
-              const SizedBox(width: 10),
-              Text(
-                'COMPOUND PROFILES  ·  MODEL ASKREATIF',
-                style: TextStyle(
-                  color: AppTheme.textSecondary,
-                  fontSize: 10,
-                  letterSpacing: 1.5,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
+    final nRoi = normalisedPwRoi(compounds: compounds, moleFractions: moleFractions);
+    final order = List.generate(nRoi.length, (i) => i)..sort((a, b) => nRoi[b].compareTo(nRoi[a]));
+    const columns = [
+      DataColumnSpec('Bahan'),
+      DataColumnSpec('Dominasi', width: 84, tooltip: 'Pangsa odour value dalam campuran'),
+      DataColumnSpec('RI', width: 72, tooltip: 'Kekuatan relatif, linalool = 100; makin kecil makin kuat'),
+      DataColumnSpec('Kekuatan', width: 104),
+      DataColumnSpec('Lama tercium', width: 100, tooltip: 'Perkiraan lama menguap film murni'),
+    ];
+    return Sheet(
+      title: 'Kekuatan dan ketahanan bahan',
+      note: 'Note di tabel ini dilihat dari lama tercium, jadi bisa berbeda dari kelompok menurut tekanan uap.',
+      child: MinWidthScroll(
+        minWidth: DataSheet.minWidthOf(columns),
+        child: DataSheet(
+          columns: columns,
+          rows: [for (final i in order) _row(compounds[i], nRoi[i])],
         ),
-        for (final i in order)
-          CompoundProfileCard(
-            compound: compounds[i],
-            moleFraction: moleFractions[i],
-            pwRoiNorm: nRoi[i],
-          ),
-        Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: Text(
-            'RI = kekuatan relatif vs Linalool (100), dari Psat·M/Thr; RI rendah = lebih kuat.  '
-            'OL = perkiraan lama menguap film murni (jam, model penguapan).',
-            style: TextStyle(
-              color: AppTheme.textMuted,
-              fontSize: 8.5,
-              height: 1.5,
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
-}
 
-// ════════════════════════════════════════════════════════════
-// ABC WHEEL OVERVIEW WIDGET
-// ════════════════════════════════════════════════════════════
-/// Quick reference view showing the ABC class distribution
-/// of the current blend with ROI weight per class.
-class AbcWheelWidget extends StatelessWidget {
-  final List<Compound> compounds;
-  final List<double> moleFractions;
-
-  const AbcWheelWidget({
-    super.key,
-    required this.compounds,
-    required this.moleFractions,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    // Guard: nRoi length may be shorter than compounds if lists were mismatched
-    final List<double> nRoi = normalisedPwRoi(
-      compounds: compounds,
-      moleFractions: moleFractions,
-    );
-
-    // Use nRoi.length as the loop bound — it is always the safe minimum
-    final int n = nRoi.length;
-
-    final Map<String, double> classShare = {};
-    for (int i = 0; i < n; i++) {
-      // ← n, not compounds.length
-      final String cls = abcClassOf(compounds[i].name);
-      classShare[cls] = (classShare[cls] ?? 0.0) + nRoi[i];
-    }
-
-    // Sort descending
-    final sorted =
-        classShare.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
-
-    const Map<String, String> abcNames = {
-      'A': 'Aliphatic',
-      'B': 'Iceberg',
-      'C': 'Citrus',
-      'D': 'Dairy',
-      'E': 'Edible',
-      'F': 'Fruit',
-      'G': 'Green',
-      'H': 'Herb',
-      'I': 'Iris',
-      'J': 'Jasmine',
-      'K': 'Konifer',
-      'L': 'Linalool',
-      'M': 'Muguet',
-      'N': 'Narcotic',
-      'O': 'Orchid',
-      'P': 'Phenol',
-      'Q': 'Oriental',
-      'R': 'Rose',
-      'S': 'Spice',
-      'T': 'Tar',
-      'U': 'Animal',
-      'V': 'Vanilla',
-      'W': 'Wood',
-      'X': 'Musk',
-      'Y': 'Earthy',
-      'Z': 'Solvent',
-      '?': 'Unknown',
-    };
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppTheme.bgCard,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: AppTheme.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.auto_awesome_mosaic_outlined,
-                color: Color(0xFF4FC3F7),
-                size: 13,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                'ABC CLASS DISTRIBUTION',
-                style: TextStyle(
-                  color: const Color(0xFF4FC3F7),
-                  fontSize: 10,
-                  letterSpacing: 1.5,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          for (final e in sorted)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Row(
-                children: [
-                  // Class badge
-                  Container(
-                    width: 22,
-                    height: 22,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: AppTheme.bg,
-                      borderRadius: BorderRadius.circular(3),
-                      border: Border.all(color: AppTheme.border),
-                    ),
-                    child: Text(
-                      e.key,
-                      style: TextStyle(
-                        color: AppTheme.textPrimary,
-                        fontSize: 11,
-                        fontFamily: 'Courier',
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  SizedBox(
-                    width: 70,
-                    child: Text(
-                      abcNames[e.key] ?? e.key,
-                      style: TextStyle(
-                        color: AppTheme.textSecondary,
-                        fontSize: 10,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Stack(
-                      children: [
-                        Container(
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: AppTheme.bg,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                        FractionallySizedBox(
-                          widthFactor: e.value.clamp(0.0, 1.0),
-                          child: Container(
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: AppTheme.green400.withValues(alpha: 0.7),
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  SizedBox(
-                    width: 38,
-                    child: Text(
-                      '${(e.value * 100).toStringAsFixed(1)}%',
-                      style: TextStyle(
-                        color: AppTheme.green400,
-                        fontSize: 10,
-                        fontFamily: 'Courier',
-                      ),
-                      textAlign: TextAlign.right,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
+  DataSheetRow _row(Compound c, double dominance) {
+    final entry = pwRoiFor(c.name);
+    final ri = entry?.relativeImpact ?? 100.0;
+    final life = entry?.odourLifeHours ?? 12.0;
+    final (note, color) = _noteByLife(life);
+    return DataSheetRow([
+      MaterialName(name: c.name, sub: note, subColor: color),
+      Text('${(dominance * 100).toStringAsFixed(1)} %', style: figures(size: 14, weight: FontWeight.w500)),
+      Text(fmtRi(ri), style: figures(size: 14)),
+      Text(impactLabel(ri), style: const TextStyle(color: AppTheme.textPrimary, fontSize: 14)),
+      Text(_life(life), style: figures(size: 14)),
+    ]);
   }
 }

@@ -30,7 +30,7 @@ class _ConsultantShellState extends State<ConsultantShell> {
     (Icons.forum_outlined, Icons.forum, 'Sesi'),
     (Icons.local_florist_outlined, Icons.local_florist, 'Katalog'),
     (Icons.receipt_long_outlined, Icons.receipt_long, 'Order'),
-    (Icons.insights_outlined, Icons.insights, 'Data'),
+    (Icons.bar_chart_outlined, Icons.bar_chart, 'Data'),
     (Icons.tune_outlined, Icons.tune, 'Pengaturan'),
   ];
 
@@ -144,7 +144,6 @@ class TabHeader extends StatelessWidget implements PreferredSizeWidget {
     final compact = windowSizeOf(context) == WindowSize.compact;
     return AppBar(
       backgroundColor: AppTheme.bg,
-      surfaceTintColor: Colors.transparent,
       automaticallyImplyLeading: false,
       leading: compact && Navigator.of(context).canPop()
           ? IconButton(
@@ -154,15 +153,15 @@ class TabHeader extends StatelessWidget implements PreferredSizeWidget {
             )
           : null,
       toolbarHeight: preferredSize.height,
-      titleSpacing: compact ? 4 : 24,
+      titleSpacing: compact ? (Navigator.of(context).canPop() ? 4 : 16) : 24,
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontFamily: AppTheme.fontSerif, fontSize: 22)),
+          Text(title, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600)),
           if (subtitle != null)
             Text(
               subtitle!,
-              style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+              style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
             ),
         ],
       ),
@@ -189,7 +188,7 @@ class ReferenceDataGate extends StatelessWidget {
           children: [
             Text(
               'Server: ${c.baseUrl}',
-              style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+              style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
             ),
             _Retry(message: c.error!.message, onRetry: c.loadReferenceData),
           ],
@@ -213,7 +212,7 @@ class _Retry extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.cloud_off_outlined, size: 44, color: Color(0xFFE57373)),
+          const Icon(Icons.cloud_off_outlined, size: 44, color: AppTheme.danger),
           const SizedBox(height: 12),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
@@ -228,7 +227,7 @@ class _Retry extends StatelessWidget {
           const SizedBox(height: 8),
           const Text(
             'Alamat server bisa diubah di tab Pengaturan.',
-            style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+            style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
           ),
         ],
       ),

@@ -1,38 +1,25 @@
-// ============================================================
-// ASKREATIF Perfumery Engine — Phase 10
-// Advanced Visualization Widgets
-// ============================================================
-// • EvolutionChartWidget    — fragrance evolution over time
-// • DynamicNotesBadges      — time-aware note labels
-// • AccordRadarWidget        — accord balance radar chart
-// • SafetyAlertsPanel        — IFRA/EU alerts display
-// • HeadspaceBarWidget       — headspace concentration bars
-// ============================================================
+// Charts of the calculator's result page:
+// EvolutionChartWidget (odour value over time), AccordRadarWidget, and
+// SafetyAlertsPanel (IFRA/EU alerts).
 
 import 'dart:math';
-import 'package:askreatif_app/accord_intelligence.dart';
-import 'package:askreatif_app/evaporation.dart';
-import 'package:askreatif_app/roi.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:askreatif_app/compound.dart';
-import 'package:askreatif_app/color_theme.dart';
 
+import 'package:askreatif_app/accord_intelligence.dart';
+import 'package:askreatif_app/color_theme.dart';
+import 'package:askreatif_app/compound.dart';
+import 'package:askreatif_app/evaporation.dart';
+import 'package:askreatif_app/sheet.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'ifra_safety.dart';
 
-// ══════════════════════════════════════════════════════════
-// 1. FRAGRANCE EVOLUTION CHART
-// ══════════════════════════════════════════════════════════
-/// Interactive time-slider chart showing OV decay curves.
+/// Odour value of every material while the perfume dries down; the slider
+/// reads the values at one moment.
 class EvolutionChartWidget extends StatefulWidget {
   final List<EvaporationPoint> trajectory;
   final List<Compound> compounds;
 
-  const EvolutionChartWidget({
-    super.key,
-    required this.trajectory,
-    required this.compounds,
-  });
+  const EvolutionChartWidget({super.key, required this.trajectory, required this.compounds});
 
   @override
   State<EvolutionChartWidget> createState() => _EvolutionChartWidgetState();
@@ -41,119 +28,40 @@ class EvolutionChartWidget extends StatefulWidget {
 class _EvolutionChartWidgetState extends State<EvolutionChartWidget> {
   double _sliderT = 0.0; // hours
 
-  // Colour palette per compound index
-  static const List<Color> _palette = [
-    Color(0xFF4FC3F7), // cyan
-    Color(0xFFA5D6A7), // green
-    Color(0xFFCE93D8), // purple
-    Color(0xFFFFCC80), // amber
-    Color(0xFFEF9A9A), // red
-    Color(0xFF80DEEA), // teal
-  ];
-
   @override
   Widget build(BuildContext context) {
     final maxT = widget.trajectory.last.time;
-
-    // Current snapshot at slider position
-    final EvaporationPoint snap = _snapshotAt(_sliderT);
-
-    return Container(
-      decoration: BoxDecoration(
-        color: AppTheme.bgCard,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: AppTheme.border),
+    return Sheet(
+      title: 'Perubahan aroma',
+      note: 'Kekuatan bau tiap bahan selama parfum mengering, pada skala log. '
+          'Angkanya untuk membandingkan bahan dan waktu, bukan OV pada tabel hasil.',
+      trailing: Text(
+        'Jam ke-${_sliderT.toStringAsFixed(1).replaceAll('.', ',')}',
+        style: const TextStyle(color: AppTheme.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ── Header ─────────────────────────────────────
-          _cardHeader(
-            Icons.timeline,
-            'FRAGRANCE EVOLUTION  —  t = ${_sliderT.toStringAsFixed(1)} h',
-          ),
-
-          // ── Chart canvas ───────────────────────────────
           SizedBox(
-            height: 200,
+            height: 220,
+            // Without a width a childless CustomPaint is 0 wide in this column.
+            width: double.infinity,
             child: CustomPaint(
               painter: _EvolutionCurvePainter(
                 trajectory: widget.trajectory,
                 compounds: widget.compounds,
-                palette: _palette,
+                palette: AppTheme.series,
                 currentT: _sliderT,
               ),
             ),
           ),
-
-          // ── Time slider ────────────────────────────────
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              children: [
-                SliderTheme(
-                  data: SliderThemeData(
-                    trackHeight: 2,
-                    activeTrackColor: AppTheme.green400,
-                    inactiveTrackColor: AppTheme.border,
-                    thumbColor: AppTheme.green400,
-                    overlayColor: AppTheme.green400.withValues(alpha: 0.12),
-                    thumbShape:
-                        const RoundSliderThumbShape(enabledThumbRadius: 6),
-                  ),
-                  child: Slider(
-                    value: _sliderT,
-                    min: 0,
-                    max: maxT,
-                    onChanged: (v) => setState(() => _sliderT = v),
-                  ),
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('0 h',
-                        style: TextStyle(
-                            color: AppTheme.textMuted, fontSize: 10)),
-                    Text('${maxT.toStringAsFixed(0)} h',
-                        style: TextStyle(
-                            color: AppTheme.textMuted, fontSize: 10)),
-                  ],
-                ),
-              ],
-            ),
+          Slider(
+            value: _sliderT,
+            max: maxT,
+            // The thumb travels exactly under the chart.
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            onChanged: (v) => setState(() => _sliderT = v),
           ),
-
-          const SizedBox(height: 8),
-
-          // ── Snapshot bar: OV at current t ──────────────
-          Padding(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: _OvSnapshotBars(
-              snap: snap,
-              compounds: widget.compounds,
-              palette: _palette,
-            ),
-          ),
-
-          // ── Legend ─────────────────────────────────────
-          Padding(
-            padding:
-                const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Wrap(
-              spacing: 12,
-              runSpacing: 4,
-              children: [
-                for (int i = 0;
-                    i < widget.compounds.length;
-                    i++)
-                  _LegendDot(
-                    color: _palette[i % _palette.length],
-                    label: widget.compounds[i].name,
-                  ),
-              ],
-            ),
-          ),
+          _OvSnapshotBars(snap: _snapshotAt(_sliderT), compounds: widget.compounds),
         ],
       ),
     );
@@ -210,14 +118,25 @@ class _EvolutionCurvePainter extends CustomPainter {
     double ty(double ov) =>
         size.height - (log(max(ov, 1e-20)) / log(max(maxOV, 1e-10))) * size.height * 0.9;
 
+    // Below OV 1 the log scale would leave the chart.
+    canvas.clipRect(Offset.zero & size);
+
     // Grid lines
     final Paint gridPaint = Paint()
-      ..color = AppTheme.border.withValues(alpha: 0.4)
-      ..strokeWidth = 0.5;
+      ..color = AppTheme.border
+      ..strokeWidth = 1;
     for (int h in [2, 4, 8, 12, 24]) {
       final double x = tx(h.toDouble());
       if (x > size.width) break;
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
+      final TextPainter label = TextPainter(
+        text: TextSpan(
+          text: '$h jam',
+          style: const TextStyle(fontFamily: AppTheme.font, fontSize: 12, color: AppTheme.textMuted),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      label.paint(canvas, Offset(x - label.width - 4, 2));
     }
 
     // Curves
@@ -225,7 +144,8 @@ class _EvolutionCurvePainter extends CustomPainter {
       final Color c = palette[i % palette.length];
       final Paint paint = Paint()
         ..color = c
-        ..strokeWidth = 1.5
+        ..strokeWidth = 2
+        ..strokeJoin = StrokeJoin.round
         ..style = PaintingStyle.stroke;
 
       final Path path = Path();
@@ -246,7 +166,7 @@ class _EvolutionCurvePainter extends CustomPainter {
 
     // Current-time vertical line
     final Paint tLine = Paint()
-      ..color = AppTheme.green400.withValues(alpha: 0.7)
+      ..color = AppTheme.textPrimary
       ..strokeWidth = 1.0
       ..style = PaintingStyle.stroke;
     final double cx = tx(currentT);
@@ -258,79 +178,47 @@ class _EvolutionCurvePainter extends CustomPainter {
       old.currentT != currentT || old.trajectory != trajectory;
 }
 
-// ── OV snapshot horizontal bars ───────────────────────────
+/// Odour value at the chosen moment; also the legend of the curves.
 class _OvSnapshotBars extends StatelessWidget {
   final EvaporationPoint snap;
   final List<Compound> compounds;
-  final List<Color> palette;
 
-  const _OvSnapshotBars({
-    required this.snap,
-    required this.compounds,
-    required this.palette,
-  });
+  const _OvSnapshotBars({required this.snap, required this.compounds});
 
   @override
   Widget build(BuildContext context) {
     if (snap.odorValues.isEmpty) return const SizedBox.shrink();
-    final double maxOV =
-        snap.odorValues.fold(0.0, (a, b) => a > b ? a : b);
-    if (maxOV <= 0) return const SizedBox.shrink();
-
+    final maxOV = snap.odorValues.reduce(max);
     return Column(
       children: [
-        for (int i = 0; i < compounds.length; i++)
+        for (var i = 0; i < compounds.length && i < snap.odorValues.length; i++)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2),
+            padding: const EdgeInsets.symmetric(vertical: 5),
             child: Row(
               children: [
-                SizedBox(
-                  width: 110,
+                Expanded(
+                  flex: 5,
                   child: Text(
                     compounds[i].name,
-                    style: TextStyle(
-                        color: AppTheme.textSecondary, fontSize: 10),
-                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: AppTheme.textPrimary, fontSize: 14, height: 1.2),
                   ),
                 ),
+                const SizedBox(width: 10),
                 Expanded(
-                  child: Stack(
-                    children: [
-                      Container(
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: AppTheme.bg,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                      FractionallySizedBox(
-                        widthFactor: (i < snap.odorValues.length
-                                ? snap.odorValues[i] / maxOV
-                                : 0.0)
-                            .clamp(0.0, 1.0),
-                        child: Container(
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: palette[i % palette.length]
-                                .withValues(alpha: 0.75),
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                      ),
-                    ],
+                  flex: 6,
+                  child: MeterBar(
+                    value: maxOV > 0 ? snap.odorValues[i] / maxOV : 0,
+                    color: AppTheme.series[i % AppTheme.series.length],
                   ),
                 ),
                 SizedBox(
-                  width: 54,
+                  width: 76,
                   child: Text(
-                    i < snap.odorValues.length
-                        ? snap.odorValues[i].toStringAsFixed(2)
-                        : '-',
-                    style: TextStyle(
-                        color: palette[i % palette.length],
-                        fontSize: 10,
-                        fontFamily: 'Courier'),
+                    snap.odorValues[i] >= 1e5
+                        ? snap.odorValues[i].toStringAsExponential(2)
+                        : snap.odorValues[i].toStringAsFixed(2),
                     textAlign: TextAlign.right,
+                    style: figures(),
                   ),
                 ),
               ],
@@ -341,9 +229,6 @@ class _OvSnapshotBars extends StatelessWidget {
   }
 }
 
-// ══════════════════════════════════════════════════════════
-// 2. ACCORD RADAR WIDGET
-// ══════════════════════════════════════════════════════════
 class AccordRadarWidget extends StatelessWidget {
   final List<AccordScore> scores;
 
@@ -352,55 +237,28 @@ class AccordRadarWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final top = scores.take(6).toList();
-
-    return Container(
-      decoration: BoxDecoration(
-        color: AppTheme.bgCard,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: AppTheme.border),
-      ),
+    return Sheet(
+      title: 'Profil accord',
+      note: 'Enam accord terkuat menurut gugus kimia dan bahan kunci dalam campuran.',
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _cardHeader(Icons.radar, 'ACCORD PROFILE'),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Column(
-              children: [
-                SizedBox(
-                  height: 180,
-                  child: CustomPaint(
-                    painter: _RadarPainter(scores: top),
-                    size: const Size(double.infinity, 180),
-                  ),
+          SizedBox(
+            height: 250,
+            width: double.infinity,
+            child: CustomPaint(painter: _RadarPainter(scores: top)),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 20,
+            runSpacing: 6,
+            children: [
+              for (final s in top)
+                Text(
+                  '${s.accord.name} ${(s.score * 100).toStringAsFixed(0)} %',
+                  style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13.5),
                 ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 6,
-                  children: top.map((s) {
-                    return Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(s.accord.icon, style: const TextStyle(fontSize: 14)),
-                        const SizedBox(width: 4),
-                        Text(s.accord.name,
-                            style: TextStyle(
-                                color: AppTheme.textSecondary,
-                                fontSize: 11)),
-                        const SizedBox(width: 4),
-                        Text(
-                            '${(s.score * 100).toStringAsFixed(0)}%',
-                            style: TextStyle(
-                                color: AppTheme.green400,
-                                fontSize: 11,
-                                fontFamily: 'Courier')),
-                      ],
-                    );
-                  }).toList(),
-                ),
-              ],
-            ),
+            ],
           ),
         ],
       ),
@@ -417,14 +275,14 @@ class _RadarPainter extends CustomPainter {
     if (scores.isEmpty) return;
     final int n = scores.length;
     final Offset center = Offset(size.width / 2, size.height / 2);
-    final double radius = min(size.width, size.height) / 2 - 24;
+    final double radius = min(size.width, size.height) / 2 - 26;
     final double angleStep = 2 * pi / n;
 
     // Grid rings
     final Paint gridPaint = Paint()
       ..color = AppTheme.border
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.5;
+      ..strokeWidth = 1;
     for (int r = 1; r <= 4; r++) {
       final Path ring = Path();
       for (int k = 0; k < n; k++) {
@@ -449,12 +307,12 @@ class _RadarPainter extends CustomPainter {
 
     // Data polygon
     final Paint fillPaint = Paint()
-      ..color = AppTheme.green400.withValues(alpha: 0.15)
+      ..color = AppTheme.brand.withValues(alpha: 0.15)
       ..style = PaintingStyle.fill;
     final Paint strokePaint = Paint()
-      ..color = AppTheme.green400
+      ..color = AppTheme.brand
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
+      ..strokeWidth = 2;
 
     final Path dataPath = Path();
     for (int k = 0; k < n; k++) {
@@ -471,16 +329,17 @@ class _RadarPainter extends CustomPainter {
     for (int k = 0; k < n; k++) {
       final double angle = -pi / 2 + k * angleStep;
       final Offset labelPos = center +
-          Offset((radius + 18) * cos(angle), (radius + 18) * sin(angle));
+          Offset((radius + 14) * cos(angle), (radius + 14) * sin(angle));
       final TextPainter tp = TextPainter(
         text: TextSpan(
           text: scores[k].accord.name.split(' ').first,
           style: TextStyle(
-              color: AppTheme.textSecondary, fontSize: 9),
+              color: AppTheme.textSecondary, fontFamily: AppTheme.font, fontSize: 12.5),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      tp.paint(canvas, labelPos - Offset(tp.width / 2, tp.height / 2));
+      // Side labels start outside the grid.
+      tp.paint(canvas, labelPos - Offset(tp.width / 2 * (1 - cos(angle)), tp.height / 2));
     }
   }
 
@@ -488,9 +347,6 @@ class _RadarPainter extends CustomPainter {
   bool shouldRepaint(covariant _RadarPainter old) => old.scores != scores;
 }
 
-// ══════════════════════════════════════════════════════════
-// 3. SAFETY ALERTS PANEL
-// ══════════════════════════════════════════════════════════
 class SafetyAlertsPanel extends StatelessWidget {
   final List<SafetyAlert> alerts;
 
@@ -498,211 +354,44 @@ class SafetyAlertsPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (alerts.isEmpty) {
-      return Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: const Color(0xFF1B2B1E),
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: AppTheme.green800),
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.check_circle_outline,
-                color: Color(0xFF81C784), size: 16),
-            const SizedBox(width: 8),
-            Text(
-              'No IFRA / EU safety issues detected for this formula.',
-              style: TextStyle(
-                  color: AppTheme.green400,
-                  fontSize: 12),
-            ),
+    return Sheet(
+      title: 'Keamanan bahan',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (alerts.isEmpty)
+            const Text(
+              'Belum ada bahan yang diperiksa.',
+              style: TextStyle(color: AppTheme.textSecondary, fontSize: 14),
+            )
+          else ...[
+            for (final a in alerts)
+              Padding(padding: const EdgeInsets.only(bottom: 8), child: _alert(a)),
+            const SizedBox(height: 4),
+            const Text(safetyDisclaimer, style: TextStyle(color: AppTheme.textMuted, fontSize: 13, height: 1.45)),
           ],
-        ),
-      );
-    }
-
-    return Container(
-      decoration: BoxDecoration(
-        color: AppTheme.bgCard,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: AppTheme.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _cardHeader(Icons.shield_outlined, 'SAFETY & REGULATORY ALERTS'),
-          for (final alert in alerts) _alertTile(alert),
-          const SizedBox(height: 4),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: Text(
-              '⚠️  Data is for research only. Verify against IFRA 51st Amendment '
-              'and consult a regulatory toxicologist before commercial use.',
-              style: TextStyle(
-                  color: AppTheme.textMuted, fontSize: 9.5, height: 1.5),
-            ),
-          ),
         ],
       ),
     );
   }
 
-  Widget _alertTile(SafetyAlert alert) {
-    Color bg, border, icon;
-    IconData ico;
-    switch (alert.severity) {
-      case AlertSeverity.critical:
-        bg = const Color(0xFF3E1C1C);
-        border = const Color(0xFFEF9A9A);
-        icon = const Color(0xFFEF9A9A);
-        ico = Icons.error_outline;
-        break;
-      case AlertSeverity.warning:
-        bg = const Color(0xFF3E2E0A);
-        border = const Color(0xFFFFCC80);
-        icon = const Color(0xFFFFCC80);
-        ico = Icons.warning_amber_outlined;
-        break;
-      case AlertSeverity.info:
-        bg = const Color(0xFF0D2B3A);
-        border = const Color(0xFF4FC3F7);
-        icon = const Color(0xFF4FC3F7);
-        ico = Icons.info_outline;
-        break;
-    }
-
-    return Container(
-      margin: const EdgeInsets.fromLTRB(12, 6, 12, 0),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(3),
-        border: Border.all(color: border.withValues(alpha: 0.4)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(ico, color: icon, size: 14),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              alert.message,
-              style: TextStyle(color: icon, fontSize: 11, height: 1.4),
-            ),
+  Widget _alert(SafetyAlert a) => switch (a.severity) {
+        AlertSeverity.critical => Notice(
+            text: a.message,
+            icon: Icons.error_outline,
+            color: AppTheme.danger,
+            tint: AppTheme.dangerTint,
           ),
-        ],
-      ),
-    );
-  }
-}
-
-// ══════════════════════════════════════════════════════════
-// 4. DYNAMIC NOTE BADGES
-// ══════════════════════════════════════════════════════════
-class DynamicNoteBadgesWidget extends StatelessWidget {
-  final List<NoteState> notes;
-  final List<Compound> compounds;
-
-  const DynamicNoteBadgesWidget({
-    super.key,
-    required this.notes,
-    required this.compounds,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 6,
-      children: [
-        for (int i = 0; i < compounds.length; i++)
-          _NoteBadge(
-            compoundName: compounds[i].name,
-            note: i < notes.length ? notes[i] : null,
+        AlertSeverity.warning => Notice(
+            text: a.message,
+            icon: Icons.warning_amber_outlined,
+            color: AppTheme.warn,
+            tint: AppTheme.warnTint,
           ),
-      ],
-    );
-  }
-}
-
-class _NoteBadge extends StatelessWidget {
-  final String compoundName;
-  final NoteState? note;
-
-  const _NoteBadge({required this.compoundName, this.note});
-
-  @override
-  Widget build(BuildContext context) {
-    final Color col = note == null
-        ? AppTheme.textMuted
-        : Color(int.parse(
-            note!.colorHex.replaceFirst('#', 'FF'), radix: 16));
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: col.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(3),
-        border: Border.all(color: col.withValues(alpha: 0.4)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(compoundName,
-              style: TextStyle(
-                  color: AppTheme.textPrimary, fontSize: 10)),
-          if (note != null)
-            Text(note!.fullLabel,
-                style: TextStyle(color: col, fontSize: 9)),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Shared helpers ─────────────────────────────────────────
-Widget _cardHeader(IconData icon, String title) {
-  return Padding(
-    padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-    child: Row(
-      children: [
-        Icon(icon, color: AppTheme.green400, size: 14),
-        const SizedBox(width: 6),
-        Text(
-          title,
-          style: TextStyle(
-            color: AppTheme.green400,
-            fontSize: 10,
-            letterSpacing: 1.5,
-            fontWeight: FontWeight.w600,
+        // Only problems get a tinted ground.
+        AlertSeverity.info => Text(
+            a.message,
+            style: const TextStyle(color: AppTheme.textPrimary, fontSize: 14, height: 1.45),
           ),
-        ),
-      ],
-    ),
-  );
-}
-
-class _LegendDot extends StatelessWidget {
-  final Color color;
-  final String label;
-  const _LegendDot({required this.color, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-        ),
-        const SizedBox(width: 4),
-        Text(label,
-            style: TextStyle(
-                color: AppTheme.textSecondary, fontSize: 10)),
-      ],
-    );
-  }
+      };
 }

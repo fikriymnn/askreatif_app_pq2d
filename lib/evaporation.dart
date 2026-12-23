@@ -7,6 +7,7 @@
 // ============================================================
 import 'dart:math';
 import 'package:askreatif_app/compound.dart';
+import 'package:askreatif_app/note_role.dart';
 
 const double _gasConstant = 8.314462618; // J/(mol·K)
 const double _temperature = 298.15; // K (25°C)
@@ -233,8 +234,11 @@ String _dynamicNoteLabel(Compound c, double t) {
   final double residual = exp(-k * t);
 
   if (residual < 0.05) return 'Dry-down / Dry';
-  if (c.psat >= 5.0) return 'Top';
-  if (c.psat >= 0.5) return t < 1.0 ? 'Top-Mid' : 'Heart';
-  if (c.psat >= 0.05) return t < 3.0 ? 'Heart' : 'Heart-Base';
-  return 'Base';
+  // Role from the shared Psat thresholds (lib/note_role.dart); a heart note
+  // that has been on the skin for 3 h or more reads as heart-base.
+  return switch (psatRole(c.psat)) {
+    PsatRole.top => 'Top',
+    PsatRole.heart => t < 3.0 ? 'Heart' : 'Heart-Base',
+    PsatRole.base => 'Base',
+  };
 }

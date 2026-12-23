@@ -36,17 +36,17 @@ void main() {
     expect(find.text('Limonene'), findsOneWidget);
     expect(find.text('Ethanol'), findsNothing); // solvents behind the chip
 
-    await tester.ensureVisible(find.text('V · Vanilla'));
+    await tester.ensureVisible(find.text('V Vanilla'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('V · Vanilla'));
+    await tester.tap(find.text('V Vanilla'));
     await tester.pumpAndSettle();
     expect(find.text('Vanillin'), findsOneWidget);
     expect(find.text('Limonene'), findsNothing);
 
     // A family chip also finds materials where it is only a secondary facet.
-    await tester.ensureVisible(find.text('W · Woody'));
+    await tester.ensureVisible(find.text('W Woody'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('W · Woody'));
+    await tester.tap(find.text('W Woody'));
     await tester.pumpAndSettle();
     expect(find.text('Iso E Super'), findsOneWidget);
     expect(find.text('Coumarin'), findsOneWidget); // W 30 %
@@ -77,7 +77,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit data'));
     await tester.pumpAndSettle();
-    expect(find.text('Edit · Limonene'), findsOneWidget);
+    expect(find.text('Edit Limonene'), findsOneWidget);
 
     // A new Psat clears the old citation and needs a new one.
     await tester.enterText(find.byKey(const Key('edit-psat_pa')), '210');
@@ -94,7 +94,7 @@ void main() {
     await _revealInEditor(tester, find.byKey(const Key('edit-add-family')));
     await tester.tap(find.byKey(const Key('edit-add-family')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('W · Woody').last);
+    await tester.tap(find.text('W Woody').last);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('profile-row-W')), findsOneWidget);
     expect(find.textContaining('dinormalisasi ke 100'), findsOneWidget); // 90 + 10 + 10
@@ -145,7 +145,7 @@ void main() {
     await _revealInEditor(tester, find.byKey(const Key('edit-add-family')));
     await tester.tap(find.byKey(const Key('edit-add-family')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('W · Woody').last);
+    await tester.tap(find.text('W Woody').last);
     await tester.pumpAndSettle();
 
     await _revealInEditor(tester, find.text('Tambahkan bahan'));
@@ -199,13 +199,13 @@ void main() {
     expect(find.text('Buang perubahan?'), findsOneWidget);
     await tester.tap(find.text('Buang'));
     await tester.pumpAndSettle();
-    expect(find.text('Edit · Vanillin'), findsNothing);
+    expect(find.text('Edit Vanillin'), findsNothing);
     expect(backend.materialPatches, isEmpty);
   });
 
   testWidgets('new session creates customer and consultation', (tester) async {
     final (backend, _) = await _pumpShell(tester, const Size(1280, 900));
-    await tester.tap(find.byType(FloatingActionButton));
+    await tester.tap(find.text('Sesi baru'));
     await tester.pumpAndSettle();
     expect(find.byType(NewSessionPage), findsOneWidget);
 
@@ -217,9 +217,9 @@ void main() {
     tester.widget<TextFormField>(name).controller!.text = 'Rina';
     tester.widget<TextFormField>(brief).controller!.text = 'manis dan elegan';
     await tester.pump();
-    await tester.ensureVisible(find.text('V · Vanilla'));
+    await tester.ensureVisible(find.text('V Vanilla'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('V · Vanilla'));
+    await tester.tap(find.text('V Vanilla'));
     await tester.pump();
     await tester.tap(find.text('Mulai mencium bahan'));
     await tester.pumpAndSettle();
@@ -242,8 +242,8 @@ void main() {
   });
 
   // Phone width with a tall viewport so the whole one-column page is built
-  // (the ABC headspace and recommendation cards made the results longer).
-  for (final size in const [Size(390, 3400), Size(1280, 900)]) {
+  // (the ABC headspace, recommendation and safety cards made the results longer).
+  for (final size in const [Size(390, 4200), Size(1280, 900)]) {
     testWidgets('formula: compute, recipe and save (${size.width.toInt()} px)', (tester) async {
       final backend = await _pumpFormula(tester, size);
       await tester.scrollUntilVisible(find.text('Belum dihitung'), 300, scrollable: find.byType(Scrollable).first);
@@ -355,7 +355,7 @@ void main() {
 
   testWidgets('formula: role override is sent to the solver', (tester) async {
     final backend = await _pumpFormula(tester, const Size(1280, 900));
-    await tester.tap(find.text('Top · auto').first); // Limonene
+    await tester.tap(find.text('Top (auto)').first); // Limonene
     await tester.pumpAndSettle();
     await tester.tap(find.text('Base').last);
     await tester.pumpAndSettle();
@@ -367,7 +367,7 @@ void main() {
 
   testWidgets('brief suggestions pre-select families until the consultant picks', (tester) async {
     await _pumpShell(tester, const Size(1280, 900));
-    await tester.tap(find.byType(FloatingActionButton));
+    await tester.tap(find.text('Sesi baru'));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byKey(const Key('session-brief')), 'manis dan elegan');
@@ -378,32 +378,32 @@ void main() {
     expect(find.text('belajar dari 2 sesi'), findsOneWidget);
     expect(find.textContaining('Dihindari: C Citrus'), findsOneWidget);
     FilterChip chip(String label) => tester.widget<FilterChip>(find.widgetWithText(FilterChip, label));
-    expect(chip('V · Vanilla').selected, isTrue); // confidence 1.0
-    expect(chip('W · Woody').selected, isFalse); // confidence 0.3 < 0.5
+    expect(chip('V Vanilla').selected, isTrue); // confidence 1.0
+    expect(chip('W Woody').selected, isFalse); // confidence 0.3 < 0.5
     expect(find.textContaining('dipilih otomatis dari brief'), findsOneWidget);
 
     // A manual pick wins over later suggestions.
-    await tester.tap(find.widgetWithText(FilterChip, 'W · Woody'));
+    await tester.tap(find.widgetWithText(FilterChip, 'W Woody'));
     await tester.pump();
     await tester.enterText(find.byKey(const Key('session-brief')), 'manis sekali');
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
-    expect(chip('W · Woody').selected, isTrue);
+    expect(chip('W Woody').selected, isTrue);
     expect(find.text('Pakai saran'), findsOneWidget);
 
     await tester.tap(find.text('Pakai saran'));
     await tester.pump();
-    expect(chip('W · Woody').selected, isFalse);
-    expect(chip('V · Vanilla').selected, isTrue);
+    expect(chip('W Woody').selected, isFalse);
+    expect(chip('V Vanilla').selected, isTrue);
   });
 
   testWidgets('smelling page lists liked materials first with history', (tester) async {
     await _pumpShell(tester, const Size(1280, 900));
-    await tester.tap(find.byType(FloatingActionButton));
+    await tester.tap(find.text('Sesi baru'));
     await tester.pumpAndSettle();
     tester.widget<TextFormField>(find.byKey(const Key('session-name'))).controller!.text = 'Ani';
     tester.widget<TextFormField>(find.byKey(const Key('session-brief'))).controller!.text = 'lembut';
-    await tester.tap(find.widgetWithText(FilterChip, 'V · Vanilla'));
+    await tester.tap(find.widgetWithText(FilterChip, 'V Vanilla'));
     await tester.pump();
     await tester.tap(find.text('Mulai mencium bahan'));
     await tester.pumpAndSettle();
@@ -421,7 +421,7 @@ void main() {
     expect(find.text('Bahan paling disukai'), findsOneWidget);
     expect(find.text('Coumarin'), findsOneWidget);
     expect(find.text('Rp 350.000'), findsOneWidget);
-    expect(find.text('manis · 3'), findsOneWidget);
+    expect(find.text('manis 3'), findsOneWidget);
   });
 }
 

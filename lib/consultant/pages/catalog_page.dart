@@ -1,4 +1,5 @@
 import 'package:askreatif_app/color_theme.dart';
+import 'package:askreatif_app/ifra_safety.dart' show isProhibitedMaterial;
 import 'package:material_ui/material_ui.dart';
 
 import '../api/models.dart';
@@ -36,7 +37,7 @@ class _CatalogPageState extends State<CatalogPage> {
       appBar: TabHeader(
         title: 'Katalog bahan',
         subtitle: c.hasReferenceData
-            ? '${c.fragranceMaterials.length} bahan · ${c.families.length} famili ABC'
+            ? '${c.fragranceMaterials.length} bahan, ${c.families.length} famili ABC'
             : null,
         actions: [
           IconButton(
@@ -89,7 +90,7 @@ class _CatalogPageState extends State<CatalogPage> {
                       filled: true,
                       fillColor: AppTheme.bgCard,
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppTheme.radius),
                         borderSide: BorderSide.none,
                       ),
                       suffixIcon: _search.text.isEmpty
@@ -129,7 +130,7 @@ class _CatalogPageState extends State<CatalogPage> {
                             Padding(
                               padding: const EdgeInsets.only(right: 8),
                               child: ChoiceChip(
-                                label: Text('${f.code} · ${f.name}'),
+                                label: Text('${f.code} ${f.name}'),
                                 selected: _family == f.code,
                                 selectedColor: familyColor(f.code).withValues(alpha: 0.25),
                                 onSelected: (v) => setState(() => _family = v ? f.code : null),
@@ -192,7 +193,7 @@ class _FamilyNote extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: familyColor(family.code).withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -201,7 +202,7 @@ class _FamilyNote extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             'Sumber: ${family.source}',
-            style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+            style: const TextStyle(fontSize: 12.5, color: AppTheme.textSecondary),
           ),
         ],
       ),
@@ -224,9 +225,9 @@ class MaterialTile extends StatelessWidget {
     final fam = ConsultantScope.of(context).familyByCode[m.abcFamily];
     return Material(
       color: AppTheme.bgCard,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppTheme.radius),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
         onTap: onTap ?? () => showMaterialDetail(context, m),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
@@ -250,7 +251,7 @@ class MaterialTile extends StatelessWidget {
                         fam.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+                        style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
                       ),
                     const SizedBox(height: 6),
                     Wrap(
@@ -260,6 +261,8 @@ class MaterialTile extends StatelessWidget {
                       children: [
                         if (!m.isSolvent) RoleChip(role: m.effectiveRole, auto: m.noteRole == null),
                         if (m.isSolid) const _MiniTag(icon: Icons.grain, text: 'Padat'),
+                        if (isProhibitedMaterial(cas: m.cas, name: m.name))
+                          const _MiniTag(icon: Icons.block, text: 'Dilarang'),
                         if (!m.inStock) const _MiniTag(icon: Icons.remove_shopping_cart_outlined, text: 'Habis'),
                       ],
                     ),
@@ -288,7 +291,7 @@ class _MiniTag extends StatelessWidget {
       children: [
         Icon(icon, size: 13, color: AppTheme.textSecondary),
         const SizedBox(width: 3),
-        Text(text, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+        Text(text, style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
       ],
     );
   }
@@ -317,13 +320,13 @@ Future<void> showMaterialDetail(BuildContext context, Ingredient m) {
               Expanded(
                 child: Text(
                   m.name,
-                  style: const TextStyle(fontFamily: AppTheme.fontSerif, fontSize: 24),
+                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
                 ),
               ),
               if (m.verified)
                 const Tooltip(
                   message: 'Psat dan ambang bau dari referensi yang dikutip',
-                  child: Icon(Icons.verified_outlined, color: AppTheme.green400),
+                  child: Icon(Icons.verified_outlined, color: AppTheme.brand),
                 ),
             ],
           ),
@@ -352,7 +355,7 @@ Future<void> showMaterialDetail(BuildContext context, Ingredient m) {
           const SizedBox(height: 8),
           _Prop('CAS', m.cas ?? '—', m.sources['cas']),
           _Prop('Wujud (25 °C)', switch (m.physicalState) {
-            'solid' => 'Padat — ditimbang',
+            'solid' => 'Padat, ditimbang',
             'liquid' => 'Cair',
             _ => '—',
           }, m.sources['physical_state']),
@@ -360,7 +363,7 @@ Future<void> showMaterialDetail(BuildContext context, Ingredient m) {
           _Prop('Massa molar', '${fmtNum(m.mw)} g/mol', m.sources['mw']),
           _Prop('Tekanan uap (Psat)', '${fmtOv(m.psatPa)} Pa', m.sources['psat_pa']),
           _Prop('Ambang bau', '${m.odorThresholdGM3.toStringAsExponential(2)} g/m³', m.sources['odor_threshold_g_m3']),
-          if (m.abcFamily != null) _Prop('Famili ABC', '${m.abcFamily} · ${fam?.name ?? ''}', m.sources['abc_family']),
+          if (m.abcFamily != null) _Prop('Famili ABC', '${m.abcFamily} ${fam?.name ?? ''}', m.sources['abc_family']),
           if (m.abcShares.isNotEmpty) _Prop('Profil aroma ABC', m.profileLabel, m.sources['abc_profile']),
           if (m.notes != null && m.notes!.isNotEmpty) _Prop('Catatan', m.notes!, null),
         ],
@@ -398,7 +401,7 @@ class _Prop extends StatelessWidget {
               padding: const EdgeInsets.only(left: 150, top: 2),
               child: SelectableText(
                 source!,
-                style: const TextStyle(fontSize: 11, color: AppTheme.textMuted, height: 1.3),
+                style: const TextStyle(fontSize: 12.5, color: AppTheme.textMuted, height: 1.3),
               ),
             ),
         ],

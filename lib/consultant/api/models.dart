@@ -4,6 +4,8 @@
 /// g/mL at 25 °C, mass in grams, volume in mL.
 library;
 
+import 'package:askreatif_app/note_role.dart';
+
 double _d(Object? v) => (v as num).toDouble();
 double? _dn(Object? v) => v == null ? null : (v as num).toDouble();
 DateTime _dt(Object? v) => DateTime.parse(v as String);
@@ -36,13 +38,13 @@ enum NoteRole {
     return null;
   }
 
-  /// Same thresholds as the backend (app/engine/notes.py) and
-  /// classify_note.dart: top > 1 Pa, heart > 0.01 Pa, else base.
-  static NoteRole fromPsat(double psatPa) => psatPa > 1.0
-      ? NoteRole.top
-      : psatPa > 0.01
-          ? NoteRole.heart
-          : NoteRole.base;
+  /// Shared thresholds (lib/note_role.dart), the same as the backend
+  /// (app/engine/notes.py): top > 1 Pa, heart > 0.01 Pa, else base.
+  static NoteRole fromPsat(double psatPa) => switch (psatRole(psatPa)) {
+        PsatRole.top => NoteRole.top,
+        PsatRole.heart => NoteRole.heart,
+        PsatRole.base => NoteRole.base,
+      };
 }
 
 class AbcFamily {

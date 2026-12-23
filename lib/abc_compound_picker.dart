@@ -4,14 +4,17 @@
 import 'package:askreatif_app/abc_profiles.dart';
 import 'package:askreatif_app/color_theme.dart';
 import 'package:askreatif_app/compound.dart';
+import 'package:askreatif_app/ifra_safety.dart' show isProhibitedMaterial;
+import 'package:askreatif_app/note_role.dart';
+import 'package:askreatif_app/sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Solvents are chosen in the solvent panel, never here.
 const Set<String> calculatorSolventNames = {'Water', 'Ethanol', 'DPG'};
 
-/// Rough note role from vapour pressure, as in the backend (notes.py).
-String roleFromPsat(double psatPa) =>
-    psatPa > 1 ? 'top' : (psatPa > 0.01 ? 'heart' : 'base');
+/// Note role from vapour pressure: 'top', 'heart' or 'base'
+/// (shared thresholds, lib/note_role.dart).
+String roleFromPsat(double psatPa) => psatRole(psatPa).name;
 
 /// Opens the picker. Returns the names chosen (in pick order), or null when
 /// cancelled. [alreadySelected] are shown but cannot be picked again;
@@ -43,7 +46,9 @@ class _AbcCompoundPickerState extends State<_AbcCompoundPicker> {
 
   // Read on every build: the catalogue can be refreshed from the server.
   List<Compound> get _fragrances =>
-      compounds.where((c) => !calculatorSolventNames.contains(c.name)).toList();
+      compounds
+          .where((c) => !calculatorSolventNames.contains(c.name) && !isProhibitedMaterial(cas: c.cas, name: c.name))
+          .toList();
 
   @override
   void dispose() {
@@ -100,7 +105,7 @@ class _AbcCompoundPickerState extends State<_AbcCompoundPicker> {
       backgroundColor: AppTheme.bgSurface,
       insetPadding: EdgeInsets.symmetric(horizontal: narrow ? 12 : 40, vertical: narrow ? 16 : 32),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
         side: BorderSide(color: AppTheme.border),
       ),
       child: ConstrainedBox(
@@ -119,17 +124,17 @@ class _AbcCompoundPickerState extends State<_AbcCompoundPicker> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Tambah senyawa',
+                          'Tambah bahan',
                           style: TextStyle(
-                            fontFamily: AppTheme.fontSerif,
                             color: AppTheme.textPrimary,
-                            fontSize: 18,
+                            fontSize: 22,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         SizedBox(height: 2),
                         Text(
-                          'Pilih famili aroma, lalu centang senyawa yang ingin dipakai.',
-                          style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+                          'Pilih famili aroma, lalu centang bahan yang ingin dipakai.',
+                          style: TextStyle(color: AppTheme.textSecondary, fontSize: 13.5),
                         ),
                       ],
                     ),
@@ -149,12 +154,12 @@ class _AbcCompoundPickerState extends State<_AbcCompoundPicker> {
               child: TextField(
                 controller: _search,
                 onChanged: (_) => setState(() {}),
-                style: TextStyle(color: AppTheme.textPrimary, fontSize: 13),
-                cursorColor: AppTheme.green400,
+                style: TextStyle(color: AppTheme.textPrimary, fontSize: 14),
+                cursorColor: AppTheme.brand,
                 decoration: InputDecoration(
                   isDense: true,
-                  hintText: 'Cari nama senyawa…',
-                  hintStyle: TextStyle(color: AppTheme.textMuted, fontSize: 13),
+                  hintText: 'Cari nama bahan…',
+                  hintStyle: TextStyle(color: AppTheme.textMuted, fontSize: 14),
                   prefixIcon: Icon(Icons.search, color: AppTheme.textSecondary, size: 18),
                   suffixIcon:
                       _search.text.isEmpty
@@ -173,7 +178,7 @@ class _AbcCompoundPickerState extends State<_AbcCompoundPicker> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(6),
-                    borderSide: BorderSide(color: AppTheme.green600),
+                    borderSide: BorderSide(color: AppTheme.brand),
                   ),
                 ),
               ),
@@ -181,23 +186,20 @@ class _AbcCompoundPickerState extends State<_AbcCompoundPicker> {
             SizedBox(height: 12),
 
             // Family chips
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20),
-              child: Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
+            Builder(
+              builder: (context) {
+                final chips = [
                   _FamilyChip(
                     label: 'Semua',
                     count: _fragrances.length,
-                    color: AppTheme.green400,
+                    color: AppTheme.brand,
                     selected: _family == null,
                     onTap: () => setState(() => _family = null),
                   ),
                   for (final f in abcFamilies)
                     if ((counts[f.code] ?? 0) > 0)
                       _FamilyChip(
-                        label: '${f.code} · ${f.name}',
+                        label: '${f.code} ${f.name}',
                         count: counts[f.code]!,
                         color: f.color,
                         selected: _family == f.code,
@@ -207,16 +209,29 @@ class _AbcCompoundPickerState extends State<_AbcCompoundPicker> {
                               () => _family = _family == f.code ? null : f.code,
                             ),
                       ),
-                ],
-              ),
+                ];
+                // On a phone the full set would leave no room for the list.
+                if (MediaQuery.sizeOf(context).width < 600) {
+                  return SingleChildScrollView(
+                    key: const Key('family-strip'),
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Row(spacing: 6, children: chips),
+                  );
+                }
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Wrap(spacing: 6, runSpacing: 6, children: chips),
+                );
+              },
             ),
             if (_family != null)
               Padding(
                 padding: EdgeInsets.fromLTRB(20, 10, 20, 0),
                 child: Text(
                   'Diurutkan dari porsi ${abcFamily(_family!).name} terbesar. '
-                  'Senyawa dengan sisi ${abcFamily(_family!).name} kecil tetap ikut tampil.',
-                  style: TextStyle(color: AppTheme.textMuted, fontSize: 11),
+                  'Bahan dengan sisi ${abcFamily(_family!).name} kecil tetap ikut tampil.',
+                  style: TextStyle(color: AppTheme.textMuted, fontSize: 14),
                 ),
               ),
             SizedBox(height: 10),
@@ -230,8 +245,8 @@ class _AbcCompoundPickerState extends State<_AbcCompoundPicker> {
                         padding: EdgeInsets.all(32),
                         child: Center(
                           child: Text(
-                            'Tidak ada senyawa yang cocok.',
-                            style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+                            'Tidak ada bahan yang cocok.',
+                            style: TextStyle(color: AppTheme.textSecondary, fontSize: 14),
                           ),
                         ),
                       )
@@ -265,11 +280,11 @@ class _AbcCompoundPickerState extends State<_AbcCompoundPicker> {
                   Expanded(
                     child: Text(
                       full
-                          ? '${_picked.length} dipilih · batas tercapai'
-                          : '${_picked.length} dipilih · sisa ${widget.maxNew - _picked.length}',
+                          ? '${_picked.length} dipilih, batas tercapai'
+                          : '${_picked.length} dipilih, sisa ${widget.maxNew - _picked.length}',
                       style: TextStyle(
-                        color: full ? AppTheme.green200 : AppTheme.textSecondary,
-                        fontSize: 12,
+                        color: full ? AppTheme.brand : AppTheme.textSecondary,
+                        fontSize: 13.5,
                       ),
                     ),
                   ),
@@ -280,7 +295,7 @@ class _AbcCompoundPickerState extends State<_AbcCompoundPicker> {
                   SizedBox(width: 8),
                   FilledButton.icon(
                     style: FilledButton.styleFrom(
-                      backgroundColor: AppTheme.green800,
+                      backgroundColor: AppTheme.brand,
                       disabledBackgroundColor: AppTheme.bgCard,
                       foregroundColor: Colors.white,
                     ),
@@ -322,33 +337,30 @@ class _FamilyChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final chip = Material(
       color: selected ? color.withValues(alpha: 0.22) : AppTheme.bgCard,
-      shape: StadiumBorder(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(4),
         side: BorderSide(color: selected ? color : AppTheme.border),
       ),
       child: InkWell(
-        customBorder: StadiumBorder(),
+        borderRadius: BorderRadius.circular(4),
         onTap: onTap,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
+              Container(width: 7, height: 16, color: color),
               SizedBox(width: 6),
               Text(
                 label,
                 style: TextStyle(
                   color: selected ? AppTheme.textPrimary : AppTheme.textSecondary,
-                  fontSize: 12,
+                  fontSize: 13.5,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
               SizedBox(width: 6),
-              Text('$count', style: TextStyle(color: AppTheme.textMuted, fontSize: 11)),
+              Text('$count', style: TextStyle(color: AppTheme.textMuted, fontSize: 14)),
             ],
           ),
         ),
@@ -391,11 +403,11 @@ class _CompoundRow extends StatelessWidget {
               Checkbox(
                 value: picked || taken,
                 onChanged: disabled ? null : (_) => onTap(),
-                activeColor: taken ? AppTheme.textMuted : AppTheme.green600,
+                activeColor: taken ? AppTheme.textMuted : AppTheme.brand,
                 side: BorderSide(color: AppTheme.borderLight),
               ),
               if (main != null) ...[
-                AbcLetterBadge(letter: main),
+                FamilyMark(letter: main),
                 SizedBox(width: 10),
               ],
               Expanded(
@@ -404,15 +416,15 @@ class _CompoundRow extends StatelessWidget {
                   children: [
                     Text(
                       compound.name,
-                      style: TextStyle(color: AppTheme.textPrimary, fontSize: 13.5),
+                      style: TextStyle(color: AppTheme.textPrimary, fontSize: 15),
                       overflow: TextOverflow.ellipsis,
                     ),
                     SizedBox(height: 2),
                     Text(
                       taken
                           ? 'Sudah ada di formula'
-                          : '${abcProfileLabel(compound.name)}  ·  $role note',
-                      style: TextStyle(color: AppTheme.textSecondary, fontSize: 11),
+                          : '${abcProfileLabel(compound.name)}, $role note',
+                      style: TextStyle(color: AppTheme.textSecondary, fontSize: 14),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],
@@ -428,44 +440,11 @@ class _CompoundRow extends StatelessWidget {
                   ),
                   child: Text(
                     '$family ${share.round()}%',
-                    style: TextStyle(color: AppTheme.textPrimary, fontSize: 11),
+                    style: TextStyle(color: AppTheme.textPrimary, fontSize: 14),
                   ),
                 ),
               ],
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Small coloured square with the ABC letter, used in lists.
-class AbcLetterBadge extends StatelessWidget {
-  final String letter;
-  final double size;
-  const AbcLetterBadge({super.key, required this.letter, this.size = 26});
-
-  @override
-  Widget build(BuildContext context) {
-    final f = abcFamily(letter);
-    return Tooltip(
-      message: '${f.code} · ${f.name}: ${f.description}',
-      child: Container(
-        width: size,
-        height: size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: f.color.withValues(alpha: 0.22),
-          borderRadius: BorderRadius.circular(5),
-          border: Border.all(color: f.color.withValues(alpha: 0.7)),
-        ),
-        child: Text(
-          letter,
-          style: TextStyle(
-            color: AppTheme.textPrimary,
-            fontWeight: FontWeight.w700,
-            fontSize: size * 0.48,
           ),
         ),
       ),

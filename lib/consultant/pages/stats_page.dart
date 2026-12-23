@@ -64,7 +64,7 @@ class _StatsPageState extends State<StatsPage> {
           final s = snap.data!;
           if (s.consultations == 0) {
             return const MessagePanel(
-              icon: Icons.insights_outlined,
+              icon: Icons.bar_chart_outlined,
               title: 'Belum ada data',
               message: 'Angka di sini terisi setelah ada sesi konsultasi, penilaian bahan, dan order.',
             );
@@ -127,54 +127,41 @@ class _Kpis extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = stats;
     final tiles = [
-      ('Konsultasi', '${s.consultations}', '${s.consultations30d} dalam 30 hari', Icons.forum_outlined),
-      ('Pelanggan', '${s.customers}', '${s.formulations} formula tersimpan', Icons.people_outline),
-      ('Order aktif', '${s.openOrders}', '${s.ordersTotal} total · ${s.orders30d} dalam 30 hari', Icons.receipt_long_outlined),
-      ('Pendapatan', fmtRupiah(s.revenue), 'order yang sudah dibayar', Icons.payments_outlined),
+      ('Konsultasi', '${s.consultations}', '${s.consultations30d} dalam 30 hari'),
+      ('Pelanggan', '${s.customers}', '${s.formulations} formula tersimpan'),
+      ('Order aktif', '${s.openOrders}', '${s.ordersTotal} total, ${s.orders30d} dalam 30 hari'),
+      ('Pendapatan', fmtRupiah(s.revenue), 'order yang sudah dibayar'),
     ];
-    return LayoutBuilder(
+    return SectionCard(
+      child: LayoutBuilder(
       builder: (context, box) {
         final cols = box.maxWidth >= 760 ? 4 : 2;
-        final w = (box.maxWidth - (cols - 1) * 10) / cols;
+        final w = (box.maxWidth - (cols - 1) * 20) / cols;
         return Wrap(
-          spacing: 10,
-          runSpacing: 10,
+          spacing: 20,
+          runSpacing: 16,
           children: [
-            for (final (label, value, hint, icon) in tiles)
-              Container(
+            for (final (label, value, hint) in tiles)
+              SizedBox(
                 width: w,
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: AppTheme.bgCard,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.border),
-                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Icon(icon, size: 16, color: AppTheme.textSecondary),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(label, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
+                    Text(label, style: const TextStyle(fontSize: 14, color: AppTheme.textSecondary)),
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
-                      child: Text(value, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
+                      child: Text(value, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w600)),
                     ),
                     const SizedBox(height: 2),
-                    Text(hint, style: const TextStyle(fontSize: 11, color: AppTheme.textMuted)),
+                    Text(hint, style: const TextStyle(fontSize: 12.5, color: AppTheme.textMuted)),
                   ],
                 ),
               ),
           ],
         );
       },
+    ),
     );
   }
 }
@@ -217,7 +204,7 @@ class _Bar extends StatelessWidget {
           ),
           SizedBox(
             width: 56,
-            child: Text(trailing ?? '$value', textAlign: TextAlign.end, style: const TextStyle(fontSize: 12)),
+            child: Text(trailing ?? '$value', textAlign: TextAlign.end, style: const TextStyle(fontSize: 13)),
           ),
         ],
       ),
@@ -323,7 +310,7 @@ class _OrdersByStatus extends StatelessWidget {
                     labelWidth: 170,
                     value: by[st] ?? 0,
                     max: max,
-                    color: st == OrderStatus.cancelled ? const Color(0xFFE57373) : AppTheme.green400,
+                    color: st == OrderStatus.cancelled ? AppTheme.danger : AppTheme.brand,
                   ),
               ],
             ),
@@ -400,7 +387,7 @@ class _BriefTerms extends StatelessWidget {
               children: [
                 for (final t in terms)
                   Chip(
-                    label: Text('${t.label} · ${t.count}'),
+                    label: Text('${t.label} ${t.count}'),
                     visualDensity: VisualDensity.compact,
                   ),
               ],

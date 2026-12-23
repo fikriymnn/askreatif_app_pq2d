@@ -1,3 +1,5 @@
+
+import 'color_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TernaryPainter extends CustomPainter {
@@ -38,7 +40,7 @@ class TernaryPainter extends CustomPainter {
     // === Gambar segitiga ===
     final borderPaint =
         Paint()
-          ..color = Colors.grey[400]!
+          ..color = AppTheme.borderLight
           ..strokeWidth = 1.5
           ..style = PaintingStyle.stroke;
     final path =
@@ -52,8 +54,8 @@ class TernaryPainter extends CustomPainter {
     // === Grid lines (20% intervals) ===
     final gridPaint =
         Paint()
-          ..color = Colors.grey[300]!
-          ..strokeWidth = 0.5
+          ..color = AppTheme.border
+          ..strokeWidth = 1
           ..style = PaintingStyle.stroke;
 
     for (int i = 1; i < 5; i++) {
@@ -74,7 +76,7 @@ class TernaryPainter extends CustomPainter {
     }
 
     // === Label sudut ===
-    final labelStyle = TextStyle(fontSize: 13, fontWeight: FontWeight.bold);
+    final labelStyle = const TextStyle(fontFamily: AppTheme.font, fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.textPrimary);
 
     void drawLabel(String text, Offset pos, {double dx = 0, double dy = 0}) {
       final tp = TextPainter(
@@ -84,12 +86,12 @@ class TernaryPainter extends CustomPainter {
       tp.paint(canvas, Offset(pos.dx - tp.width / 2 + dx, pos.dy + dy));
     }
 
-    drawLabel("Top", apex, dy: -18);
-    drawLabel("Middle", left, dx: -10, dy: 4);
-    drawLabel("Base", right, dx: 10, dy: 4);
+    drawLabel("Top", apex, dy: -26);
+    drawLabel("Heart", left, dx: -10, dy: 9);
+    drawLabel("Base", right, dx: 10, dy: 9);
 
     // === Tick labels 20% ===
-    final tickStyle = TextStyle(fontSize: 9, color: Colors.grey[600]);
+    final tickStyle = const TextStyle(fontFamily: AppTheme.figureFont, fontSize: 11.5, color: AppTheme.textMuted);
     for (int i = 1; i < 5; i++) {
       double f = i / 5.0;
       String pct = "${(f * 100).round()}%";
@@ -112,55 +114,19 @@ class TernaryPainter extends CustomPainter {
     }
 
     // === Sudut warna ===
-    final topPaint = Paint()..color = Colors.green[300]!;
-    final midPaint = Paint()..color = Colors.pink[300]!;
-    final basePaint = Paint()..color = Colors.brown[300]!;
+    final topPaint = Paint()..color = AppTheme.roleTop;
+    final midPaint = Paint()..color = AppTheme.roleHeart;
+    final basePaint = Paint()..color = AppTheme.roleBase;
 
-    canvas.drawCircle(apex, 8, topPaint);
-    canvas.drawCircle(left, 8, midPaint);
-    canvas.drawCircle(right, 8, basePaint);
+    canvas.drawCircle(apex, 5, topPaint);
+    canvas.drawCircle(left, 5, midPaint);
+    canvas.drawCircle(right, 5, basePaint);
 
     // === Plot titik komposisi ===
     final Offset point = ternaryToCart(top, middle, base, size);
 
-    // Shadow
-    final shadowPaint =
-        Paint()
-          ..color = Colors.black26
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 4);
-    canvas.drawCircle(point + Offset(2, 2), 10, shadowPaint);
-
-    // Titik utama
-    final pointPaint = Paint()..color = Colors.purple[700]!;
-    canvas.drawCircle(point, 10, pointPaint);
-
-    // Border putih
-    final borderWhite =
-        Paint()
-          ..color = Colors.white
-          ..strokeWidth = 2
-          ..style = PaintingStyle.stroke;
-    canvas.drawCircle(point, 10, borderWhite);
-
-    // Label koordinat di titik
-    final coordStyle = TextStyle(
-      fontSize: 10,
-      color: Colors.purple[900],
-      fontWeight: FontWeight.bold,
-    );
-    final coordText =
-        "T:${(top * 100).toStringAsExponential(2)}% "
-        "M:${(middle * 100).toStringAsExponential(2)}% "
-        "B:${(base * 100).toStringAsExponential(2)}%";
-    final tp = TextPainter(
-      text: TextSpan(text: coordText, style: coordStyle),
-      textDirection: TextDirection.ltr,
-    )..layout();
-
-    // Posisi label agar tidak keluar canvas
-    double labelX = (point.dx + 14).clamp(0, size.width - tp.width);
-    double labelY = (point.dy - 8).clamp(0, size.height - tp.height);
-    tp.paint(canvas, Offset(labelX, labelY));
+    canvas.drawCircle(point, 10, Paint()..color = Colors.white);
+    canvas.drawCircle(point, 8, Paint()..color = AppTheme.brand);
   }
 
   @override

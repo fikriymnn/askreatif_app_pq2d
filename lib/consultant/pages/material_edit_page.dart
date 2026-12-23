@@ -314,8 +314,7 @@ class _MaterialEditPageState extends State<MaterialEditPage> {
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: AppTheme.bg,
-          surfaceTintColor: Colors.transparent,
-          title: Text(_isNew ? 'Bahan baru' : 'Edit · ${m.name}'),
+          title: Text(_isNew ? 'Bahan baru' : 'Edit ${m.name}'),
           actions: [
             TextButton(
               onPressed: _saving ? null : _save,
@@ -397,7 +396,7 @@ class _MaterialEditPageState extends State<MaterialEditPage> {
                       if (!_isNew) ...[
                         const SizedBox(height: 16),
                         _ReadOnly(
-                          label: 'Massa molar · gugus UNIFAC',
+                          label: 'Massa molar dari gugus UNIFAC',
                           value: '${fmtNum(m.mw)} g/mol',
                           note: 'Hanya bisa diubah lewat API, karena massa molar harus cocok dengan gugusnya.',
                         ),
@@ -420,7 +419,7 @@ class _MaterialEditPageState extends State<MaterialEditPage> {
                         items: [
                           const DropdownMenuItem<String?>(value: null, child: Text('— belum ada —')),
                           for (final f in c.families)
-                            DropdownMenuItem<String?>(value: f.code, child: Text('${f.code} · ${f.name}')),
+                            DropdownMenuItem<String?>(value: f.code, child: Text('${f.code} ${f.name}')),
                         ],
                         onChanged: (v) => setState(() => _family = v),
                       ),
@@ -541,7 +540,7 @@ class _CitedInput extends StatelessWidget {
             suffixIcon: changed
                 ? Tooltip(
                     message: field.original == null ? 'Sebelumnya kosong' : 'Sebelumnya ${formatEditable(field.original!)}',
-                    child: const Icon(Icons.edit_note, color: AppTheme.green200),
+                    child: const Icon(Icons.edit_note, color: AppTheme.brand),
                   )
                 : null,
           ),
@@ -588,10 +587,10 @@ class _ReadOnly extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12)),
+        Text(label, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
         const SizedBox(height: 2),
         Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
-        if (note != null) Text(note!, style: const TextStyle(color: AppTheme.textMuted, fontSize: 11, height: 1.3)),
+        if (note != null) Text(note!, style: const TextStyle(color: AppTheme.textMuted, fontSize: 12.5, height: 1.3)),
       ],
     );
   }
@@ -631,16 +630,16 @@ class _ProfileEditor extends StatelessWidget {
               },
               itemBuilder: (_) => [
                 for (final l in missing)
-                  PopupMenuItem(value: l, child: Text('$l · ${c.familyByCode[l]?.name ?? abcFamily(l).name}')),
+                  PopupMenuItem(value: l, child: Text('$l ${c.familyByCode[l]?.name ?? abcFamily(l).name}')),
               ],
               child: const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.add, size: 18, color: AppTheme.green200),
+                    Icon(Icons.add, size: 18, color: AppTheme.brand),
                     SizedBox(width: 4),
-                    Text('Tambah famili', style: TextStyle(color: AppTheme.green200)),
+                    Text('Tambah famili', style: TextStyle(color: AppTheme.brand)),
                   ],
                 ),
               ),
@@ -672,8 +671,8 @@ class _ProfileEditor extends StatelessWidget {
               ? 'Belum ada porsi. Tambah minimal satu famili.'
               : (total - 100).abs() < 0.5
                   ? 'Total 100 %'
-                  : 'Total ${total.round()} → disimpan setelah dinormalisasi ke 100 %',
-          style: TextStyle(color: total <= 0 ? const Color(0xFFE57373) : AppTheme.textMuted, fontSize: 11),
+                  : 'Total ${total.round()}, disimpan setelah dinormalisasi ke 100 %',
+          style: TextStyle(color: total <= 0 ? AppTheme.danger : AppTheme.textMuted, fontSize: 12.5),
         ),
         const SizedBox(height: 8),
         for (final e in entries)
@@ -846,7 +845,7 @@ class _StructureSection extends StatelessWidget {
         future: groupList,
         builder: (context, snap) {
           if (snap.hasError) {
-            return Text('Daftar gugus tidak bisa dimuat: ${snap.error}', style: const TextStyle(color: Color(0xFFE57373)));
+            return Text('Daftar gugus tidak bisa dimuat: ${snap.error}', style: const TextStyle(color: AppTheme.danger));
           }
           if (!snap.hasData) return const LinearProgressIndicator();
           final byName = {for (final g in snap.data!) g.name: g};
@@ -873,7 +872,7 @@ class _StructureSection extends StatelessWidget {
                           TextSpan(text: e.key, style: const TextStyle(fontWeight: FontWeight.w600)),
                           TextSpan(
                             text: '  ${byName[e.key]?.mainGroup ?? ''}',
-                            style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+                            style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
                           ),
                         ]),
                       ),
@@ -928,7 +927,7 @@ class _StructureSection extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
                     'Gugus ${unsupported.join(', ')} belum didukung kalkulator offline; bahan ini hanya dipakai di mode konsultan.',
-                    style: const TextStyle(color: Color(0xFFFFB74D), fontSize: 12, height: 1.35),
+                    style: const TextStyle(color: AppTheme.warn, fontSize: 13, height: 1.35),
                   ),
                 ),
               const SizedBox(height: 8),
@@ -1032,9 +1031,9 @@ class _GroupPickerDialogState extends State<_GroupPickerDialog> {
                     dense: true,
                     title: Text(g.name),
                     subtitle: Text(
-                      '${g.mainGroup} · R ${fmtNum(g.r, digits: 3)} · Q ${fmtNum(g.q, digits: 3)}'
-                      '${g.mw == null ? '' : ' · ${fmtNum(g.mw!)} g/mol'}'
-                      '${offline ? '' : ' · hanya mode konsultan'}',
+                      '${g.mainGroup}, R ${fmtNum(g.r, digits: 3)}, Q ${fmtNum(g.q, digits: 3)}'
+                      '${g.mw == null ? '' : ', ${fmtNum(g.mw!)} g/mol'}'
+                      '${offline ? '' : ', hanya mode konsultan'}',
                     ),
                     onTap: () => Navigator.of(context).pop(g.name),
                   );

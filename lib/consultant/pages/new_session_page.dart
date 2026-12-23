@@ -179,7 +179,7 @@ class _NewSessionPageState extends State<NewSessionPage> {
           ] else if (_existing != null)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.person, color: AppTheme.green400),
+              leading: const Icon(Icons.person, color: AppTheme.brand),
               title: Text(_existing!.name),
               subtitle: _existing!.phone == null ? null : Text(_existing!.phone!),
               trailing: TextButton(
@@ -252,7 +252,7 @@ class _NewSessionPageState extends State<NewSessionPage> {
                 _familiesTouched = false;
                 _applySuggestions();
               }),
-              icon: const Icon(Icons.auto_awesome, size: 18),
+              icon: const Icon(Icons.lightbulb_outline, size: 18),
               label: const Text('Pakai saran'),
             )
           : null,
@@ -270,7 +270,7 @@ class _NewSessionPageState extends State<NewSessionPage> {
           ] else if (_suggestions != null && _brief.text.trim().length >= 3) ...[
             const Text(
               'Belum ada kata di brief yang dikenali. Pilih famili secara manual.',
-              style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+              style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
             ),
             const SizedBox(height: 12),
           ],
@@ -280,18 +280,17 @@ class _NewSessionPageState extends State<NewSessionPage> {
             children: [
               for (final f in families)
                 Tooltip(
-                  message: avoided.contains(f.code) ? '${f.description} — dihindari menurut brief' : f.description,
+                  message: avoided.contains(f.code) ? '${f.description} (dihindari menurut brief)' : f.description,
                   waitDuration: const Duration(milliseconds: 400),
                   child: FilterChip(
                     avatar: suggested.contains(f.code) && !_families.contains(f.code)
-                        ? Icon(Icons.auto_awesome, size: 16, color: familyColor(f.code))
+                        ? const Icon(Icons.lightbulb_outline, size: 16, color: AppTheme.brand)
                         : null,
-                    label: Text('${f.code} · ${f.name}'),
+                    label: Text('${f.code} ${f.name}'),
                     selected: _families.contains(f.code),
                     selectedColor: familyColor(f.code).withValues(alpha: 0.25),
-                    checkmarkColor: familyColor(f.code),
                     side: avoided.contains(f.code)
-                        ? const BorderSide(color: Color(0xFFE57373))
+                        ? const BorderSide(color: AppTheme.danger)
                         : null,
                     onSelected: (v) => setState(() {
                       _familiesTouched = true;
@@ -312,7 +311,6 @@ class _NewSessionPageState extends State<NewSessionPage> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppTheme.bg,
-        surfaceTintColor: Colors.transparent,
         title: const Text('Sesi baru'),
       ),
       body: Form(
@@ -354,7 +352,7 @@ class _NewSessionPageState extends State<NewSessionPage> {
               onPressed: _saving || !c.hasReferenceData ? null : _submit,
               icon: _saving
                   ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.arrow_forward),
+                  : const Icon(Icons.air),
               label: const Text('Mulai mencium bahan'),
               style: FilledButton.styleFrom(minimumSize: const Size(220, 52)),
             ),
@@ -379,14 +377,14 @@ class SuggestionPanel extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppTheme.bgSurface,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.auto_awesome, size: 16, color: AppTheme.green400),
+              const Icon(Icons.lightbulb_outline, size: 18, color: AppTheme.brand),
               const SizedBox(width: 6),
               const Expanded(
                 child: Text('Saran dari brief', style: TextStyle(fontWeight: FontWeight.w600)),
@@ -394,7 +392,7 @@ class SuggestionPanel extends StatelessWidget {
               if (s.historySessions > 0)
                 Text(
                   'belajar dari ${s.historySessions} sesi',
-                  style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+                  style: const TextStyle(fontSize: 12.5, color: AppTheme.textSecondary),
                 ),
             ],
           ),
@@ -430,10 +428,11 @@ class SuggestionPanel extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          f.reasons.join(' · '),
+                          // The server writes '"manis" → V Vanilla'; the family is already named above.
+                          'Dari kata ${f.reasons.map((r) => r.split(' → ').first).toSet().join(', ')}',
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary, height: 1.3),
+                          style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary, height: 1.3),
                         ),
                       ],
                     ),
@@ -444,7 +443,7 @@ class SuggestionPanel extends StatelessWidget {
           if (s.avoid.isNotEmpty)
             Text(
               'Dihindari: ${s.avoid.map((f) => '${f.code} ${f.name}').join(', ')}',
-              style: const TextStyle(fontSize: 12, color: Color(0xFFE57373)),
+              style: const TextStyle(fontSize: 13, color: AppTheme.danger),
             ),
         ],
       ),

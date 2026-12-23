@@ -1,3 +1,4 @@
+import 'responsive.dart';
 import 'dart:math';
 
 import 'package:askreatif_app/accord_intelligence.dart';
@@ -23,6 +24,9 @@ import 'package:askreatif_app/pw_roi_integration.dart';
 import 'package:askreatif_app/classify_note.dart';
 import 'package:askreatif_app/color_theme.dart';
 import 'ifra_safety.dart';
+import 'threshold_note.dart';
+import 'note_role.dart';
+import 'sheet.dart';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:material_ui/material_ui.dart';
 
@@ -65,6 +69,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
 
   /// Diagnosis of the last result (computed with it, no extra solving).
   List<MaterialStatus> _statuses = [];
+  bool _useRoleWeightsOfResult = true;
   double _lastScore = 0;
   bool _lastConverged = true;
 
@@ -110,6 +115,12 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
 
   // ── Phase 9: Safety alerts ────────────────────────────────
   List<SafetyAlert> _safetyAlerts = [];
+  String? _thresholdWarning;
+
+  /// Below this width the parameters and the results are two tabs instead of
+  /// two columns.
+  static const double _twoColumnMinWidth = 720;
+  bool _showResultsTab = false;
 
   // ── Phase 10: selected time for evolution chart ───────────
   // (managed inside EvolutionChartWidget itself)
@@ -141,7 +152,6 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
               ? 'Data bahan diperbarui dari server (${st.count} bahan).'
               : '${st.error ?? 'Gagal memperbarui.'} Kalkulator tetap memakai data yang ada.',
         ),
-        backgroundColor: AppTheme.green800,
       ),
     );
   }
@@ -164,7 +174,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
     FormulaHistoryStore.instance.add(r);
     setState(() => _recordSaved = true);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Formula disimpan ke riwayat.'), backgroundColor: AppTheme.green800),
+      SnackBar(content: Text('Formula disimpan ke riwayat.')),
     );
   }
 
@@ -208,8 +218,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
     if (filled.length < 2) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Pilih minimal 2 senyawa terlebih dahulu'),
-          backgroundColor: AppTheme.green800,
+          content: Text('Pilih minimal 2 bahan dulu'),
         ),
       );
       return;
@@ -408,8 +417,10 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
 
     setState(() {
       result = newResult; // ← ADD THIS LINE (was missing)
+      _showResultsTab = true;
       isLoading = false;
       _statuses = statuses;
+      _useRoleWeightsOfResult = _useRoleWeights;
       _lastScore = solved.score;
       _lastConverged = solved.converged;
       _advice = null;
@@ -466,15 +477,18 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
         batchGram: batchMassGram,
       );
 
+      _thresholdWarning = waterThresholdWarning(selectedList);
+
       // ── Phase 9: IFRA / safety check ──────────────────────
-      final FormulaSafetyChecker checker = FormulaSafetyChecker(
-        category: IfraCategory.cat1, // adjust per product type
-      );
-      _safetyAlerts = checker.check(
-        compoundNames: formulationEntries.map((e) => e.name).toList(),
-        massFractionsPct:
-            formulationEntries.map((e) => e.concentrationPct).toList(),
-      );
+      // buildFormulation keeps the order: fragrances first, then solvents.
+      _safetyAlerts = checkFormulaSafety([
+        for (var i = 0; i < selectedList.length; i++)
+          SafetyInput(
+            name: selectedList[i].name,
+            cas: selectedList[i].cas,
+            pct: formulationEntries[i].concentrationPct,
+          ),
+      ]);
 
       // ── Phase 7: Store formula record ─────────────────────
       final double longevity = projectedLongevityHours(
@@ -530,843 +544,464 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppTheme.bg,
-      body: Column(
-        children: [
-          _buildTopBar(),
-          Expanded(
-            child: Row(
+      body: SafeArea(
+        bottom: false,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final narrow = box.maxWidth < _twoColumnMinWidth;
+            return Column(
               children: [
-                // LEFT SIDEBAR
-                _buildSidebar(),
-                // MAIN CONTENT
-                Expanded(child: _buildMainContent()),
+                _buildTopBar(narrow: narrow),
+                if (narrow) _buildTabs(),
+                Expanded(
+                  child: narrow
+                      ? IndexedStack(
+                          index: _showResultsTab ? 1 : 0,
+                          sizing: StackFit.expand,
+                          children: [_buildSidebar(narrow: true), _buildMainContent(narrow: true)],
+                        )
+                      : Row(
+                          children: [
+                            _buildSidebar(narrow: false),
+                            Expanded(child: _buildMainContent(narrow: false)),
+                          ],
+                        ),
+                ),
               ],
-            ),
-          ),
-        ],
+            );
+          },
+        ),
       ),
     );
   }
 
-  Widget _buildTopBar() {
-    return Container(
-      height: 56,
-      decoration: BoxDecoration(
-        color: AppTheme.bgSurface,
-        border: Border(bottom: BorderSide(color: AppTheme.border, width: 1)),
-      ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 24),
+  /// Parameter | Hasil switch for narrow screens.
+  Widget _buildTabs() {
+    Widget tab(String label, bool results) {
+      final selected = _showResultsTab == results;
+      final color = selected ? AppTheme.brand : AppTheme.textSecondary;
+      return Expanded(
+        child: Semantics(
+          selected: selected,
+          button: true,
+          child: InkWell(
+            onTap: () => setState(() => _showResultsTab = results),
+            child: Container(
+              height: 48,
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: selected ? AppTheme.brand : AppTheme.border, width: selected ? 3 : 1),
+                ),
+              ),
+              alignment: Alignment.center,
+              child: Text(label, style: TextStyle(color: color, fontSize: 15, fontWeight: FontWeight.w600)),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Material(
+      color: AppTheme.bgSurface,
+      child: Row(children: [tab('Parameter', false), tab('Hasil', true)]),
+    );
+  }
+
+  Widget _buildTopBar({required bool narrow}) {
+    return ColoredBox(
+      color: AppTheme.brand,
+      child: SizedBox(
+        height: 56,
         child: Row(
           children: [
+            SizedBox(width: narrow ? 4 : 12),
             IconButton(
               tooltip: 'Kembali ke beranda',
               onPressed: _goBack,
-              icon: Icon(Icons.arrow_back, color: AppTheme.textSecondary, size: 20),
+              icon: const Icon(Icons.arrow_back, color: Colors.white, size: 22),
             ),
-            SizedBox(width: 4),
-            // Logo
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: AppTheme.primaryGradient,
-                border: Border.all(color: AppTheme.green400.withValues(alpha: 0.5)),
-              ),
-              child: Center(
-                child: Text(
-                  'ask',
-                  style: TextStyle(
-                    fontFamily: AppTheme.fontSerif,
-                    color: Colors.white,
-                    fontSize: 14,
-                    fontStyle: FontStyle.italic,
-                  ),
-                ),
+            const SizedBox(width: 8),
+            const Expanded(
+              child: Text(
+                'Kalkulator formula',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600),
               ),
             ),
-            SizedBox(width: 12),
-            Text(
-              'ASKREATIF Essential Oil',
-              style: TextStyle(
-                fontFamily: AppTheme.fontSerif,
-                color: AppTheme.textPrimary,
-                fontSize: 15,
-                letterSpacing: 1,
+            if (isLoading)
+              const Padding(
+                padding: EdgeInsets.only(right: 20),
+                child: Text('Menghitung…', style: TextStyle(color: Colors.white, fontSize: 14)),
               ),
-            ),
-            Container(
-              margin: EdgeInsets.symmetric(horizontal: 16),
-              width: 1,
-              height: 20,
-              color: AppTheme.border,
-            ),
-            Text(
-              'POS Calculator',
-              style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
-            ),
-            Spacer(),
-            if (isLoading) ...[
-              SizedBox(
-                width: 200,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(2),
-                      child: LinearProgressIndicator(
-                        // null = indeterminate while the solver runs
-                        value: progressValue > 0 ? progressValue : null,
-                        backgroundColor: AppTheme.border,
-                        color: AppTheme.green400,
-                        minHeight: 3,
-                      ),
-                    ),
-                    SizedBox(height: 3),
-                    Text(
-                      progressValue > 0
-                          ? 'Menghitung... ${(progressValue * 100).toStringAsFixed(0)}%'
-                          : 'Menghitung...',
-                      style: TextStyle(
-                        color: AppTheme.textSecondary,
-                        fontSize: 10,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(width: 16),
-            ],
-            _StatusDot(label: 'UNIFAC Ready', active: !isLoading),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildSidebar() {
+  Widget _buildSidebar({required bool narrow}) {
     return Container(
-      width: 300,
-      decoration: BoxDecoration(
-        color: AppTheme.bgSurface,
-        border: Border(right: BorderSide(color: AppTheme.border, width: 1)),
-      ),
+      width: narrow ? null : 336,
+      color: AppTheme.bgSurface,
       child: Column(
         children: [
-          // Sidebar header
-          Container(
-            padding: EdgeInsets.all(20),
-            child: Row(
-              children: [
-                Icon(Icons.tune, color: AppTheme.green400, size: 16),
-                SizedBox(width: 8),
-                Text(
-                  'PARAMETER',
-                  style: TextStyle(
-                    color: AppTheme.green400,
-                    fontSize: 11,
-                    letterSpacing: 2,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Divider(color: AppTheme.border, height: 1),
-
           Expanded(
             child: SingleChildScrollView(
-              padding: EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Compound selection
-                  _SectionLabel(
-                    label: 'SENYAWA PEWANGI',
-                    icon: Icons.science_outlined,
-                  ),
-                  SizedBox(height: 6),
+                  const _Heading('Bahan wangi'),
                   _CatalogStatusRow(
                     status: CompoundCatalog.instance.status.value,
                     onRefresh: () => _refreshCatalog(fromUser: true),
                   ),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   _buildCompoundList(),
-
-                  SizedBox(height: 20),
-                  _SectionLabel(
-                    label: 'PELARUT',
-                    icon: Icons.water_drop_outlined,
+                  const SizedBox(height: 32),
+                  const _Heading('Pelarut'),
+                  const SizedBox(height: 10),
+                  _buildSolventChoice(),
+                  if (selectedSolvent == SolventOption.waterEthanol) ...[
+                    const SizedBox(height: 16),
+                    _ValueLine(
+                      label: 'Air ${(waterRatio * 100).round()} %',
+                      value: 'Etanol ${(ethanolRatio * 100).round()} %',
+                    ),
+                    Slider(
+                      value: waterRatio,
+                      min: 0.1,
+                      max: 0.9,
+                      divisions: 8,
+                      padding: _sliderPadding,
+                      onChanged: (value) => setState(() {
+                        waterRatio = value;
+                        ethanolRatio = 1.0 - value;
+                      }),
+                    ),
+                  ],
+                  const SizedBox(height: 32),
+                  const _Heading('Kekuatan'),
+                  const SizedBox(height: 10),
+                  SegmentedButton<bool>(
+                    segments: const [
+                      ButtonSegment(value: true, label: Text('% massa')),
+                      ButtonSegment(value: false, label: Text('Fraksi mol')),
+                    ],
+                    selected: {_useConcentration},
+                    showSelectedIcon: false,
+                    onSelectionChanged: (v) => setState(() => _useConcentration = v.first),
                   ),
-                  SizedBox(height: 10),
-
-                  // Solvent dropdown
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppTheme.bgCard,
-                      borderRadius: BorderRadius.circular(4),
-                      border: Border.all(color: AppTheme.border),
+                  const SizedBox(height: 16),
+                  if (_useConcentration) ...[
+                    _ValueLine(
+                      label: 'Bahan wangi dalam produk',
+                      value: '${concentrationPct.toStringAsFixed(0)} %',
                     ),
-                    child: DropdownButton<SolventOption>(
-                      isExpanded: true,
-                      value: selectedSolvent,
-                      dropdownColor: AppTheme.bgCard,
-                      underline: SizedBox(),
-                      style: TextStyle(
-                        color: AppTheme.textPrimary,
-                        fontSize: 13,
-                      ),
-                      iconEnabledColor: AppTheme.green400,
-                      onChanged: (newValue) {
-                        setState(() {
-                          selectedSolvent = newValue!;
-                          if (newValue == SolventOption.waterEthanol) {
-                            waterRatio = 0.6;
-                            ethanolRatio = 0.4;
-                          }
-                        });
-                      },
-                      items:
-                          SolventOption.values
-                              .map(
-                                (option) => DropdownMenuItem(
-                                  value: option,
-                                  child: Text(solventNames[option]!),
-                                ),
-                              )
-                              .toList(),
+                    Slider(
+                      value: concentrationPct,
+                      min: 3,
+                      max: 40,
+                      divisions: 37,
+                      padding: _sliderPadding,
+                      onChanged: (v) => setState(() => concentrationPct = v),
                     ),
-                  ),
-
-                  SizedBox(height: 16),
-
-                  // Solvent config card
-                  Container(
-                    padding: EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppTheme.bgCard,
-                      borderRadius: BorderRadius.circular(4),
-                      border: Border.all(color: AppTheme.border),
+                    const Text(
+                      'EDC 3–5 %, EDT 5–15 %, EDP 15–20 %, parfum 20–40 %',
+                      style: TextStyle(color: AppTheme.textMuted, fontSize: 12.5),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (selectedSolvent == SolventOption.waterEthanol) ...[
-                          Text(
-                            'Rasio Water : Ethanol',
-                            style: TextStyle(
-                              color: AppTheme.textSecondary,
-                              fontSize: 11,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                          SizedBox(height: 8),
-                          _WaterEthanolBar(
-                            waterRatio: waterRatio,
-                            ethanolRatio: ethanolRatio,
-                          ),
-                          SliderTheme(
-                            data: SliderThemeData(
-                              trackHeight: 2,
-                              activeTrackColor: AppTheme.green400,
-                              inactiveTrackColor: AppTheme.border,
-                              thumbColor: AppTheme.green400,
-                              overlayColor: AppTheme.green400.withValues(alpha: 0.1),
-                              thumbShape: RoundSliderThumbShape(
-                                enabledThumbRadius: 6,
-                              ),
-                            ),
-                            child: Slider(
-                              value: waterRatio,
-                              min: 0.1,
-                              max: 0.9,
-                              divisions: 8,
-                              onChanged: (value) {
-                                setState(() {
-                                  waterRatio = value;
-                                  ethanolRatio = 1.0 - value;
-                                });
-                              },
-                            ),
-                          ),
-                          SizedBox(height: 8),
-                        ],
-
-                        Text(
-                          'Takaran pelarut',
-                          style: TextStyle(color: AppTheme.textSecondary, fontSize: 11, letterSpacing: 0.5),
-                        ),
-                        SizedBox(height: 6),
-                        SegmentedButton<bool>(
-                          segments: [
-                            ButtonSegment(value: true, label: Text('% massa', style: TextStyle(fontSize: 11))),
-                            ButtonSegment(value: false, label: Text('Fraksi mol (PTD)', style: TextStyle(fontSize: 11))),
-                          ],
-                          selected: {_useConcentration},
-                          showSelectedIcon: false,
-                          style: SegmentedButton.styleFrom(
-                            foregroundColor: AppTheme.textSecondary,
-                            selectedForegroundColor: AppTheme.textPrimary,
-                            selectedBackgroundColor: AppTheme.green900,
-                            side: BorderSide(color: AppTheme.border),
-                            visualDensity: VisualDensity.compact,
-                          ),
-                          onSelectionChanged: (v) => setState(() => _useConcentration = v.first),
-                        ),
-                        SizedBox(height: 10),
-                        if (_useConcentration) ...[
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  'Konsentrasi bahan wangi di produk',
-                                  style: TextStyle(color: AppTheme.textSecondary, fontSize: 11),
-                                ),
-                              ),
-                              Text(
-                                '${concentrationPct.toStringAsFixed(0)} %',
-                                style: TextStyle(color: AppTheme.green200, fontSize: 12, fontFamily: 'Courier'),
-                              ),
-                            ],
-                          ),
-                          SliderTheme(
-                            data: SliderThemeData(
-                              trackHeight: 2,
-                              activeTrackColor: AppTheme.green600,
-                              inactiveTrackColor: AppTheme.border,
-                              thumbColor: AppTheme.green600,
-                              thumbShape: RoundSliderThumbShape(enabledThumbRadius: 6),
-                            ),
-                            child: Slider(
-                              value: concentrationPct,
-                              min: 3,
-                              max: 40,
-                              divisions: 37,
-                              label: '${concentrationPct.toStringAsFixed(0)} %',
-                              onChanged: (v) => setState(() => concentrationPct = v),
-                            ),
-                          ),
-                          Text(
-                            'EDC 3–5 · EDT 5–15 · EDP 15–20 · Parfum 20–40 (% massa)',
-                            style: TextStyle(color: AppTheme.textMuted, fontSize: 10),
-                          ),
-                        ],
-                        if (!_useConcentration) ...[
-                        Text(
-                          'Total Solvent Fraction',
-                          style: TextStyle(
-                            color: AppTheme.textSecondary,
-                            fontSize: 11,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                        SizedBox(height: 4),
-                        SliderTheme(
-                          data: SliderThemeData(
-                            trackHeight: 2,
-                            activeTrackColor: AppTheme.green600,
-                            inactiveTrackColor: AppTheme.border,
-                            thumbColor: AppTheme.green600,
-                            overlayColor: AppTheme.green600.withValues(alpha: 0.1),
-                            thumbShape: RoundSliderThumbShape(
-                              enabledThumbRadius: 6,
-                            ),
-                          ),
-                          child: Slider(
-                            value: totalSolventFraction,
-                            min: 0.1,
-                            max: 0.5,
-                            divisions: 40,
-                            onChanged: (value) {
-                              setState(() {
-                                totalSolventFraction = value;
-                                generateRandomFractions();
-                              });
-                            },
-                          ),
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  ] else ...[
+                    _ValueLine(label: 'Fraksi mol pelarut', value: totalSolventFraction.toStringAsFixed(2)),
+                    Slider(
+                      value: totalSolventFraction,
+                      min: 0.1,
+                      max: 0.5,
+                      divisions: 40,
+                      padding: _sliderPadding,
+                      onChanged: (value) => setState(() {
+                        totalSolventFraction = value;
+                        generateRandomFractions();
+                      }),
+                    ),
+                    const Text(
+                      'Cara Perfumery Ternary Diagram.',
+                      style: TextStyle(color: AppTheme.textMuted, fontSize: 12.5),
+                    ),
+                  ],
+                  const SizedBox(height: 24),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              'Fraksi Pelarut',
-                              style: TextStyle(
-                                color: AppTheme.textMuted,
-                                fontSize: 10,
-                              ),
+                            const Text(
+                              'Top note dua kali lebih tercium',
+                              style: TextStyle(color: AppTheme.textPrimary, fontSize: 14),
                             ),
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppTheme.green900.withValues(alpha: 0.5),
-                                borderRadius: BorderRadius.circular(3),
-                                border: Border.all(color: AppTheme.green800),
-                              ),
-                              child: Text(
-                                totalSolventFraction.toStringAsFixed(2),
-                                style: TextStyle(
-                                  color: AppTheme.green200,
-                                  fontSize: 11,
-                                  fontFamily: 'Courier',
-                                ),
-                              ),
+                            Text(
+                              _useRoleWeights
+                                  ? 'Bobot 2 : 1 : 1, sama dengan mode konsultan.'
+                                  : 'Semua bahan sama tercium (PTP klasik).',
+                              style: const TextStyle(color: AppTheme.textMuted, fontSize: 12.5),
                             ),
                           ],
                         ),
-                        ],
-                      ],
-                    ),
+                      ),
+                      const SizedBox(width: 8),
+                      Switch(value: _useRoleWeights, onChanged: (v) => setState(() => _useRoleWeights = v)),
+                    ],
                   ),
-
-                  SizedBox(height: 12),
-                  Container(
-                    padding: EdgeInsets.fromLTRB(14, 4, 4, 4),
-                    decoration: BoxDecoration(
-                      color: AppTheme.bgCard,
-                      borderRadius: BorderRadius.circular(4),
-                      border: Border.all(color: AppTheme.border),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Bobot peran 2 : 1 : 1', style: TextStyle(color: AppTheme.textPrimary, fontSize: 12)),
-                              Text(
-                                _useRoleWeights
-                                    ? 'Top dibuat 2× lebih tercium (sama dengan mode konsultan)'
-                                    : 'Semua OV sama (PTP klasik)',
-                                style: TextStyle(color: AppTheme.textMuted, fontSize: 10),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Switch(
-                          value: _useRoleWeights,
-                          activeThumbColor: AppTheme.green400,
-                          onChanged: (v) => setState(() => _useRoleWeights = v),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  SizedBox(height: 24),
-
-                  // Calculate button
-                  _CalcButton(isLoading: isLoading, onPressed: solveEquations),
                 ],
               ),
             ),
           ),
+          // Always in reach, however long the material list is.
+          Container(
+            padding: EdgeInsets.fromLTRB(20, 12, 20, 12 + MediaQuery.paddingOf(context).bottom),
+            decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppTheme.border))),
+            child: SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: FilledButton(
+                onPressed: isLoading ? null : solveEquations,
+                child: Text(isLoading ? 'Menghitung…' : 'Hitung takaran', style: const TextStyle(fontSize: 16)),
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildUnifacDecomposedTable() {
-    if (_lastUnifacDecomposed.isEmpty) return SizedBox.shrink();
+  static const _sliderPadding = EdgeInsets.symmetric(vertical: 14, horizontal: 7);
 
-    final List<UnifacDecomposed> fragrance =
-        _lastUnifacDecomposed
-            .where((d) => !['Ethanol', 'Water', 'DPG'].contains(d.name))
-            .toList();
-    final List<UnifacDecomposed> solvent =
-        _lastUnifacDecomposed
-            .where((d) => ['Ethanol', 'Water', 'DPG'].contains(d.name))
-            .toList();
+  Widget _buildSolventChoice() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: AppTheme.bgCard,
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+        border: Border.all(color: AppTheme.borderLight),
+      ),
+      child: DropdownButton<SolventOption>(
+        isExpanded: true,
+        value: selectedSolvent,
+        dropdownColor: AppTheme.bgCard,
+        underline: const SizedBox(),
+        style: const TextStyle(fontFamily: AppTheme.font, color: AppTheme.textPrimary, fontSize: 15),
+        onChanged: (v) => setState(() {
+          selectedSolvent = v!;
+          if (v == SolventOption.waterEthanol) {
+            waterRatio = 0.6;
+            ethanolRatio = 0.4;
+          }
+        }),
+        items: [
+          for (final (option, label) in const [
+            (SolventOption.waterEthanol, 'Air dan etanol'),
+            (SolventOption.water, 'Air'),
+            (SolventOption.ethanol, 'Etanol'),
+            (SolventOption.dpg, 'DPG'),
+          ])
+            DropdownMenuItem(value: option, child: Text(label)),
+        ],
+      ),
+    );
+  }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Header
-        Row(
-          children: [
-            Icon(Icons.functions, color: AppTheme.green400, size: 18),
-            SizedBox(width: 8),
-            Text(
-              'Dekomposisi UNIFAC — lnγC & lnγR',
-              style: TextStyle(
-                fontFamily: AppTheme.fontSerif,
-                color: AppTheme.textPrimary,
-                fontSize: 20,
-              ),
+  /// Role, activity coefficient (with its two UNIFAC parts) and odour value.
+  Widget _buildOdorValueTable() {
+    final n = _lastSelectedList.length;
+    const columns = [
+      DataColumnSpec('Bahan'),
+      DataColumnSpec('OV', width: 92, tooltip: 'Odour value'),
+      DataColumnSpec('Bobot', width: 64, tooltip: 'Target OV relatif'),
+      DataColumnSpec('γ', width: 80, tooltip: 'Koefisien aktivitas'),
+      DataColumnSpec('ln γC', width: 80, tooltip: 'Bagian kombinatorial'),
+      DataColumnSpec('ln γR', width: 80, tooltip: 'Bagian residual'),
+      DataColumnSpec('Fraksi mol', width: 88),
+    ];
+    final weights = _useRoleWeightsOfResult
+        ? defaultWeightsFor(_lastSelectedList)
+        : List.filled(n, 1.0);
+    Widget number(String t, {bool strong = false}) =>
+        Text(t, style: figures(size: 14, weight: strong ? FontWeight.w500 : null));
+    return Sheet(
+      title: 'Odour value dan koefisien aktivitas',
+      note: 'OV menunjukkan berapa kali lipat bahan melewati ambang baunya di udara.',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MinWidthScroll(
+            minWidth: DataSheet.minWidthOf(columns),
+            child: DataSheet(
+              columns: columns,
+              rows: [
+                for (final (i, d) in _lastUnifacDecomposed.indexed)
+                  DataSheetRow([
+                    MaterialName(name: d.name, isSolvent: i >= n, sub: i >= n ? 'Pelarut' : null),
+                    number(
+                      i < n ? _formatOv(_lastOV[i]) : _formatOv(_lastSolventOVs[i - n]),
+                      strong: true,
+                    ),
+                    number(i < n ? weights[i].toStringAsFixed(0) : ''),
+                    number(d.gamma.toStringAsFixed(4)),
+                    number(d.lnGammaC.toStringAsFixed(4)),
+                    number(d.lnGammaR.toStringAsFixed(4)),
+                    number(d.moleFraction.toStringAsFixed(4)),
+                  ]),
+              ],
             ),
-          ],
-        ),
-        SizedBox(height: 6),
-        Text(
-          'lnγC = kontribusi kombinatorial (perbedaan ukuran & bentuk molekul)  '
-          '·  lnγR = kontribusi residual (interaksi energi antar grup fungsional)',
-          style: TextStyle(
-            color: AppTheme.textMuted,
-            fontSize: 11,
-            height: 1.5,
           ),
-        ),
-        SizedBox(height: 16),
+          const SizedBox(height: 16),
+          const Text(
+            'γ di atas 1 berarti bahan lebih mudah menguap daripada di larutan ideal, di bawah 1 berarti lebih tertahan. '
+            'ln γC berasal dari beda ukuran dan bentuk molekul, ln γR dari interaksi antar gugus fungsi.',
+            style: TextStyle(color: AppTheme.textMuted, fontSize: 13, height: 1.45),
+          ),
+        ],
+      ),
+    );
+  }
 
-        Container(
-          decoration: BoxDecoration(
-            color: AppTheme.bgCard,
-            borderRadius: BorderRadius.circular(4),
-            border: Border.all(color: AppTheme.border),
+  static String _formatOv(double v) {
+    if (v == 0) return '0';
+    if (v.abs() >= 1e5 || v.abs() < 0.001) return v.toStringAsExponential(2);
+    return v >= 100 ? v.toStringAsFixed(1) : v.toStringAsFixed(3);
+  }
+
+  Widget _buildMainContent({required bool narrow}) {
+    if (result.isEmpty) return isLoading ? const SizedBox.expand() : _buildEmptyState(narrow: narrow);
+    final panels = <Widget>[
+      _buildGramSection(),
+      if (_thresholdWarning != null) ThresholdNotice(message: _thresholdWarning!),
+      _buildAdviceSection(),
+      SafetyAlertsPanel(alerts: _safetyAlerts),
+      if (_trajectory.isNotEmpty) ...[
+        AbcHeadspaceCard(
+          frames: _headspaceFrames(),
+          borderRadius: AppTheme.radius,
+          style: const AbcHeadspaceStyle(
+            surface: AppTheme.bgCard,
+            border: AppTheme.bgCard,
+            text: AppTheme.textPrimary,
+            muted: AppTheme.textMuted,
+            track: AppTheme.bgCardHover,
+            accent: AppTheme.brand,
           ),
+        ),
+        EvolutionChartWidget(trajectory: _trajectory, compounds: _lastSelectedList),
+      ],
+      if (_lastUnifacDecomposed.isNotEmpty) _buildOdorValueTable(),
+      buildNotesAndTernary(_lastSelectedList, _lastFractions, _lastOV),
+      buildOctonaryDiagram(
+        _lastSelectedList,
+        _lastFractions,
+        _lastOV,
+        _lastSolvents,
+        _lastSolventRatios,
+        _lastSolventOVs,
+      ),
+      if (_noteStates.isNotEmpty) ...[
+        BlendProfilePanel(compounds: _lastSelectedList, moleFractions: _lastFractions),
+        buildPwRoiPanel(_lastSelectedList, _lastFractions, _noteStates),
+      ],
+      if (_accordScores.isNotEmpty) AccordRadarWidget(scores: _accordScores),
+      if (_lastGammas.isNotEmpty) ...[
+        buildAccordIntelligence(_lastSelectedList, _lastFractions, _lastGammas),
+        buildAccordEvolution(
+          _lastSelectedList,
+          _lastFractions,
+          (x) => activityCoefficients(
+            [..._lastSelectedList, ..._lastSolvents],
+            [...x, ..._lastSolventRatios.map((r) => r * _lastTsf)],
+          ).sublist(0, _lastSelectedList.length),
+        ),
+      ],
+      if (_lastClimateReports.isNotEmpty) buildClimatePerformance(_lastClimateReports),
+    ];
+    return SingleChildScrollView(
+      padding: narrow ? const EdgeInsets.fromLTRB(12, 20, 12, 32) : const EdgeInsets.fromLTRB(28, 28, 28, 48),
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 980),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildResultsHeader(),
+              for (final p in panels) Padding(padding: const EdgeInsets.only(top: 16), child: p),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState({required bool narrow}) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 400),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ── Column headers ──────────────────────────────
-              Container(
-                color: AppTheme.bg,
-                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                child: Row(
-                  children: [
-                    Expanded(flex: 3, child: _ColHeader('Senyawa')),
-                    Expanded(flex: 2, child: _ColHeader('x (mol fraksi)')),
-                    Expanded(
-                      flex: 2,
-                      child: _ColHeader('lnγC', color: Color(0xFF4FC3F7)),
-                    ),
-                    Expanded(
-                      flex: 2,
-                      child: _ColHeader('lnγR', color: Color(0xFFA5D6A7)),
-                    ),
-                    Expanded(flex: 2, child: _ColHeader('lnγ (total)')),
-                    Expanded(flex: 2, child: _ColHeader('γ')),
-                  ],
-                ),
+              // Clean strips: nothing dipped yet.
+              Row(
+                children: [
+                  for (var i = 0; i < 5; i++)
+                    const Padding(padding: EdgeInsets.only(right: 10), child: Blotter(color: Color(0xFFFBFCF9), height: 64)),
+                ],
               ),
-              Divider(color: AppTheme.border, height: 1),
-
-              // ── Label SENYAWA PEWANGI ───────────────────────
-              _GroupLabel('SENYAWA PEWANGI'),
-
-              // ── Fragrance rows ──────────────────────────────
-              ...fragrance.asMap().entries.map(
-                (e) => _UnifacRow(data: e.value, index: e.key),
+              const SizedBox(height: 24),
+              const Text(
+                'Belum ada takaran',
+                style: TextStyle(color: AppTheme.textPrimary, fontSize: 24, fontWeight: FontWeight.w600),
               ),
-
-              Divider(color: AppTheme.border, height: 1),
-
-              // ── Label PELARUT ───────────────────────────────
-              _GroupLabel('PELARUT'),
-
-              // ── Solvent rows ────────────────────────────────
-              ...solvent.asMap().entries.map(
-                (e) => _UnifacRow(data: e.value, index: e.key, isSolvent: true),
-              ),
-
-              Divider(color: AppTheme.border, height: 1),
-
-              // ── Keterangan bawah ────────────────────────────
-              Padding(
-                padding: EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _KetRow(
-                      color: Color(0xFF4FC3F7),
-                      label: 'lnγC',
-                      desc:
-                          'Flory-Huggins combinatorial — entropi pencampuran akibat '
-                          'perbedaan ukuran molekul. Negatif jika senyawa lebih kecil '
-                          'dari rata-rata campuran.',
-                    ),
-                    SizedBox(height: 6),
-                    _KetRow(
-                      color: Color(0xFFA5D6A7),
-                      label: 'lnγR',
-                      desc:
-                          'UNIFAC residual — energi interaksi antar grup fungsional. '
-                          'Positif = deviasi positif dari larutan ideal (senyawa kurang '
-                          'terstabilkan). Negatif = interaksi lebih kuat dari pure.',
-                    ),
-                    SizedBox(height: 6),
-                    _KetRow(
-                      color: AppTheme.green400,
-                      label: 'γ',
-                      desc:
-                          'Activity coefficient = exp(lnγC + lnγR). '
-                          'γ > 1 → deviasi positif (Raoult). '
-                          'γ < 1 → deviasi negatif. '
-                          'γ = 1 → larutan ideal.',
-                    ),
-                  ],
-                ),
+              const SizedBox(height: 8),
+              Text(
+                '${narrow ? 'Di tab Parameter, tambahkan' : 'Tambahkan'} minimal 2 bahan wangi dan pilih pelarutnya, '
+                'lalu tekan Hitung takaran.',
+                style: const TextStyle(color: AppTheme.textSecondary, fontSize: 15, height: 1.5),
               ),
             ],
           ),
         ),
-      ],
-    );
-  }
-
-  Widget _buildMainContent() {
-    return Container(
-      color: AppTheme.bg,
-      child:
-          result.isEmpty && !isLoading
-              ? _buildEmptyState()
-              : SingleChildScrollView(
-                padding: EdgeInsets.all(28),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (result.isNotEmpty) ...[
-                      _buildResultsSection(),
-                      SizedBox(height: 24),
-                      if (_lastUnifacDecomposed.isNotEmpty) ...[
-                        _buildUnifacDecomposedTable(),
-                        SizedBox(height: 24),
-                      ],
-
-                      _buildGramSection(),
-                      SizedBox(height: 24),
-                      if (_lastSelectedList.isNotEmpty)
-                        buildNotesAndTernary(
-                          _lastSelectedList,
-                          _lastFractions,
-                          _lastOV,
-                        ),
-                      SizedBox(height: 24),
-                      buildOctonaryDiagram(
-                        _lastSelectedList,
-                        _lastFractions,
-                        _lastOV,
-                        _lastSolvents,
-                        _lastSolventRatios,
-                        _lastSolventOVs,
-                      ),
-                      SizedBox(height: 24),
-
-                      if (_trajectory.isNotEmpty) ...[
-                        _SectionTitle(title: 'Fragrance Evolution'),
-                        SizedBox(height: 12),
-                        EvolutionChartWidget(
-                          trajectory: _trajectory,
-                          compounds: _lastSelectedList,
-                        ),
-                        SizedBox(height: 24),
-                      ],
-
-                      if (_accordScores.isNotEmpty) ...[
-                        _SectionTitle(title: 'Accord Profile'),
-                        SizedBox(height: 12),
-                        AccordRadarWidget(scores: _accordScores),
-                        SizedBox(height: 24),
-                      ],
-
-                      if (_noteStates.isNotEmpty) ...[
-                        _SectionTitle(title: 'Dynamic Note Classification'),
-                        SizedBox(height: 12),
-                        Container(
-                          padding: EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: AppTheme.bgCard,
-                            borderRadius: BorderRadius.circular(4),
-                            border: Border.all(color: AppTheme.border),
-                          ),
-                          child: BlendProfilePanel(
-                            compounds: _lastSelectedList,
-                            moleFractions: _lastFractions,
-                          ),
-                        ),
-                        SizedBox(height: 24),
-
-                        buildPwRoiPanel(
-                          _lastSelectedList,
-                          _lastFractions,
-                          _noteStates,
-                        ),
-                      ],
-                      SizedBox(height: 24),
-
-                      if (_trajectory.isNotEmpty) ...[
-                        _SectionTitle(title: 'Profil Aroma ABC'),
-                        SizedBox(height: 12),
-                        AbcHeadspaceCard(
-                          frames: _headspaceFrames(),
-                          style: AbcHeadspaceStyle(
-                            surface: AppTheme.bgCard,
-                            border: AppTheme.border,
-                            text: AppTheme.textPrimary,
-                            muted: AppTheme.textSecondary,
-                            track: AppTheme.bgSurface,
-                            accent: AppTheme.green400,
-                          ),
-                        ),
-                        SizedBox(height: 24),
-                      ],
-
-                      SafetyAlertsPanel(alerts: _safetyAlerts),
-                      SizedBox(height: 24),
-
-                      // ── Accord Intelligence ───────────────────
-                      if (_lastGammas.isNotEmpty) ...[
-                        buildAccordIntelligence(
-                          _lastSelectedList,
-                          _lastFractions,
-                          _lastGammas,
-                        ),
-                        SizedBox(height: 24),
-                      ],
-
-                      // ── Accord Evolution Timeline ─────────────
-                      if (_lastSelectedList.isNotEmpty &&
-                          _lastGammas.isNotEmpty) ...[
-                        buildAccordEvolution(
-                          _lastSelectedList,
-                          _lastFractions,
-                          (x) => activityCoefficients(
-                            [..._lastSelectedList, ..._lastSolvents],
-                            [
-                              ...x,
-                              ..._lastSolventRatios.map(
-                                (r) => r * _lastTsf,
-                              ),
-                            ],
-                          ).sublist(0, _lastSelectedList.length),
-                        ),
-                        SizedBox(height: 24),
-                      ],
-
-                      // ── Climate Performance ───────────────────
-                      if (_lastClimateReports.isNotEmpty) ...[
-                        buildClimatePerformance(_lastClimateReports),
-                        SizedBox(height: 40),
-                      ],
-                    ],
-                  ],
-                ),
-              ),
-    );
-  }
-
-  Widget _buildEmptyState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppTheme.bgCard,
-              border: Border.all(color: AppTheme.border),
-            ),
-            child: Icon(
-              Icons.science_outlined,
-              color: AppTheme.textMuted,
-              size: 32,
-            ),
-          ),
-          SizedBox(height: 20),
-          Text(
-            'Siap untuk Kalkulasi',
-            style: TextStyle(
-              fontFamily: AppTheme.fontSerif,
-              color: AppTheme.textPrimary,
-              fontSize: 22,
-            ),
-          ),
-          SizedBox(height: 8),
-          Text(
-            'Pilih senyawa dan konfigurasi pelarut di panel kiri,\nlalu klik "Hitung" untuk memulai optimasi.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: AppTheme.textMuted,
-              fontSize: 13,
-              height: 1.6,
-            ),
-          ),
-          SizedBox(height: 32),
-          // Mini feature pills
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            alignment: WrapAlignment.center,
-            children: [
-              _Pill(label: 'UNIFAC Model'),
-              _Pill(label: 'Log-space Balancing'),
-              _Pill(label: 'Ternary Diagram'),
-              _Pill(label: 'Octonary System'),
-            ],
-          ),
-        ],
       ),
     );
   }
 
-  Widget _buildResultsSection() {
-    final lines = result.split('\n').where((l) => l.trim().isNotEmpty).toList();
-
-    // Parse sections
-    Map<String, List<String>> sections = {};
-    String currentSection = '';
-    for (String line in lines) {
-      if (line.startsWith('===')) {
-        currentSection = line.replaceAll('=', '').trim();
-        sections[currentSection] = [];
-      } else if (currentSection.isNotEmpty && !line.startsWith('PERFUME')) {
-        sections[currentSection]!.add(line);
-      }
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildResultsHeader() {
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 16,
+      runSpacing: 12,
       children: [
-        Row(
-          children: [
-            Icon(
-              Icons.check_circle_outline,
-              color: AppTheme.green400,
-              size: 18,
-            ),
-            SizedBox(width: 8),
-            Text(
-              'Hasil Optimasi',
-              style: TextStyle(
-                fontFamily: AppTheme.fontSerif,
-                color: AppTheme.textPrimary,
-                fontSize: 20,
-              ),
-            ),
-            Spacer(),
-            if (_pendingRecord != null)
-              OutlinedButton.icon(
-                onPressed: _recordSaved ? null : _saveFormula,
-                icon: Icon(_recordSaved ? Icons.check : Icons.bookmark_add_outlined, size: 16),
-                label: Text(_recordSaved ? 'Tersimpan' : 'Simpan formula'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppTheme.green200,
-                  disabledForegroundColor: AppTheme.textMuted,
-                  side: BorderSide(color: _recordSaved ? AppTheme.border : AppTheme.green800),
-                ),
-              ),
-          ],
-        ),
-        SizedBox(height: 16),
-        // Result cards in a row
-        Row(
+        Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (var entry in sections.entries)
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(right: 12),
-                  child: _ResultCard(title: entry.key, lines: entry.value),
-                ),
-              ),
+            const Text(
+              'Hasil hitungan',
+              style: TextStyle(color: AppTheme.textPrimary, fontSize: 26, fontWeight: FontWeight.w600, height: 1.15),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '${_lastSelectedList.length} bahan wangi, konsentrasi '
+              '${concentrationPctOf(_lastFractions, _lastTsf, _lastSelectedList, _lastSolventRatios, _lastSolvents).toStringAsFixed(1)} % massa, '
+              'fraksi mol pelarut ${_lastTsf.toStringAsFixed(2)}',
+              style: const TextStyle(color: AppTheme.textSecondary, fontSize: 14),
+            ),
           ],
         ),
-        SizedBox(height: 16),
-        _buildAdviceSection(),
+        if (_pendingRecord != null)
+          OutlinedButton(
+            onPressed: _recordSaved ? null : _saveFormula,
+            child: Text(_recordSaved ? 'Tersimpan' : 'Simpan formula'),
+          ),
       ],
     );
   }
@@ -1408,7 +1043,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
       selectedCompounds.insertAll(at < 0 ? selectedCompounds.length : at, add.take(room));
       generateRandomFractions();
       _advice = null;
-      _swapNote = '$oldName diganti ${c.label}. Tekan HITUNG OPTIMAL untuk menghitung ulang.';
+      _swapNote = '$oldName diganti ${c.label}. Tekan Hitung takaran untuk menghitung ulang.';
     });
   }
 
@@ -1419,88 +1054,53 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
       selectedCompounds.addAll(add.take(room));
       generateRandomFractions();
       _advice = null;
-      _swapNote = '${c.label} ditambahkan. Tekan HITUNG OPTIMAL untuk menghitung ulang.';
+      _swapNote = '${c.label} ditambahkan. Tekan Hitung takaran untuk menghitung ulang.';
     });
   }
 
   Widget _buildAdviceSection() {
     final flagged = _statuses.where((s) => !s.isOk).toList();
     final balanced = _lastConverged && flagged.isEmpty;
-    const amber = Color(0xFFFFB74D);
     final advice = _advice;
-    return Container(
-      padding: EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.bgCard,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: balanced || _swapNote != null ? AppTheme.border : amber.withValues(alpha: 0.5)),
-      ),
+    final title = balanced
+        ? 'OV seimbang sesuai target'
+        : 'OV belum seimbang, selisih terbesar ${exp(_lastScore).toStringAsFixed(1)}×';
+    if (_swapNote != null) {
+      return Notice(
+        text: _swapNote!,
+        icon: Icons.update,
+        color: AppTheme.brand,
+        tint: AppTheme.brandTint,
+      );
+    }
+    return Sheet(
+      title: title,
+      note: balanced
+          ? 'Setiap bahan mencapai OV targetnya (bobot peran ${_useRoleWeightsOfResult ? '2 : 1 : 1' : 'sama'}).'
+          : flagged.isEmpty
+              ? 'Belum konvergen, tapi tidak ada bahan yang mentok di batas takaran.'
+              : 'Bahan di bawah ini mentok di batas takaran, jadi takarannya tidak bisa diatur lagi.',
+      trailing: balanced
+          ? null
+          : FilledButton(
+              onPressed: _adviceLoading ? null : _findReplacements,
+              child: Text(_adviceLoading ? 'Mencoba pengganti…' : (advice == null ? 'Cari pengganti' : 'Cari ulang')),
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_swapNote != null) ...[
-            Row(
-              children: [
-                Icon(Icons.update, size: 16, color: AppTheme.green200),
-                SizedBox(width: 8),
-                Expanded(child: Text(_swapNote!, style: TextStyle(color: AppTheme.green200, fontSize: 12))),
-              ],
-            ),
-          ] else ...[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(balanced ? Icons.check_circle_outline : Icons.warning_amber_rounded,
-                    size: 18, color: balanced ? AppTheme.green400 : amber),
-                SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        balanced
-                            ? 'OV seimbang sesuai target'
-                            : 'OV belum seimbang · selisih terbesar ${exp(_lastScore).toStringAsFixed(1)}× dari target',
-                        style: TextStyle(color: AppTheme.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
-                      ),
-                      SizedBox(height: 2),
-                      Text(
-                        balanced
-                            ? 'Setiap senyawa mencapai OV targetnya (bobot peran ${_useRoleWeights ? '2 : 1 : 1' : 'sama'}).'
-                            : flagged.isEmpty
-                                ? 'Belum konvergen, tapi tidak ada senyawa yang mentok di batas takaran.'
-                                : 'Senyawa di bawah ini mentok di batas takaran, jadi takarannya tidak bisa diatur lagi.',
-                        style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
-                      ),
-                    ],
-                  ),
-                ),
-                if (!balanced) ...[
-                  SizedBox(width: 12),
-                  FilledButton.tonalIcon(
-                    onPressed: _adviceLoading ? null : _findReplacements,
-                    icon: _adviceLoading
-                        ? SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2))
-                        : Icon(Icons.lightbulb_outline, size: 16),
-                    label: Text(_adviceLoading ? 'Mencoba pengganti…' : (advice == null ? 'Cari pengganti' : 'Cari ulang')),
-                  ),
-                ],
-              ],
-            ),
-            for (final st in flagged) ...[
-              SizedBox(height: 12),
-              _AdviceHeader(status: st),
-              if (advice != null)
-                ..._candidatesFor(advice, st),
-            ],
-            if (advice != null)
-              for (final add in advice.additions) ...[
-                SizedBox(height: 12),
-                _AdviceHeader(title: 'Peran ${add.role}', chip: 'Kurang', message: add.message),
-                for (final c in add.candidates)
-                  _CandidateTile(candidate: c, current: null, action: 'Tambah', onPressed: () => _applyAddition(c)),
-              ],
+          for (final (i, st) in flagged.indexed) ...[
+            if (i > 0) const SizedBox(height: 16),
+            _AdviceHeader(status: st),
+            if (advice != null) ..._candidatesFor(advice, st),
           ],
+          if (advice != null)
+            for (final add in advice.additions) ...[
+              const SizedBox(height: 16),
+              _AdviceHeader(title: 'Peran ${add.role}', chip: 'Kurang', message: add.message),
+              for (final c in add.candidates)
+                _CandidateTile(candidate: c, current: null, action: 'Tambah', onPressed: () => _applyAddition(c)),
+            ],
         ],
       ),
     );
@@ -1512,7 +1112,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
       return [
         Padding(
           padding: EdgeInsets.only(top: 4),
-          child: Text('Belum ada calon yang cocok di katalog.', style: TextStyle(color: AppTheme.textMuted, fontSize: 12)),
+          child: const Text('Belum ada calon yang cocok di katalog.', style: TextStyle(color: AppTheme.textMuted, fontSize: 14)),
         ),
       ];
     }
@@ -1522,132 +1122,93 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
     ];
   }
 
+  /// The recipe: what to weigh, in grams.
   Widget _buildGramSection() {
-    if (_gramComposition.isEmpty) return SizedBox.shrink();
-
-    final fragranceRows =
-        _gramComposition.where((e) => !(e['isSolvent'] as bool)).toList();
-    final solventRows =
-        _gramComposition.where((e) => e['isSolvent'] as bool).toList();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // ── Header + Batch Input ──────────────────────────────────
-        Row(
-          children: [
-            Icon(Icons.scale_outlined, color: AppTheme.green400, size: 18),
-            SizedBox(width: 8),
-            Text(
-              'Komposisi Massa',
-              style: TextStyle(
-                fontFamily: AppTheme.fontSerif,
-                color: AppTheme.textPrimary,
-                fontSize: 20,
+    if (_gramComposition.isEmpty) return const SizedBox.shrink();
+    const columns = [
+      DataColumnSpec('Bahan'),
+      DataColumnSpec('Gram', width: 88),
+      DataColumnSpec('% massa', width: 80),
+      DataColumnSpec('Fraksi mol', width: 92),
+      DataColumnSpec('Massa molar', width: 100),
+    ];
+    final roles = {for (final c in _lastSelectedList) c.name: psatRole(c.psat)};
+    return Sheet(
+      title: 'Takaran',
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text('Jumlah yang dibuat', style: TextStyle(color: AppTheme.textSecondary, fontSize: 14)),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: 104,
+            child: TextField(
+              controller: _batchController,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              textAlign: TextAlign.right,
+              style: figures(size: 15),
+              decoration: const InputDecoration(
+                isDense: true,
+                suffixText: ' g',
+                contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                border: OutlineInputBorder(),
               ),
+              onChanged: (val) {
+                final parsed = double.tryParse(val);
+                if (parsed == null || parsed <= 0) return;
+                setState(() {
+                  batchMassGram = parsed;
+                  _gramComposition = gramComposition(
+                    fragranceComps: _lastSelectedList,
+                    fragranceFractions: _lastFractions,
+                    solventComps: _lastSolvents,
+                    solventRatios: _lastSolventRatios,
+                    totalSolventFraction: _lastTsf,
+                    batchGram: batchMassGram,
+                  );
+                });
+              },
             ),
-            Spacer(),
-            // Batch input
-            Text(
-              'Total Batch:',
-              style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
-            ),
-            SizedBox(width: 8),
-            SizedBox(
-              width: 100,
-              height: 36,
-              child: TextField(
-                controller: _batchController,
-                keyboardType: TextInputType.numberWithOptions(decimal: true),
-                style: TextStyle(
-                  color: AppTheme.textPrimary,
-                  fontSize: 13,
-                  fontFamily: 'Courier',
+          ),
+        ],
+      ),
+      child: MinWidthScroll(
+        minWidth: DataSheet.minWidthOf(columns),
+        child: DataSheet(
+          columns: columns,
+          rows: [
+            for (final e in _gramComposition)
+              DataSheetRow([
+                MaterialName(
+                  name: e['name'] as String,
+                  isSolvent: e['isSolvent'] as bool,
+                  sub: e['isSolvent'] as bool
+                      ? 'Pelarut'
+                      : roles[e['name']] == null
+                          ? null
+                          : psatRoleLabel(roles[e['name']]!),
+                  subColor: e['isSolvent'] as bool || roles[e['name']] == null
+                      ? AppTheme.solvent
+                      : psatRoleColor(roles[e['name']]!),
                 ),
-                decoration: InputDecoration(
-                  suffixText: 'g',
-                  suffixStyle: TextStyle(
-                    color: AppTheme.textMuted,
-                    fontSize: 12,
-                  ),
-                  filled: true,
-                  fillColor: AppTheme.bgCard,
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 8,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(4),
-                    borderSide: BorderSide(color: AppTheme.border),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(4),
-                    borderSide: BorderSide(color: AppTheme.border),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(4),
-                    borderSide: BorderSide(color: AppTheme.green400),
-                  ),
+                Text(
+                  (e['massGram'] as double).toStringAsFixed(3),
+                  style: figures(size: 16, weight: FontWeight.w500),
                 ),
-                onChanged: (val) {
-                  final parsed = double.tryParse(val);
-                  if (parsed != null && parsed > 0) {
-                    setState(() {
-                      batchMassGram = parsed;
-                      // Recalculate gram composition real-time
-                      _gramComposition = gramComposition(
-                        fragranceComps: _lastSelectedList,
-                        fragranceFractions: _lastFractions,
-                        solventComps: _lastSolvents,
-                        solventRatios: _lastSolventRatios,
-                        totalSolventFraction: _lastTsf,
-                        batchGram: batchMassGram,
-                      );
-                    });
-                  }
-                },
-              ),
-            ),
+                Text(((e['massFraction'] as double) * 100).toStringAsFixed(2), style: figures(size: 14)),
+                Text((e['moleFraction'] as double).toStringAsFixed(4), style: figures(size: 14)),
+                Text((e['MW'] as double).toStringAsFixed(1), style: figures(size: 14)),
+              ]),
+            DataSheetRow([
+              const Text('Total', style: TextStyle(color: AppTheme.textPrimary, fontSize: 14, fontWeight: FontWeight.w600)),
+              Text(batchMassGram.toStringAsFixed(3), style: figures(size: 16, weight: FontWeight.w500)),
+              Text('100', style: figures(size: 14)),
+              const SizedBox(),
+              const SizedBox(),
+            ], strong: true),
           ],
         ),
-        SizedBox(height: 16),
-
-        // ── Summary Cards (ringkasan) ─────────────────────────────
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Card Fragrance
-            Expanded(
-              child: _GramSummaryCard(
-                title: 'SENYAWA PEWANGI',
-                rows: fragranceRows,
-                accentColor: AppTheme.green400,
-                totalGram: fragranceRows.fold(
-                  0.0,
-                  (sum, e) => sum + (e['massGram'] as double),
-                ),
-              ),
-            ),
-            SizedBox(width: 12),
-            // Card Solvent
-            Expanded(
-              child: _GramSummaryCard(
-                title: 'PELARUT',
-                rows: solventRows,
-                accentColor: Color(0xFF4FC3F7),
-                totalGram: solventRows.fold(
-                  0.0,
-                  (sum, e) => sum + (e['massGram'] as double),
-                ),
-              ),
-            ),
-          ],
-        ),
-        SizedBox(height: 16),
-
-        // ── Detail Table ──────────────────────────────────────────
-        _GramDetailTable(rows: _gramComposition, totalGram: batchMassGram),
-      ],
+      ),
     );
   }
 
@@ -1698,1027 +1259,93 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (count == 0)
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-            decoration: BoxDecoration(
-              color: AppTheme.bgCard,
-              borderRadius: BorderRadius.circular(4),
-              border: Border.all(color: AppTheme.border),
-            ),
+          const Padding(
+            padding: EdgeInsets.only(bottom: 12),
             child: Text(
-              'Belum ada senyawa. Tambahkan minimal 2, '
-              'bisa dipilih per famili aroma ABC.',
-              style: TextStyle(color: AppTheme.textSecondary, fontSize: 12, height: 1.4),
+              'Tambahkan 2 sampai 12 bahan. Daftarnya bisa disaring per famili aroma ABC.',
+              style: TextStyle(color: AppTheme.textSecondary, fontSize: 14, height: 1.45),
             ),
           )
-        else
-          for (int i = 0; i < count; i++) ...[
-            _SelectedCompoundTile(
-              index: i + 1,
-              name: selectedCompounds[i],
-              onRemove: () => _removeCompound(selectedCompounds[i]),
-            ),
-            SizedBox(height: 6),
-          ],
-        SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: full || isLoading ? null : _addCompounds,
-                icon: Icon(Icons.add, size: 16),
-                label: Text(full ? 'Batas $maxCalculatorCompounds senyawa' : 'Tambah senyawa'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppTheme.green200,
-                  disabledForegroundColor: AppTheme.textMuted,
-                  side: BorderSide(color: full ? AppTheme.border : AppTheme.green800),
-                  padding: EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                ),
-              ),
-            ),
-            if (count > 0) ...[
-              SizedBox(width: 6),
-              IconButton(
-                tooltip: 'Hapus semua senyawa',
-                onPressed: isLoading ? null : _clearCompounds,
-                icon: Icon(Icons.delete_sweep_outlined, color: AppTheme.textSecondary, size: 20),
-              ),
-            ],
-          ],
-        ),
-        SizedBox(height: 4),
-        Text(
-          '$count dari $maxCalculatorCompounds senyawa',
-          style: TextStyle(color: AppTheme.textMuted, fontSize: 10),
-        ),
-      ],
-    );
-  }
-}
-
-// =========================================================
-// SMALL COMPONENTS
-// =========================================================
-
-class _StatusDot extends StatelessWidget {
-  final String label;
-  final bool active;
-  const _StatusDot({required this.label, required this.active});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 7,
-          height: 7,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: active ? AppTheme.green400 : Colors.orange,
-            boxShadow: [
-              BoxShadow(
-                color: (active ? AppTheme.green400 : Colors.orange).withValues(alpha: 
-                  0.5,
-                ),
-                blurRadius: 4,
-              ),
-            ],
-          ),
-        ),
-        SizedBox(width: 6),
-        Text(
-          label,
-          style: TextStyle(color: AppTheme.textSecondary, fontSize: 11),
-        ),
-      ],
-    );
-  }
-}
-
-class _SectionLabel extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  const _SectionLabel({required this.label, required this.icon});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, color: AppTheme.green400, size: 13),
-        SizedBox(width: 6),
-        Text(
-          label,
-          style: TextStyle(
-            color: AppTheme.green400,
-            fontSize: 10,
-            letterSpacing: 2,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _WaterEthanolBar extends StatelessWidget {
-  final double waterRatio;
-  final double ethanolRatio;
-  const _WaterEthanolBar({
-    required this.waterRatio,
-    required this.ethanolRatio,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(2),
-      child: Row(
-        children: [
-          Expanded(
-            flex: (waterRatio * 100).round(),
-            child: Container(
-              height: 18,
-              color: Color(0xFF1565C0).withValues(alpha: 0.7),
-              child: Center(
-                child: Text(
-                  'W ${(waterRatio * 100).round()}%',
-                  style: TextStyle(fontSize: 10, color: Colors.white70),
-                ),
-              ),
-            ),
-          ),
-          Expanded(
-            flex: (ethanolRatio * 100).round(),
-            child: Container(
-              height: 18,
-              color: AppTheme.green800.withValues(alpha: 0.8),
-              child: Center(
-                child: Text(
-                  'E ${(ethanolRatio * 100).round()}%',
-                  style: TextStyle(fontSize: 10, color: Colors.white70),
-                ),
-              ),
-            ),
-          ),
+        else ...[
+          for (final name in selectedCompounds)
+            _SelectedCompoundTile(name: name, onRemove: () => _removeCompound(name)),
+          const SizedBox(height: 12),
         ],
-      ),
-    );
-  }
-}
-
-class _CalcButton extends StatefulWidget {
-  final bool isLoading;
-  final VoidCallback onPressed;
-  const _CalcButton({required this.isLoading, required this.onPressed});
-
-  @override
-  __CalcButtonState createState() => __CalcButtonState();
-}
-
-class __CalcButtonState extends State<_CalcButton> {
-  bool _hovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        onTap: widget.isLoading ? null : widget.onPressed,
-        child: AnimatedContainer(
-          duration: Duration(milliseconds: 200),
-          width: double.infinity,
-          height: 44,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors:
-                  widget.isLoading
-                      ? [AppTheme.border, AppTheme.border]
-                      : _hovered
-                      ? [AppTheme.green600, AppTheme.green800]
-                      : [AppTheme.green800, AppTheme.green900],
-            ),
-            borderRadius: BorderRadius.circular(4),
-            boxShadow:
-                _hovered && !widget.isLoading
-                    ? [
-                      BoxShadow(
-                        color: AppTheme.green800.withValues(alpha: 0.4),
-                        blurRadius: 12,
-                      ),
-                    ]
-                    : [],
-            border: Border.all(
-              color:
-                  widget.isLoading
-                      ? AppTheme.border
-                      : AppTheme.green600.withValues(alpha: _hovered ? 0.8 : 0.4),
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                widget.isLoading ? Icons.hourglass_top : Icons.play_arrow,
-                color: widget.isLoading ? AppTheme.textMuted : Colors.white,
-                size: 16,
-              ),
-              SizedBox(width: 8),
-              Text(
-                widget.isLoading ? 'Menghitung...' : 'HITUNG OPTIMAL',
-                style: TextStyle(
-                  color: widget.isLoading ? AppTheme.textMuted : Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 2,
-                ),
-              ),
-            ],
-          ),
+        OutlinedButton.icon(
+          onPressed: full || isLoading ? null : _addCompounds,
+          icon: const Icon(Icons.add, size: 18),
+          label: Text(full ? 'Batas $maxCalculatorCompounds bahan tercapai' : 'Tambah bahan'),
+          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
         ),
-      ),
-    );
-  }
-}
-
-class _ResultCard extends StatelessWidget {
-  final String title;
-  final List<String> lines;
-  const _ResultCard({required this.title, required this.lines});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.bgCard,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: AppTheme.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: TextStyle(
-              color: AppTheme.green400,
-              fontSize: 10,
-              letterSpacing: 1.5,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          Divider(color: AppTheme.border, height: 16),
-          ...lines.map((line) {
-            final parts = line.split(':');
-            if (parts.length >= 2) {
-              return Padding(
-                padding: EdgeInsets.only(bottom: 6),
-                child: Row(
-                  children: [
-                    Expanded(
-                      flex: 3,
-                      child: Text(
-                        parts[0].trim(),
-                        style: TextStyle(
-                          color: AppTheme.textSecondary,
-                          fontSize: 11,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      parts.sublist(1).join(':').trim(),
-                      style: TextStyle(
-                        color: AppTheme.textPrimary,
-                        fontSize: 11,
-                        fontFamily: 'Courier',
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }
-            return Text(
-              line,
-              style: TextStyle(
-                color:
-                    line.startsWith('⚠')
-                        ? Colors.amber[300]
-                        : AppTheme.textMuted,
-                fontSize: 11,
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
-}
-
-class _Pill extends StatelessWidget {
-  final String label;
-  const _Pill({required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      decoration: BoxDecoration(
-        color: AppTheme.bgCard,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppTheme.border),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(color: AppTheme.textSecondary, fontSize: 11),
-      ),
-    );
-  }
-}
-
-class _GramSummaryCard extends StatelessWidget {
-  final String title;
-  final List<Map<String, dynamic>> rows;
-  final Color accentColor;
-  final double totalGram;
-
-  const _GramSummaryCard({
-    required this.title,
-    required this.rows,
-    required this.accentColor,
-    required this.totalGram,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.bgCard,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: AppTheme.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  color: accentColor,
-                  fontSize: 10,
-                  letterSpacing: 1.5,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              Spacer(),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: accentColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(3),
-                  border: Border.all(color: accentColor.withValues(alpha: 0.3)),
-                ),
-                child: Text(
-                  '${totalGram.toStringAsFixed(2)} g',
-                  style: TextStyle(
-                    color: accentColor,
-                    fontSize: 11,
-                    fontFamily: 'Courier',
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          Divider(color: AppTheme.border, height: 16),
-          ...rows.map((e) {
-            final double gram = e['massGram'] as double;
-            final double pct = (e['massFraction'] as double) * 100;
-            return Padding(
-              padding: EdgeInsets.only(bottom: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          e['name'] as String,
-                          style: TextStyle(
-                            color: AppTheme.textSecondary,
-                            fontSize: 11,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      Text(
-                        '${gram.toStringAsFixed(3)} g',
-                        style: TextStyle(
-                          color: AppTheme.textPrimary,
-                          fontSize: 11,
-                          fontFamily: 'Courier',
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 4),
-                  // Mini progress bar
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(2),
-                    child: LinearProgressIndicator(
-                      value: e['massFraction'] as double,
-                      backgroundColor: AppTheme.border,
-                      color: accentColor.withValues(alpha: 0.6),
-                      minHeight: 3,
-                    ),
-                  ),
-                  SizedBox(height: 2),
-                  Text(
-                    '${pct.toStringAsFixed(1)}% massa  |  '
-                    'MW: ${(e['MW'] as double).toStringAsFixed(1)}  |  '
-                    'x: ${(e['moleFraction'] as double).toStringAsFixed(4)}',
-                    style: TextStyle(color: AppTheme.textMuted, fontSize: 9),
-                  ),
-                ],
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
-}
-
-class _GramDetailTable extends StatelessWidget {
-  final List<Map<String, dynamic>> rows;
-  final double totalGram;
-
-  const _GramDetailTable({required this.rows, required this.totalGram});
-
-  @override
-  Widget build(BuildContext context) {
-    final headers = [
-      'Senyawa',
-      'MW',
-      'x (mol)',
-      'w (massa)',
-      'Massa (g)',
-      'Tipe',
-    ];
-    final colFlex = [3, 1, 1, 1, 1, 1];
-
-    return Container(
-      decoration: BoxDecoration(
-        color: AppTheme.bgCard,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: AppTheme.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Table header
+        if (count > 0)
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.table_chart_outlined,
-                  color: AppTheme.green400,
-                  size: 14,
-                ),
-                SizedBox(width: 6),
-                Text(
-                  'TABEL DETAIL KOMPOSISI',
-                  style: TextStyle(
-                    color: AppTheme.green400,
-                    fontSize: 10,
-                    letterSpacing: 1.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Divider(color: AppTheme.border, height: 1),
-
-          // Column headers
-          Container(
-            color: AppTheme.bg,
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              children: List.generate(headers.length, (i) {
-                return Expanded(
-                  flex: colFlex[i],
-                  child: Text(
-                    headers[i],
-                    style: TextStyle(
-                      color: AppTheme.textMuted,
-                      fontSize: 10,
-                      letterSpacing: 0.5,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    textAlign: i == 0 ? TextAlign.left : TextAlign.right,
-                  ),
-                );
-              }),
-            ),
-          ),
-          Divider(color: AppTheme.border, height: 1),
-
-          // Rows
-          ...rows.asMap().entries.map((entry) {
-            final i = entry.key;
-            final e = entry.value;
-            final bool isSolvent = e['isSolvent'] as bool;
-            final Color rowBg =
-                i % 2 == 0 ? AppTheme.bgCard : AppTheme.bg.withValues(alpha: 0.5);
-
-            return Container(
-              color: rowBg,
-              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: Text(
-                      e['name'] as String,
-                      style: TextStyle(
-                        color: AppTheme.textPrimary,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    flex: 1,
-                    child: Text(
-                      (e['MW'] as double).toStringAsFixed(1),
-                      style: TextStyle(
-                        color: AppTheme.textSecondary,
-                        fontSize: 11,
-                        fontFamily: 'Courier',
-                      ),
-                      textAlign: TextAlign.right,
-                    ),
-                  ),
-                  Expanded(
-                    flex: 1,
-                    child: Text(
-                      (e['moleFraction'] as double).toStringAsFixed(4),
-                      style: TextStyle(
-                        color: AppTheme.textSecondary,
-                        fontSize: 11,
-                        fontFamily: 'Courier',
-                      ),
-                      textAlign: TextAlign.right,
-                    ),
-                  ),
-                  Expanded(
-                    flex: 1,
-                    child: Text(
-                      '${((e['massFraction'] as double) * 100).toStringAsFixed(1)}%',
-                      style: TextStyle(
-                        color: AppTheme.textSecondary,
-                        fontSize: 11,
-                        fontFamily: 'Courier',
-                      ),
-                      textAlign: TextAlign.right,
-                    ),
-                  ),
-                  Expanded(
-                    flex: 1,
-                    child: Text(
-                      '${(e['massGram'] as double).toStringAsFixed(3)}g',
-                      style: TextStyle(
-                        color: AppTheme.textPrimary,
-                        fontSize: 11,
-                        fontFamily: 'Courier',
-                        fontWeight: FontWeight.w600,
-                      ),
-                      textAlign: TextAlign.right,
-                    ),
-                  ),
-                  Expanded(
-                    flex: 1,
-                    child: Container(
-                      alignment: Alignment.centerRight,
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color:
-                              isSolvent
-                                  ? Color(0xFF1565C0).withValues(alpha: 0.2)
-                                  : AppTheme.green900.withValues(alpha: 0.5),
-                          borderRadius: BorderRadius.circular(3),
-                          border: Border.all(
-                            color:
-                                isSolvent
-                                    ? Color(0xFF4FC3F7).withValues(alpha: 0.4)
-                                    : AppTheme.green600,
-                          ),
-                        ),
-                        child: Text(
-                          isSolvent ? 'Pelarut' : 'Pewangi',
-                          style: TextStyle(
-                            color:
-                                isSolvent
-                                    ? Color(0xFF4FC3F7)
-                                    : AppTheme.green400,
-                            fontSize: 9,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }),
-
-          // Total row
-          Divider(color: AppTheme.border, height: 1),
-          Container(
-            color: AppTheme.green900.withValues(alpha: 0.3),
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            padding: const EdgeInsets.only(top: 4),
             child: Row(
               children: [
                 Expanded(
-                  flex: 3,
                   child: Text(
-                    'TOTAL',
-                    style: TextStyle(
-                      color: AppTheme.green400,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1,
-                    ),
+                    '$count dari $maxCalculatorCompounds bahan',
+                    style: const TextStyle(color: AppTheme.textMuted, fontSize: 13),
                   ),
                 ),
-                Expanded(flex: 1, child: SizedBox()),
-                Expanded(flex: 1, child: SizedBox()),
-                Expanded(
-                  flex: 1,
-                  child: Text(
-                    '100.0%',
-                    style: TextStyle(
-                      color: AppTheme.green400,
-                      fontSize: 11,
-                      fontFamily: 'Courier',
-                      fontWeight: FontWeight.w700,
-                    ),
-                    textAlign: TextAlign.right,
-                  ),
-                ),
-                Expanded(
-                  flex: 1,
-                  child: Text(
-                    '${totalGram.toStringAsFixed(3)}g',
-                    style: TextStyle(
-                      color: AppTheme.green400,
-                      fontSize: 11,
-                      fontFamily: 'Courier',
-                      fontWeight: FontWeight.w700,
-                    ),
-                    textAlign: TextAlign.right,
-                  ),
-                ),
-                Expanded(flex: 1, child: SizedBox()),
+                TextButton(onPressed: isLoading ? null : _clearCompounds, child: const Text('Hapus semua')),
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  final String title;
-  const _SectionTitle({required this.title});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(width: 3, height: 18, color: AppTheme.green400),
-        SizedBox(width: 10),
-        Text(
-          title.toUpperCase(),
-          style: TextStyle(
-            color: AppTheme.textSecondary,
-            fontSize: 11,
-            letterSpacing: 1.5,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
       ],
     );
   }
 }
 
-class _ColHeader extends StatelessWidget {
+class _Heading extends StatelessWidget {
+  const _Heading(this.text);
+
   final String text;
-  final Color? color;
-  const _ColHeader(this.text, {this.color});
 
   @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: TextStyle(
-        color: color ?? AppTheme.textMuted,
-        fontSize: 10,
-        letterSpacing: 0.5,
-        fontWeight: FontWeight.w600,
-      ),
-      textAlign: TextAlign.right,
-    );
-  }
+  Widget build(BuildContext context) => Text(
+        text,
+        style: const TextStyle(color: AppTheme.textPrimary, fontSize: 18, fontWeight: FontWeight.w600),
+      );
 }
 
-class _GroupLabel extends StatelessWidget {
+/// Slider caption: name on the left, current value on the right.
+class _ValueLine extends StatelessWidget {
+  const _ValueLine({required this.label, required this.value});
+
   final String label;
-  const _GroupLabel(this.label);
+  final String value;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-      color: AppTheme.green900.withValues(alpha: 0.2),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: AppTheme.green400,
-          fontSize: 9,
-          letterSpacing: 1.5,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-}
-
-class _UnifacRow extends StatelessWidget {
-  final UnifacDecomposed data;
-  final int index;
-  final bool isSolvent;
-  const _UnifacRow({
-    required this.data,
-    required this.index,
-    this.isSolvent = false,
-  });
-
-  // Warna teks berdasarkan nilai — positif/negatif
-  Color _valColor(double v) {
-    if (v > 0.01) return Color(0xFFFFA726); // positif → oranye
-    if (v < -0.01) return Color(0xFF4FC3F7); // negatif → biru
-    return AppTheme.textSecondary; // ~nol → abu
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final Color bg =
-        index % 2 == 0 ? AppTheme.bgCard : AppTheme.bg.withValues(alpha: 0.5);
-
-    return Container(
-      color: bg,
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      child: Row(
+  Widget build(BuildContext context) => Row(
         children: [
-          // Nama senyawa
-          Expanded(
-            flex: 3,
-            child: Row(
-              children: [
-                Container(
-                  width: 3,
-                  height: 14,
-                  decoration: BoxDecoration(
-                    color: isSolvent ? Color(0xFF4FC3F7) : AppTheme.green400,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    data.name,
-                    style: TextStyle(color: AppTheme.textPrimary, fontSize: 12),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // x
-          Expanded(
-            flex: 2,
-            child: Text(
-              data.moleFraction.toStringAsFixed(4),
-              style: TextStyle(
-                color: AppTheme.textSecondary,
-                fontSize: 11,
-                fontFamily: 'Courier',
-              ),
-              textAlign: TextAlign.right,
-            ),
-          ),
-
-          // lnγC
-          Expanded(
-            flex: 2,
-            child: Text(
-              data.lnGammaC.toStringAsFixed(4),
-              style: TextStyle(
-                color: _valColor(data.lnGammaC),
-                fontSize: 11,
-                fontFamily: 'Courier',
-                fontWeight: FontWeight.w500,
-              ),
-              textAlign: TextAlign.right,
-            ),
-          ),
-
-          // lnγR
-          Expanded(
-            flex: 2,
-            child: Text(
-              data.lnGammaR.toStringAsFixed(4),
-              style: TextStyle(
-                color: _valColor(data.lnGammaR),
-                fontSize: 11,
-                fontFamily: 'Courier',
-                fontWeight: FontWeight.w500,
-              ),
-              textAlign: TextAlign.right,
-            ),
-          ),
-
-          // lnγ total
-          Expanded(
-            flex: 2,
-            child: Text(
-              data.lnGamma.toStringAsFixed(4),
-              style: TextStyle(
-                color: AppTheme.textPrimary,
-                fontSize: 11,
-                fontFamily: 'Courier',
-                fontWeight: FontWeight.w600,
-              ),
-              textAlign: TextAlign.right,
-            ),
-          ),
-
-          // γ
-          Expanded(
-            flex: 2,
-            child: Container(
-              alignment: Alignment.centerRight,
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color:
-                      data.gamma > 1.0
-                          ? Color(0xFFFFA726).withValues(alpha: 0.1)
-                          : data.gamma < 1.0
-                          ? Color(0xFF4FC3F7).withValues(alpha: 0.1)
-                          : AppTheme.green900.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(3),
-                  border: Border.all(
-                    color:
-                        data.gamma > 1.0
-                            ? Color(0xFFFFA726).withValues(alpha: 0.3)
-                            : data.gamma < 1.0
-                            ? Color(0xFF4FC3F7).withValues(alpha: 0.3)
-                            : AppTheme.green800,
-                  ),
-                ),
-                child: Text(
-                  data.gamma.toStringAsFixed(4),
-                  style: TextStyle(
-                    color:
-                        data.gamma > 1.0
-                            ? Color(0xFFFFA726)
-                            : data.gamma < 1.0
-                            ? Color(0xFF4FC3F7)
-                            : AppTheme.green400,
-                    fontSize: 11,
-                    fontFamily: 'Courier',
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
+          Expanded(child: Text(label, style: const TextStyle(color: AppTheme.textPrimary, fontSize: 14))),
+          Text(
+            value,
+            style: const TextStyle(color: AppTheme.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _KetRow extends StatelessWidget {
-  final Color color;
-  final String label;
-  final String desc;
-  const _KetRow({required this.color, required this.label, required this.desc});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(3),
-            border: Border.all(color: color.withValues(alpha: 0.35)),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: color,
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              fontFamily: 'Courier',
-            ),
-          ),
-        ),
-        SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            desc,
-            style: TextStyle(
-              color: AppTheme.textMuted,
-              fontSize: 10,
-              height: 1.5,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+      );
 }
 
 class _SelectedCompoundTile extends StatelessWidget {
-  final int index;
+  const _SelectedCompoundTile({required this.name, required this.onRemove});
+
   final String name;
   final VoidCallback onRemove;
 
-  const _SelectedCompoundTile({
-    required this.index,
-    required this.name,
-    required this.onRemove,
-  });
-
   @override
   Widget build(BuildContext context) {
-    final main = mainAbcFamily(name);
     return Container(
-      padding: EdgeInsets.fromLTRB(10, 8, 4, 8),
-      decoration: BoxDecoration(
-        color: AppTheme.bgCard,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: AppTheme.border),
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppTheme.border))),
       child: Row(
         children: [
-          SizedBox(
-            width: 18,
-            child: Text(
-              '$index',
-              style: TextStyle(color: AppTheme.textMuted, fontSize: 11),
-            ),
-          ),
-          if (main != null) ...[
-            AbcLetterBadge(letter: main, size: 24),
-            SizedBox(width: 8),
-          ],
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  style: TextStyle(color: AppTheme.textPrimary, fontSize: 13),
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text(
-                  abcProfileLabel(name),
-                  style: TextStyle(color: AppTheme.textSecondary, fontSize: 10.5),
-                ),
-              ],
-            ),
-          ),
+          Expanded(child: MaterialName(name: name, sub: abcProfileLabel(name))),
           IconButton(
             tooltip: 'Hapus $name',
-            visualDensity: VisualDensity.compact,
             onPressed: onRemove,
-            icon: Icon(Icons.close, size: 16, color: AppTheme.textSecondary),
+            icon: const Icon(Icons.close, size: 18, color: AppTheme.textSecondary),
           ),
         ],
       ),
@@ -2737,13 +1364,13 @@ class _CatalogStatusRow extends StatelessWidget {
     if (d == null) return '';
     final hh = d.hour.toString().padLeft(2, '0');
     final mm = d.minute.toString().padLeft(2, '0');
-    return ' · ${fmtDate(d)} $hh:$mm';
+    return ', ${fmtDate(d)} $hh:$mm';
   }
 
   @override
   Widget build(BuildContext context) {
     final (IconData icon, Color color, String text) = switch (status.source) {
-      CatalogSource.server => (Icons.cloud_done_outlined, AppTheme.green400, 'Data server${_when(status.updatedAt)}'),
+      CatalogSource.server => (Icons.cloud_done_outlined, AppTheme.brand, 'Data server${_when(status.updatedAt)}'),
       CatalogSource.cache => (Icons.cloud_off_outlined, AppTheme.textSecondary, 'Salinan tersimpan${_when(status.updatedAt)}'),
       CatalogSource.builtin => (Icons.inventory_2_outlined, AppTheme.textSecondary, 'Data bawaan aplikasi'),
     };
@@ -2760,8 +1387,8 @@ class _CatalogStatusRow extends StatelessWidget {
           SizedBox(width: 6),
           Expanded(
             child: Text(
-              status.error != null && status.source != CatalogSource.server ? '$text · offline' : text,
-              style: TextStyle(color: AppTheme.textMuted, fontSize: 10.5),
+              status.error != null && status.source != CatalogSource.server ? '$text (offline)' : text,
+              style: TextStyle(color: AppTheme.textMuted, fontSize: 13),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -2771,7 +1398,7 @@ class _CatalogStatusRow extends StatelessWidget {
             child: status.syncing
                 ? Padding(
                     padding: EdgeInsets.all(7),
-                    child: CircularProgressIndicator(strokeWidth: 1.5, color: AppTheme.green400),
+                    child: CircularProgressIndicator(strokeWidth: 1.5, color: AppTheme.brand),
                   )
                 : IconButton(
                     tooltip: 'Perbarui data bahan dari server',
@@ -2799,24 +1426,20 @@ class _AdviceHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const amber = Color(0xFFFFB74D);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
+        Wrap(
+          spacing: 10,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Flexible(child: Text(title, style: TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600))),
-            SizedBox(width: 8),
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(color: amber.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(10)),
-              child: Text(chip, style: TextStyle(color: amber, fontSize: 11)),
-            ),
+            Text(title, style: const TextStyle(color: AppTheme.textPrimary, fontSize: 15, fontWeight: FontWeight.w600)),
+            Text(chip, style: const TextStyle(color: AppTheme.warn, fontSize: 14, fontWeight: FontWeight.w600)),
           ],
         ),
-        SizedBox(height: 2),
-        Text(message, style: TextStyle(color: AppTheme.textSecondary, fontSize: 12, height: 1.35)),
-        SizedBox(height: 6),
+        const SizedBox(height: 2),
+        Text(message, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 14, height: 1.4)),
+        const SizedBox(height: 4),
       ],
     );
   }
@@ -2836,54 +1459,36 @@ class _CandidateTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = candidate;
     final check = c.check;
-    final top = (c.profile.entries.toList()..sort((a, b) => b.value.compareTo(a.value))).take(2);
     return Container(
-      margin: EdgeInsets.only(bottom: 6),
-      padding: EdgeInsets.fromLTRB(12, 8, 8, 8),
-      decoration: BoxDecoration(
-        color: AppTheme.bgSurface,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: check?.improves == true ? AppTheme.green800 : AppTheme.border),
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppTheme.border))),
       child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Wrap(
-                  spacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    for (final e in top)
-                      Text('${e.key}${e.value.round()}',
-                          style: TextStyle(color: AppTheme.green400, fontSize: 11, fontFamily: 'Courier')),
-                    Text(c.label, style: TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600)),
-                  ],
-                ),
-                SizedBox(height: 2),
-                Text(c.reason, style: TextStyle(color: AppTheme.textSecondary, fontSize: 12, height: 1.3)),
+                Text(c.label, style: const TextStyle(color: AppTheme.textPrimary, fontSize: 14, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 2),
+                Text(c.reason, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13.5, height: 1.35)),
                 if (check != null) ...[
-                  SizedBox(height: 2),
+                  const SizedBox(height: 2),
                   Text(
                     'Setelah ditukar: ${check.converged ? 'seimbang' : 'selisih maks ${exp(check.score).toStringAsFixed(1)}×'}'
                     '${current == null ? '' : ' (sekarang ${exp(current!).toStringAsFixed(1)}×)'}'
-                    '${check.stuck.isEmpty ? '' : ' · mentok: ${check.stuck.join(', ')}'}',
-                    style: TextStyle(fontSize: 12, color: check.improves ? AppTheme.green200 : AppTheme.textMuted),
+                    '${check.stuck.isEmpty ? '' : ', mentok: ${check.stuck.join(', ')}'}',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: check.improves ? FontWeight.w600 : FontWeight.w400,
+                      color: check.improves ? AppTheme.brand : AppTheme.textMuted,
+                    ),
                   ),
                 ],
               ],
             ),
           ),
-          SizedBox(width: 8),
-          OutlinedButton(
-            onPressed: onPressed,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppTheme.green200,
-              side: BorderSide(color: AppTheme.green800),
-            ),
-            child: Text(action),
-          ),
+          const SizedBox(width: 12),
+          OutlinedButton(onPressed: onPressed, child: Text(action)),
         ],
       ),
     );

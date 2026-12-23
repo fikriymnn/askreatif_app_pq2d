@@ -1,4 +1,6 @@
 import 'package:askreatif_app/abc_compound_picker.dart';
+import 'package:askreatif_app/color_theme.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,12 +9,14 @@ Future<List<String>? Function()> _open(
   WidgetTester tester, {
   Set<String> already = const {},
   int maxNew = 12,
+  Size size = const Size(1200, 2000),
 }) async {
-  tester.view.physicalSize = const Size(1200, 2000);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   List<String>? result;
   await tester.pumpWidget(MaterialApp(
+    theme: appTheme(),
     home: Builder(
       builder: (context) => Scaffold(
         body: Center(
@@ -36,11 +40,14 @@ Future<void> _search(WidgetTester tester, String text) async {
 }
 
 void main() {
+  // The test font is far wider than the real one and would wrap every row.
+  setUpAll(() => (FontLoader(AppTheme.font)..addFont(rootBundle.load('assets/fonts/gantari/Gantari.ttf'))).load());
+
   testWidgets('family chip filters and sorts by that family', (tester) async {
     await _open(tester);
-    expect(find.text('Tambah senyawa'), findsOneWidget);
+    expect(find.text('Tambah bahan'), findsOneWidget);
 
-    await tester.tap(find.text('C · Citrus'));
+    await tester.tap(find.text('C Citrus'));
     await tester.pumpAndSettle();
     expect(find.text('Limonene'), findsOneWidget);
     expect(find.text('C 90%'), findsOneWidget);
@@ -56,9 +63,16 @@ void main() {
 
     // No citrus facet → not in the C list; solvents are never offered.
     await _search(tester, 'galax');
-    expect(find.text('Tidak ada senyawa yang cocok.'), findsOneWidget);
+    expect(find.text('Tidak ada bahan yang cocok.'), findsOneWidget);
     await _search(tester, 'ethanol');
-    expect(find.text('Tidak ada senyawa yang cocok.'), findsOneWidget);
+    expect(find.text('Tidak ada bahan yang cocok.'), findsOneWidget);
+  });
+
+  testWidgets('phone: families stay on one row so the list keeps its room', (tester) async {
+    await _open(tester, size: const Size(375, 812));
+    expect(tester.getSize(find.byKey(const Key('family-strip'))).height, lessThan(60));
+    expect(find.byType(Checkbox).evaluate().length, greaterThanOrEqualTo(6));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('picks several, skips ones already in the formula, respects the limit', (tester) async {
@@ -80,5 +94,13 @@ void main() {
     await tester.tap(find.text('Tambahkan (2)'));
     await tester.pumpAndSettle();
     expect(result(), ['Nerol', 'Hedione']);
+  });
+
+  testWidgets('prohibited Lilial is not offered', (tester) async {
+    await _open(tester);
+    await _search(tester, 'Lily');
+    expect(find.text('Lily Aldehyde'), findsNothing);
+    await _search(tester, 'Hedione');
+    expect(find.text('Hedione'), findsWidgets); // the search box and the row
   });
 }
