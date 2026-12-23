@@ -22,6 +22,7 @@ class SafetyRule {
     this.cas,
     this.name, {
     this.ifraMaxPct,
+    this.rifmMaxPct,
     this.ifraStandard,
     this.needsAntioxidant = false,
     this.euAllergen = false,
@@ -35,6 +36,10 @@ class SafetyRule {
 
   /// IFRA Category 4 maximum, % w/w of the finished product.
   final double? ifraMaxPct;
+
+  /// Stricter Category 4 maximum of a newer RIFM assessment that the IFRA
+  /// standard does not follow (yet).
+  final double? rifmMaxPct;
 
   /// File name of the standard the limit was read from.
   final String? ifraStandard;
@@ -56,7 +61,8 @@ const List<SafetyRule> safetyRules = [
   SafetyRule('33704-61-9', 'Cashmeran', ifraMaxPct: 3.8, ifraStandard: 'IFRA_STD_028'),
   SafetyRule('106-24-1', 'Geraniol', ifraMaxPct: 4.7, ifraStandard: 'IFRA_STD_037', euAllergen: true),
   SafetyRule('101-86-0', 'Alpha Hexyl Cinnamaldehyde',
-      ifraMaxPct: 9.9, ifraStandard: 'IFRA_STD_040', euAllergen: true),
+      // RIFM: Food Chem. Toxicol. 210 (2026) 115920, section X.
+      ifraMaxPct: 9.9, rifmMaxPct: 8.8, ifraStandard: 'IFRA_STD_040', euAllergen: true),
   SafetyRule('106-22-9', 'Citronellol', ifraMaxPct: 12, ifraStandard: 'IFRA_STD_022', euAllergen: true),
   SafetyRule('54464-57-2', 'Iso E Super', ifraMaxPct: 20, ifraStandard: 'IFRA_STD_068', euAllergen: true),
   // IFRA specification only.
@@ -174,6 +180,15 @@ List<SafetyAlert> checkFormulaSafety(List<SafetyInput> materials) {
           message: '$name ${_pct(pct)} melebihi batas IFRA untuk parfum, yaitu ${_pct(max)} dari produk jadi.',
         ));
       } else {
+        final rifm = rule.rifmMaxPct;
+        if (rifm != null && pct > rifm + 1e-9) {
+          warning.add(SafetyAlert(
+            severity: AlertSeverity.warning,
+            materials: who,
+            message: '$name ${_pct(pct)} masih dalam batas IFRA, tetapi melebihi batas ${_pct(rifm)} '
+                'dari penilaian RIFM 2026. Sebaiknya kurangi.',
+          ));
+        }
         within.add('$name ${_pct(pct)} (maks. ${_pct(max)})');
       }
     } else if (!rule.needsAntioxidant) {

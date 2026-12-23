@@ -324,12 +324,14 @@ Widget buildAccordIntelligence(
 Widget buildAccordEvolution(
   List<Compound> selectedList,
   List<double> optimizedFractions,
-  List<double> Function(List<double>) gammaFn,
+  List<Compound> solvents,
+  List<double> solventFractions,
 ) {
   final timeline = computeAccordEvolution(
     compounds: selectedList,
     x0: optimizedFractions,
-    gammaFn: gammaFn,
+    solvents: solvents,
+    solventX: solventFractions,
     timePoints: [0, 0.25, 0.5, 1, 2, 4, 8],
   );
   double scoreAt(TemporalAccordSnapshot snap, AccordProfile a) =>
@@ -404,7 +406,7 @@ class _HeatCell extends StatelessWidget {
 
 Widget buildClimatePerformance(List<ClimatePerformanceReport> reports) {
   if (reports.isEmpty) return const SizedBox.shrink();
-  String hours(double h) => h >= 99
+  String hours(double h) => h > 24
       ? '> 24 jam'
       : h >= 1
           ? '${h.toStringAsFixed(1)} jam'

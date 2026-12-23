@@ -9,6 +9,7 @@
 
 import 'dart:math';
 import 'package:askreatif_app/compound.dart';
+import 'package:askreatif_app/evaporation.dart';
 import 'package:askreatif_app/note_role.dart';
 
 // ── ROI Calculation ───────────────────────────────────────
@@ -145,7 +146,7 @@ NoteState classifyDynamicNote({
   };
 
   // ── Evaporation fraction ──────────────────────────────
-  final double k = _kConst(c);
+  final double k = evaporationConstant(c);
   final double evap = 1.0 - exp(-k * t); // fraction evaporated
 
   // ── Perceptual role by normalised ROI ─────────────────
@@ -187,12 +188,6 @@ List<NoteState> classifyMixture({
         t: t,
       ),
   ];
-}
-
-double _kConst(Compound c) {
-  const double alpha = 0.0012;
-  if (c.psat <= 0) return 1e-6;
-  return alpha * c.psat / sqrt(c.mw);
 }
 
 // ── Accord Suggestion based on ROI profile ─────────────────

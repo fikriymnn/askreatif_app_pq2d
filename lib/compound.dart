@@ -21,6 +21,9 @@ class Compound {
   /// cannot be trusted (see threshold_note.dart).
   final bool thrInWater;
 
+  /// True when no reference was found for [thr] (see threshold_note.dart).
+  final bool thrUnverified;
+
   Compound({
     required this.name,
     required this.mw,
@@ -29,6 +32,7 @@ class Compound {
     required this.groups,
     this.cas,
     this.thrInWater = false,
+    this.thrUnverified = false,
   });
 }
 
@@ -37,7 +41,7 @@ final List<Compound> builtinCompounds = [
   Compound(
     name: "Geraniol",
     mw: 154.25,
-    psat: 2.67, // Pa — Mata et al., AIChE J 52 (2006) Table 5
+    psat: 4.0, // Pa — Almeida et al., Int. J. Cosmet. Sci. 2021; was 2.67
     thr: 0.0000248, // g/m³ — Mata et al., AIChE J 52 (2006) Table 5
     groups: {"CH3": 3, "CH2": 3, "CH=C": 2, "OH": 1},
   ),
@@ -80,7 +84,7 @@ final List<Compound> builtinCompounds = [
     name: "CIS-6-NONEAL",
     mw: 140.23,
     psat: 60, // Using values closer to MATLAB
-    thr: 2e-11,
+    thr: 1.4e-07, // g/m³ — 0.14 µg/m³, van Gemert 2011 p. 139; was 2e-11
     groups: {"CH3": 1, "CH2": 5, "CH=CH": 1, "CHO": 1},
   ),
   Compound(
@@ -88,6 +92,7 @@ final List<Compound> builtinCompounds = [
     mw: 234.38,
     psat: 0.231,
     thr: 0.00000093,
+    thrUnverified: true,
     groups: {"CH3": 4, "CH2": 5, "CH": 1, "C": 2, "C=C": 1, "CH3CO": 1},
   ),
   Compound(
@@ -114,7 +119,7 @@ final List<Compound> builtinCompounds = [
   Compound(
     name: "Eugenol",
     mw: 164.2,
-    psat: 1.3, // Pa — Mata et al., Ind Eng Chem Res 44 (2005) Table 1
+    psat: 3.01, // Pa — Almeida et al., Int. J. Cosmet. Sci. 2021; was 1.3
     thr: 8.06e-5, // g/m³ — Mata et al., Ind Eng Chem Res 44 (2005) Table 1
     groups: {"ACH": 3, "AC": 1, "ACOH": 1, "CH3O": 1, "ACCH2": 1, "CH2=CH": 1},
   ),
@@ -122,22 +127,21 @@ final List<Compound> builtinCompounds = [
     name: "Oenanthic Ether",
     mw: 158.24,
     psat: 90.66, // Pa — 0.68 mmHg (EPI Suite via TGSC); was 0.0427
-    thr: 0.002,
-    thrInWater: true,
+    thr: 0.00024, // g/m³ — 0.24 mg/m³, van Gemert 2011 p. 70; was 0.002 (water)
     groups: {"CH3": 2, "CH2": 5, "CH2COO": 1},
   ),
   Compound(
     name: "Cis-3-Hexenyl Acetate",
     mw: 142.2,
     psat: 162.65, // Pa — 1.22 mmHg × 133.322 (Parchem); was 2.14
-    thr: 0.000015,
+    thr: 1.5e-05, // g/m³ — within 0.009–0.036 mg/m³, van Gemert 2011 p. 85
     groups: {"CH3": 1, "CH2": 3, "CH=CH": 1, "CH3COO": 1},
   ),
   Compound(
     name: "Dodecanal",
     mw: 184.32,
     psat: 1.99,
-    thr: 0.0005,
+    thr: 3.3e-05, // g/m³ — 0.033 mg/m³, van Gemert 2011 p. 59; was 0.0005
     groups: {"CH3": 1, "CH2": 10, "CHO": 1},
   ),
   Compound(
@@ -151,8 +155,7 @@ final List<Compound> builtinCompounds = [
     name: "a- ionone",
     mw: 192.3,
     psat: 1.8,
-    thr: 0.00003,
-    thrInWater: true,
+    thr: 1.6e-06, // g/m³ — 1.6 µg/m³, van Gemert 2011 p. 175; was 0.00003 (water)
     groups: {
       "CH3": 3,
       "CH2": 2,
@@ -175,6 +178,7 @@ final List<Compound> builtinCompounds = [
     mw: 174.19,
     psat: 29.2, // Pa — 0.219 mmHg × 133.322 (Parchem, est.); was 0.181
     thr: 0.00000406,
+    thrUnverified: true,
     groups: {"CH3": 2, "CH2": 1, "C": 1, "CH2COO": 1, "CH2O": 2},
   ),
   Compound(
@@ -215,7 +219,7 @@ final List<Compound> builtinCompounds = [
   Compound(
     name: "Citronellol",
     mw: 156.27,
-    psat: 8.6,
+    psat: 5.88, // Pa — Almeida et al., Int. J. Cosmet. Sci. 2021; was 8.6
     thr: 1e-5, // g/m³ — 10 ng/L, Food Chem. 2017, doi:10.1016/j.foodchem.2017.04.053; was 0.018
     groups: {"CH3": 3, "CH2": 4, "CH=C": 1, "CH": 1, "OH": 1},
   ),
@@ -238,12 +242,13 @@ final List<Compound> builtinCompounds = [
     mw: 222.37,
     psat: 0.2173,
     thr: 0.000845,
+    thrUnverified: true,
     groups: {"CH3": 3, "CH2": 7, "CH": 2, "C": 3, "OH": 1},
   ),
   Compound(
     name: "Coumarin",
     mw: 146.14,
-    psat: 1.33,
+    psat: 0.13, // Pa — PubChem; was 1.33
     thr: 3.13e-6, // g/m³ — Teixeira, PhD thesis (2011) Table S1; was 0.034
     groups: {"ACH": 4, "AC": 2, "CH=CH": 1, "COO": 1},
   ),
@@ -259,6 +264,7 @@ final List<Compound> builtinCompounds = [
     mw: 208.34,
     psat: 0.142,
     thr: 0.00085,
+    thrUnverified: true,
     groups: {"CH3": 4, "CH2": 4, "CH": 1, "C": 1, "CH=C": 2, "OH": 1},
   ),
   Compound(
@@ -272,7 +278,8 @@ final List<Compound> builtinCompounds = [
     name: "Heptyl Acetate",
     mw: 158.24,
     psat: 67.99, // Pa — 0.51 mmHg × 133.322 (Parchem); was 0.1599
-    thr: 0.00042,
+    thr: 0.00042, // g/m³ — a threshold in water (van Gemert 2011)
+    thrInWater: true,
     groups: {"CH3": 1, "CH2": 6, "CH3COO": 1},
   ),
   Compound(
@@ -302,7 +309,7 @@ final List<Compound> builtinCompounds = [
   Compound(
     name: "Linalool",
     mw: 154.25,
-    psat: 31, // Pa — Mata et al., Ind Eng Chem Res 44 (2005) Table 1
+    psat: 21.3, // Pa — Almeida et al., Int. J. Cosmet. Sci. 2021; was 31
     thr: 3.72e-4, // g/m³ — Mata et al., Ind Eng Chem Res 44 (2005) Table 1
     groups: {"CH3": 3, "CH2": 2, "C": 1, "CH2=CH": 1, "CH=C": 1, "OH": 1},
   ),
@@ -318,6 +325,7 @@ final List<Compound> builtinCompounds = [
     mw: 264.41,
     psat: 29.33e-2,
     thr: 1.67e-7,
+    thrUnverified: true,
     groups: {"CH3": 4, "CH2": 5, "CH": 3, "C": 3, "CH3COO": 1},
   ),
   Compound(
@@ -338,8 +346,9 @@ final List<Compound> builtinCompounds = [
   Compound(
     name: "Alpha Hexyl Cinnamaldehyde",
     mw: 216.32,
-    psat: 38.5e-1,
+    psat: 0.0712, // Pa — RIFM 2026, EPI Suite estimate; was 3.85
     thr: 5e-2,
+    thrUnverified: true,
     groups: {"CH3": 1, "CH2": 5, "CHO": 1, "CH=C": 1, "AC": 1, "ACH": 5},
   ),
   Compound(

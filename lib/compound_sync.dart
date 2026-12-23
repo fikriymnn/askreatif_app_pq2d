@@ -66,6 +66,7 @@ class CatalogEntry {
         'psat_pa': compound.psat,
         'odor_threshold_g_m3': compound.thr,
         'thr_in_water': compound.thrInWater,
+        'thr_unverified': compound.thrUnverified,
         'unifac_groups': compound.groups,
         'abc_profile': profile,
       };
@@ -81,6 +82,8 @@ class CatalogEntry {
           // Copies saved before this field existed: go by the built-in data.
           thrInWater: j['thr_in_water'] as bool? ??
               builtinCompounds.any((c) => c.thrInWater && c.name == j['name'] && c.thr == j['odor_threshold_g_m3']),
+          thrUnverified: j['thr_unverified'] as bool? ??
+              builtinCompounds.any((c) => c.thrUnverified && c.name == j['name'] && c.thr == j['odor_threshold_g_m3']),
         ),
         (j['abc_profile'] as Map? ?? const {}).map((k, v) => MapEntry(k as String, (v as num).toDouble())),
       );
@@ -110,6 +113,7 @@ class CatalogEntry {
         thr: m.odorThresholdGM3,
         groups: groups,
         thrInWater: isWaterThresholdNote(m.sources['odor_threshold_g_m3']),
+        thrUnverified: isUnverifiedThresholdNote(m.sources['odor_threshold_g_m3']),
       ),
       m.abcShares,
     ));

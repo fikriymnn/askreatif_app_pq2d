@@ -47,7 +47,7 @@ Urutan dari atas ke bawah:
 | Panel | Isi | Kode |
 |---|---|---|
 | Takaran | Gram, % massa, dan fraksi mol tiap bahan | `solver_page.dart`, `gramComposition()` |
-| Peringatan ambang bau | Muncul jika ambang bau suatu bahan ternyata ambang di air | [threshold_note.dart](../lib/threshold_note.dart) |
+| Peringatan ambang bau | Muncul jika ambang bau suatu bahan ternyata ambang di air atau tidak punya rujukan | [threshold_note.dart](../lib/threshold_note.dart) |
 | Diagnosis keseimbangan | Bahan terlalu lemah atau kuat, tombol **Cari pengganti** | [formula_advice.dart](../lib/engine/formula_advice.dart) |
 | Keamanan bahan | Larangan, batas IFRA, alergen, bahan tanpa data | [ifra_safety.dart](../lib/ifra_safety.dart) |
 | Profil aroma ABC | Porsi famili per waktu | [abc_headspace_card.dart](../lib/abc_headspace_card.dart) |

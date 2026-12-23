@@ -88,7 +88,7 @@ Ada juga mesin klasik (`RuleBasedSynthesis`) yang memilih bahan per famili denga
 | Umur bau bahan | Diukur di blotter | `600 · 7870 / (3600 · Psat)` jam, maksimal 2000 | ASKREATIF hanya dari Psat; tidak ada efek ambang bau |
 | Kekuatan formula | Rata-rata ROI tertimbang q | Porsi OV ideal (γ = 1) | Workbook tidak memakai Psat atau ambang bau sama sekali |
 | Headspace ABC | `ROI · q · sisa(t) · profil` | `OV · profil` ([headspace.py](../backend/app/engine/headspace.py)) | Konsepnya sama: profil ditimbang dengan "seberapa tercium". ASKREATIF lebih fisik |
-| Penguapan | Linear terhadap umur bau | Backend: Raoult + UNIFAC ([drydown.py](../backend/app/engine/drydown.py)). Kalkulator: orde satu `k = 0,0012·Psat/√M` | Dua model ASKREATIF berbeda satu sama lain ([modul 5](05-model-analisis.md#penguapan--evaporationdart)) |
+| Penguapan | Linear terhadap umur bau | Raoult + UNIFAC + penyerapan kulit, sama di backend ([drydown.py](../backend/app/engine/drydown.py)) dan kalkulator ([evaporation.dart](../lib/evaporation.dart)) | Dibandingkan dengan data kulit di [modul 7](07-backend-engine.md#dry-down) |
 | Top/heart/base | Dari umur bau: < 12 jam, < 48 jam | Dari Psat: > 1 Pa, > 0,01 Pa ([notes.py](../backend/app/engine/notes.py), `classify_note.dart`) | Lihat temuan di bawah |
 | Keseimbangan bahan | Linear accord `100/ROI` | Solver OV dengan bobot peran (top 2, heart 1, base 1) | Linear accord ≈ titik PTP (semua OV sama) |
 | Formula dari H% | Tidak ada fitur langsung | Tidak ada ([modul 11](11-perbandingan-jurnal.md#perbedaan-lain)) | Bisa ditambah: `qᵢ ∝ H%ᵢ · 100 / ROIᵢ` |

@@ -66,7 +66,7 @@ def test_patch_profile_is_normalised_and_validated(client):
 
 
 def test_solve_reports_headspace_now_and_over_the_dry_down(client):
-    ids = [_id(client, n) for n in ("Limonene", "a- ionone", "Galaxolide")]
+    ids = [_id(client, n) for n in ("Limonene", "Benzyl Acetate", "Galaxolide")]
     body = {
         "fragrance_ids": ids,
         "solvents": [{"material_id": _id(client, "Ethanol"), "ratio": 1}],
@@ -111,7 +111,7 @@ def test_patch_cannot_clear_required_fields(client):
 
 # ------------------------------------------------------------------ quick adjustments (phase 5e)
 def _solve_body(client, **extra):
-    ids = [_id(client, n) for n in ("Limonene", "a- ionone", "Galaxolide")]
+    ids = [_id(client, n) for n in ("Limonene", "Benzyl Acetate", "Galaxolide")]
     body = {
         "fragrance_ids": ids,
         "solvents": [{"material_id": _id(client, "Ethanol"), "ratio": 1}],
@@ -136,8 +136,8 @@ def test_material_weight_scales_that_materials_target(client):
         return next(c["target_weight"] for c in d["components"] if c["name"] == name)
 
     assert weight(more, "Galaxolide") == 2.0 and weight(base, "Galaxolide") == 1.0
-    r_base = ov(base, "Galaxolide") / ov(base, "a- ionone")
-    r_more = ov(more, "Galaxolide") / ov(more, "a- ionone")
+    r_base = ov(base, "Galaxolide") / ov(base, "Benzyl Acetate")
+    r_more = ov(more, "Galaxolide") / ov(more, "Benzyl Acetate")
     assert r_base == pytest.approx(1.0, rel=0.1)
     assert r_more == pytest.approx(2.0, rel=0.1)
     assert more["headspace_abc"]["X"] > base["headspace_abc"]["X"]
@@ -172,11 +172,20 @@ def test_water_threshold_is_warned_until_it_gets_an_air_source(client):
         return [w for w in d["warnings"] if "ambang di air" in w]
 
     ids, body = _solve_body(client)
+    heptyl = _id(client, "Heptyl Acetate")
+    body = {**body, "fragrance_ids": [*ids, heptyl]}
     [w] = warned(client.post("/api/v1/calc/solve", json=body).json())
-    assert "a- ionone" in w and "Limonene" not in w and "Galaxolide" not in w
+    assert "Heptyl Acetate" in w and "Limonene" not in w and "Galaxolide" not in w
     r = client.patch(
-        f"/api/v1/materials/{ids[1]}",
+        f"/api/v1/materials/{heptyl}",
         json={"odor_threshold_g_m3": 3e-6, "sources": {"odor_threshold_g_m3": "Uji panel di udara"}},
     )
     assert r.status_code == 200
     assert warned(client.post("/api/v1/calc/solve", json=body).json()) == []
+
+
+def test_threshold_without_a_reference_is_warned(client):
+    ids, body = _solve_body(client)
+    body = {**body, "fragrance_ids": [*ids, _id(client, "Bacdanol")]}
+    [w] = [w for w in client.post("/api/v1/calc/solve", json=body).json()["warnings"] if "belum terverifikasi" in w]
+    assert "Bacdanol" in w and "Limonene" not in w

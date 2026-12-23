@@ -5,6 +5,15 @@ import 'package:askreatif_app/compound.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('built-in vapour pressures equal the backend seed', () {
+    final seed = jsonDecode(File('backend/app/seed/materials.json').readAsStringSync()) as List;
+    final psat = {for (final m in seed) m['name'] as String: (m['psat_pa'] as num).toDouble()};
+    for (final c in builtinCompounds) {
+      final expected = psat[c.name];
+      if (expected != null) expect(c.psat, closeTo(expected, expected * 1e-6), reason: c.name);
+    }
+  });
+
   test('built-in odour thresholds equal the backend seed', () {
     final seed = jsonDecode(File('backend/app/seed/materials.json').readAsStringSync()) as List;
     final thr = {for (final m in seed) m['name'] as String: (m['odor_threshold_g_m3'] as num).toDouble()};

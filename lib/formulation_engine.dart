@@ -9,6 +9,7 @@
 
 import 'dart:math';
 import 'package:askreatif_app/compound.dart';
+import 'package:askreatif_app/evaporation.dart';
 
 // ── Default densities (g/mL) at 25 °C ────────────────────
 const Map<String, double> _defaultDensities = {
@@ -224,27 +225,25 @@ String generateFormulationSheet({
 }
 
 // ── Projected Longevity Estimate ─────────────────────────
-/// Estimates hours until ~90 % of total odor value has decayed.
-/// Uses OV-weighted effective first-order decay constant:
-///   k_eff = Σ(w_i × k_i)   where w_i = OV_i / ΣOV
-///   t_90% = -ln(0.10) / k_eff
+/// Estimates hours until about 90 % of the odour value has gone, from the
+/// OV-weighted rate at which the materials leave the dried film (evaporation
+/// plus absorption, see evaporation.dart). [moleFractions] are those of the
+/// fragrance materials in the finished perfume.
 double projectedLongevityHours({
   required List<Compound> compounds,
+  required List<double> moleFractions,
   required List<double> odorValues,
 }) {
   if (compounds.isEmpty || odorValues.isEmpty) return 0.0;
+  final double filmMoles = moleFractions.fold(0.0, (a, b) => a + b);
 
   final double totalOV = odorValues.fold(0.0, (a, b) => a + b);
   if (totalOV <= 0) return 0.0;
 
   double kEff = 0.0;
   for (int i = 0; i < compounds.length; i++) {
-    final double psat = compounds[i].psat;
-    final double mw = compounds[i].mw;
-    if (psat <= 0 || mw <= 0) continue;
-
-    // First-order evaporation constant from Graham-law model
-    final double k = 0.0012 * psat / sqrt(mw);
+    final Compound c = compounds[i];
+    final double k = evaporationConstant(c, filmMoles: filmMoles) + skinAbsorptionRate(c.mw);
     final double w = odorValues[i] / totalOV;
     kEff += w * k;
   }

@@ -14,6 +14,8 @@
 
 import 'dart:math';
 import 'package:askreatif_app/compound.dart';
+import 'package:askreatif_app/engine/unifac.dart';
+import 'package:askreatif_app/evaporation.dart';
 import 'package:askreatif_app/roi.dart';
 
 // ── Accord Archetype Definitions (unchanged) ──────────────
@@ -196,7 +198,7 @@ List<AccordScore> scoreAccords({
           final int count = compounds[i].groups[group]!;
           // Score = IDF × tanh(count/3) — tanh prevents dominance
           // dari senyawa dengan banyak grup yang sama
-          groupScore += idf * tan(count / 3.0);
+          groupScore += idf * _tanh(count / 3.0);
         }
       }
 
@@ -427,6 +429,8 @@ String _generateBlendCharacter(List<AccordScore> scores, double harmony) {
   return character;
 }
 
+double _tanh(double v) => 1 - 2 / (exp(2 * v) + 1);
+
 // ── Temporal Accord Evolution ─────────────────────────────
 /// Accord profile at time t, using evaporation-adjusted
 /// mole fractions. Models how the scent character evolves.
@@ -442,57 +446,33 @@ class TemporalAccordSnapshot {
   });
 }
 
+/// [x0] holds the fragrance materials and [solventX] the [solvents], as mole
+/// fractions of the finished perfume.
 List<TemporalAccordSnapshot> computeAccordEvolution({
   required List<Compound> compounds,
   required List<double> x0,
-  required List<double> Function(List<double>) gammaFn,
+  required List<Compound> solvents,
+  required List<double> solventX,
   List<double> timePoints = const [0, 0.5, 1, 2, 4, 8, 24],
 }) {
-  return timePoints.map((t) {
-    // Evaporated mole fractions
-    final List<double> xt = _moleFractionsAtTime(
-      compounds: compounds,
-      x0: x0,
-      t: t,
-    );
-    final List<double> gammas = gammaFn(xt);
-
-    final AccordIntelligenceResult result = analyzeAccords(
-      compounds: compounds,
-      moleFractions: xt,
-      activityCoefficients: gammas,
-    );
-
-    return TemporalAccordSnapshot(
-      time: t,
-      accordResult: result,
-      moleFractionsAtT: xt,
-    );
-  }).toList();
-}
-
-// Internal helper (avoids circular import with Evaporation.dart)
-List<double> _moleFractionsAtTime({
-  required List<Compound> compounds,
-  required List<double> x0,
-  required double t,
-}) {
-  const double alpha = 0.0012;
   final int n = compounds.length;
-  List<double> xt = List.filled(n, 0.0);
-  for (int i = 0; i < n; i++) {
-    final double k =
-        compounds[i].psat > 0
-            ? alpha * compounds[i].psat / sqrt(compounds[i].mw)
-            : 1e-6;
-    xt[i] = x0[i] * exp(-k * t);
-  }
-  double sum = xt.reduce((a, b) => a + b);
-  if (sum < 1e-30) return List.filled(n, 1.0 / n);
-  for (int i = 0; i < n; i++) {
-    xt[i] /= sum;
-  }
-  return xt;
+  final List<Compound> all = [...compounds, ...solvents];
+  final films = dryDown(compounds: all, x0: [...x0, ...solventX], times: timePoints);
+  return [
+    for (int k = 0; k < timePoints.length; k++)
+      TemporalAccordSnapshot(
+        time: timePoints[k],
+        accordResult: analyzeAccords(
+          compounds: compounds,
+          moleFractions: films[k].sublist(0, n),
+          activityCoefficients:
+              films[k].every((v) => v == 0)
+                  ? List.filled(n, 1.0)
+                  : activityCoefficients(all, films[k]).sublist(0, n),
+        ),
+        moleFractionsAtT: films[k].sublist(0, n),
+      ),
+  ];
 }
 
 // ── Legacy API (backward compatible) ─────────────────────

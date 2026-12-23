@@ -8,13 +8,9 @@ Modul ini mengisi panel tambahan di kalkulator. Mode konsultan tidak memakainya.
 
 ## Penguapan — [evaporation.dart](../lib/evaporation.dart)
 
-Tiap bahan menguap dengan laju orde satu:
+Model yang sama dengan [dry-down backend](07-backend-engine.md#dry-down): hukum Raoult dengan γ UNIFAC, ditambah penyerapan ke kulit. Pelarut ikut dihitung. Tes `evaporation_test.dart` memastikan hasil keduanya sama.
 
-    k = 0,0012 · Psat / √M        x(t) = x₀ · e^(−k·t), lalu dinormalkan
-
-`computeEvaporationTrajectory()` menghasilkan komposisi, kadar headspace, dan OV dari 0 sampai 24 jam. Hasilnya dipakai panel Fragrance Evolution dan Profil Aroma ABC.
-
-Model ini **berbeda** dari [dry-down backend](07-backend-engine.md#dry-down), jadi grafik kalkulator dan mode konsultan tidak bisa dibandingkan langsung.
+`computeEvaporationTrajectory()` menghasilkan komposisi, kadar headspace, dan OV dari 0 sampai 24 jam. OV pada jam 0 sama dengan OV di tabel hasil. Hasilnya dipakai panel Fragrance Evolution, Profil Aroma ABC, dan linimasa accord.
 
 ## Relative Impact dan umur bau — [pw_roi_database.dart](../lib/pw_roi_database.dart)
 
@@ -57,7 +53,7 @@ Hasilnya sudah dihitung kalkulator, tetapi belum ditampilkan.
 
 ## Iklim — [climate_model.dart](../lib/climate_model.dart)
 
-Mengoreksi laju penguapan dengan suhu kulit, kelembapan, aliran udara, dan retensi kulit.
+Mengoreksi laju penguapan dengan suhu kulit, kelembapan, aliran udara, dan retensi kulit. Laju dasarnya memakai konstanta yang sama dengan model penguapan, ditambah penyerapan ke kulit.
 
 | Iklim | Udara | Kulit | Kelembapan |
 |---|---|---|---|
@@ -76,7 +72,7 @@ Hasil per iklim: ketahanan (waktu sampai bau turun 90 %), kekuatan proyeksi, int
 | Tingkat | Kapan muncul |
 |---|---|
 | Kritis | Dilarang di Uni Eropa, atau melebihi batas IFRA |
-| Peringatan | Bahan belum ada di tabel |
+| Peringatan | Bahan belum ada di tabel, atau Alpha Hexyl Cinnamaldehyde di atas 8,8 % (batas penilaian RIFM 2026, lebih ketat dari IFRA 9,9 %) |
 | Info | Kadar dalam batas, alergen untuk label (> 0,001 %), bahan yang mudah teroksidasi, dan bahan tanpa standar IFRA |
 
 **Batas IFRA Kategori 4 (parfum), % dari produk jadi:**

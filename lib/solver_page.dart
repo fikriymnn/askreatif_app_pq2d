@@ -427,13 +427,10 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
       _swapNote = null;
       // ── Phase 1+2: Build evaporation trajectory ───────────
       _trajectory = computeEvaporationTrajectory(
-        compounds: selectedList,
-        x0: optimizedFractions,
-        gammaFn:
-            (xt) => activityCoefficients(
-              [...selectedList, ...solvents],
-              [...xt, ...solventRatios.map((r) => r * tsf)],
-            ).sublist(0, selectedList.length),
+        fragrances: selectedList,
+        fragranceX: optimizedFractions,
+        solvents: solvents,
+        solventX: [for (final r in solventRatios) r * tsf],
       );
 
       // ── Phase 3: ROI + dynamic note states at t=0 ─────────
@@ -477,7 +474,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
         batchGram: batchMassGram,
       );
 
-      _thresholdWarning = waterThresholdWarning(selectedList);
+      _thresholdWarning = thresholdWarning(selectedList);
 
       // ── Phase 9: IFRA / safety check ──────────────────────
       // buildFormulation keeps the order: fragrances first, then solvents.
@@ -493,6 +490,7 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
       // ── Phase 7: Store formula record ─────────────────────
       final double longevity = projectedLongevityHours(
         compounds: selectedList,
+        moleFractions: optimizedFractions,
         odorValues: ov,
       );
       final List<double> nRoi = normalisedPwRoi(
@@ -914,10 +912,8 @@ class _SolverPageState extends State<SolverPage> with TickerProviderStateMixin {
         buildAccordEvolution(
           _lastSelectedList,
           _lastFractions,
-          (x) => activityCoefficients(
-            [..._lastSelectedList, ..._lastSolvents],
-            [...x, ..._lastSolventRatios.map((r) => r * _lastTsf)],
-          ).sublist(0, _lastSelectedList.length),
+          _lastSolvents,
+          [for (final r in _lastSolventRatios) r * _lastTsf],
         ),
       ],
       if (_lastClimateReports.isNotEmpty) buildClimatePerformance(_lastClimateReports),

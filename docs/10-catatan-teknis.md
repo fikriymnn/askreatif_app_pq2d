@@ -2,7 +2,7 @@
 
 [← Daftar modul](README.md)
 
-Temuan saat dokumentasi ini disusun, 23 Desember 2026. Pemeriksaan keamanan bahan sudah diperbaiki; temuan lain belum.
+Temuan saat dokumentasi ini disusun, 23 Desember 2026. Yang sudah diperbaiki ditandai di bawah.
 
 ## Perlu ditangani lebih dulu
 
@@ -22,36 +22,16 @@ Data pelanggan, termasuk nama, telepon, dan email, bisa dibaca siapa pun yang me
 
 ## Kesalahan perhitungan
 
-### Skor accord memakai `tan`, seharusnya `tanh`
+### Sudah diperbaiki pada 23 Desember 2026
 
-Lokasi: `scoreAccords()` di [accord_intelligence.dart](../lib/accord_intelligence.dart)
-
-Komentar menyebut `tanh(count/3)`, tetapi kodenya memanggil `tan(count / 3.0)`. Hasilnya melonjak lalu negatif:
-
-| Jumlah gugus | `tan` (sekarang) |
+| Masalah | Perbaikan |
 |---|---|
-| 3 | 1,56 |
-| 4 | 4,13 |
-| 5 | −10,40 |
-| 6 | −2,19 |
-
-Sebanyak 22 dari 43 bahan punya gugus berjumlah 5 atau lebih. Radar accord, harmoni, dan linimasa accord ikut terpengaruh.
-
-### OV di grafik penguapan terlalu besar
-
-Lokasi: [evaporation.dart](../lib/evaporation.dart)
-
-Kadar headspace dalam mg/m³ dibagi ambang bau dalam g/m³, sehingga OV membesar 1000 kali. Selain itu, komposisi dinormalkan tanpa pelarut. Pada contoh dengan fraksi mol pelarut 0,3, OV awal menjadi sekitar 1.429 kali OV solver.
-
-Faktornya sama untuk semua bahan pada satu waktu, jadi perbandingan antarbahan dan porsi ABC tidak berubah oleh faktor ini. Yang tidak bisa dipakai adalah angka mutlaknya. Intensitas Stevens memakai data yang sama, tetapi belum ditampilkan.
-
-Di `solver_page.dart`, γ untuk grafik ini juga dihitung dari komposisi yang totalnya lebih dari 1 (bahan wangi 1 ditambah pelarut).
-
-### Satuan tekanan di model iklim
-
-Lokasi: `_estimateDeltaHvap()` di [climate_model.dart](../lib/climate_model.dart)
-
-Batasnya ditulis untuk kPa, tetapi nilai yang masuk dalam Pa. Bahan sering masuk golongan yang lebih mudah menguap dari seharusnya, sehingga koreksi suhunya terlalu kecil.
+| Skor accord memakai `tan`, sehingga nilainya melonjak lalu negatif untuk gugus berjumlah 5 ke atas | Memakai `tanh`, seperti yang tertulis di komentarnya |
+| OV di grafik penguapan sekitar 1000 kali terlalu besar | Satuan disamakan. OV pada jam 0 sekarang sama dengan OV solver |
+| Penguapan kalkulator jauh terlalu lambat: linalool 1,2 % dalam 7,25 jam, padahal terukur 68 % | Memakai model yang sama dengan backend ([modul 7](07-backend-engine.md#dry-down)) |
+| Batas tekanan di model iklim ditulis untuk kPa, tetapi nilainya Pa | Nilai diubah ke kPa sebelum dibandingkan |
+| Ambang bau untuk intensitas Stevens dalam g/m³, kadarnya dalam mg/m³ | Satuan disamakan. Hasilnya belum ditampilkan di layar |
+| Ketahanan di model iklim memakai konstanta penguapan lama | Memakai konstanta yang sama dengan model penguapan |
 
 ### Simpangan baku tanpa akar
 
@@ -65,7 +45,6 @@ Lokasi: `_std()` di [ml_data_layer.dart](../lib/ml_data_layer.dart). Fungsi meng
 | Mengubah penilaian bahan menambah baris baru | Satu pelanggan bisa terhitung dua kali di statistik dan peringkat |
 | `/suggest/materials` dan halaman Cium bahan hanya melihat famili utama | Bahan dengan famili itu sebagai sisi sekunder tidak muncul. Untuk X: 5 bahan, dibanding 9 di `/materials?family=X` |
 | Volume dan konsentrasi bisa diubah di dialog order | Resep tersimpan tidak ikut dihitung ulang |
-| Kalkulator dan mode konsultan memakai model penguapan berbeda | Grafik waktunya bisa berbeda untuk formula yang sama |
 | Densitas kalkulator (`formulation_engine.dart`) terpisah dari database | Nilainya bisa berbeda, misalnya Hedione 0,980 dan 0,999 |
 | Daftar API tanpa pembagian halaman | Bisa melambat saat data banyak |
 
@@ -92,12 +71,28 @@ Lokasi: `_std()` di [ml_data_layer.dart](../lib/ml_data_layer.dart). Fungsi meng
 - Javanol, Galaxolide, Ambroxan, dan Evernyl tidak berubah nilainya, hanya sumbernya yang dicatat. Sumber Evernyl dan Ambroxan adalah sumber sekunder.
 - Ambang bau Patchouli Alcohol diganti dari 1,27 × 10⁻⁹ menjadi 9,3 × 10⁻⁷ g/m³ (sekitar 0,93 ng/L, migrasi 0010), dari van Beek & Joulain, *Flavour Fragr. J.* 2018, 33, 6–51.
 - Ambang bau Menthol diganti dari 2,1 × 10⁻³ menjadi 1,4 × 10⁻⁴ g/m³ (0,022 ppm, migrasi 0011), dari Abraham dkk., *Chem. Senses* 2012 (doi:10.1093/chemse/bjr094, Tabel 3). Ini batas atas: menurut penulisnya seri data itu rata-rata sekitar 100 kali lebih tinggi daripada data Nagata, jadi ambang sebenarnya mungkin lebih rendah.
-- Ambang Heptyl Acetate belum diganti. Tabel yang sama memuat 0,98 ppm (6,3 × 10⁻³ g/m³), yang kemungkinan terlalu tinggi karena alasan tadi.
-- Ambang `a- ionone` belum diganti. Gautschi dkk. menulis 0,8 ng/L untuk α-/β-ionone sekaligus, sedangkan data khusus α-ionone tersebar dari 0,03 sampai 328 ppb.
-- **Tiga ambang bau adalah ambang di air, bukan di udara:** Caryophyllene Oxide (410 µg/L), Oenanthic Ether (2 µg/L), dan `a- ionone` (0,03 nL/L). Angkanya sama persis dengan kolom air di Yang dkk., *Compr. Rev. Food Sci. Food Saf.* 2026, e70533, Tabel 1. Nilainya belum diganti karena ambang di udara yang jelas belum ditemukan; catatannya ada di `sources` (migrasi 0012). Hasil solver untuk ketiganya jangan dijadikan acuan takaran; kalkulator dan mode konsultan menampilkan peringatan saat salah satunya dipakai. Peringatan hilang setelah catatan sumber ambang bau diganti di halaman edit bahan (teks penandanya `NOT an air threshold`).
-- Heptyl Acetate mungkin bernasib sama: tabel itu memuat 420 (di air), dan project menyimpan 4,2 × 10⁻⁴ g/m³.
+- Diganti lewat migrasi 0013, dari pemeriksaan ulang terhadap literatur:
+
+  | Bahan | Data | Lama | Baru | Sumber |
+  |---|---|---|---|---|
+  | CIS-6-NONEAL | Ambang (g/m³) | 2 × 10⁻¹¹ | 1,4 × 10⁻⁷ | van Gemert 2011, hlm. 139 |
+  | Dodecanal | Ambang (g/m³) | 5 × 10⁻⁴ | 3,3 × 10⁻⁵ | van Gemert 2011, hlm. 59 |
+  | Oenanthic Ether | Ambang (g/m³) | 2 × 10⁻³ | 2,4 × 10⁻⁴ | van Gemert 2011, hlm. 70 |
+  | a- ionone | Ambang (g/m³) | 3 × 10⁻⁵ | 1,6 × 10⁻⁶ | van Gemert 2011, hlm. 175 |
+  | Linalool | Psat (Pa) | 31 | 21,3 | Almeida dkk. 2021, Tabel 1 |
+  | Citronellol | Psat (Pa) | 8,6 | 5,88 | Almeida dkk. 2021, Tabel 1 |
+  | Geraniol | Psat (Pa) | 2,67 | 4,0 | Almeida dkk. 2021, Tabel 1 |
+  | Eugenol | Psat (Pa) | 1,3 | 3,01 | Almeida dkk. 2021, Tabel 1 |
+  | Coumarin | Psat (Pa) | 1,33 | 0,13 | PubChem CID 323 |
+  | Alpha Hexyl Cinnamaldehyde | Psat (Pa) | 3,85 | 0,0712 | RIFM 2026 (perkiraan EPI Suite) |
+
+  van Gemert: *Odour Thresholds*, edisi 2, 2011. Almeida dkk.: *Int. J. Cosmet. Sci.* 2021, 43, 225–234. RIFM: *Food Chem. Toxicol.* 2026, 210, 115920. Coumarin dan Alpha Hexyl Cinnamaldehyde ikut berpindah dari top ke heart, kecuali jika perannya diisi manual.
+- **Ambang Linalool belum diputuskan.** Project memakai 3,72 × 10⁻⁴ g/m³, sedangkan Teixeira dkk. 2011 memakai 1,26 × 10⁻⁵. Linalool adalah acuan RI, jadi menggantinya mengubah RI semua bahan.
+- **Dua ambang bau adalah ambang di air, bukan di udara:** Caryophyllene Oxide (410 µg/L) dan Heptyl Acetate (0,42 mg/kg). Nilainya belum diganti: untuk Caryophyllene Oxide ambang di udara tidak ditemukan, dan untuk Heptyl Acetate hanya ada angka lama 1,9–6,3 mg/m³ yang tampak terlalu tinggi. Hasil solver untuk keduanya jangan dijadikan acuan takaran; kalkulator dan mode konsultan menampilkan peringatan. Peringatan hilang setelah catatan sumber ambang bau diganti di halaman edit bahan (teks penandanya `NOT an air threshold`).
 - **Hati-hati memakai kolom udara di tabel Yang dkk.** Judulnya ng/L, tetapi sebagian isinya memakai satuan lain. Contohnya Acrolein 0,21, yang di dokumen AIHA tercatat sebagai 0,21 ppm (Leonardos 1969). Karena itu nilai Dodecanal di sana (0,0151) tidak dipakai.
-- Ambang bau bahan lain yang `sources`-nya berisi "legacy dataset" belum punya rujukan.
+- **Enam ambang bau tidak punya rujukan sama sekali:** Iso E Super, Frukton, b-caryophyllenol, Bacdanol, Cedryl Acetate, dan Alpha Hexyl Cinnamaldehyde. Kalkulator dan mode konsultan menampilkan peringatan "belum terverifikasi" saat dipakai. Penandanya adalah awal teks sumber `ASKREATIF legacy dataset (source not recorded`, dan peringatan hilang setelah sumbernya diganti.
+- γ UNIFAC di dalam etanol 2 sampai 4 kali terlalu rendah untuk limonene, linalool, dan geraniol dibanding data Teixeira dkk. 2011. Ini keterbatasan metodenya, bukan kesalahan kode: galat yang dilaporkan penulisnya sama.
+- Amandemen IFRA ke-52 diperkirakan terbit Januari 2027. Batas kadar perlu diperiksa lagi saat itu.
 
 ## Perapian
 

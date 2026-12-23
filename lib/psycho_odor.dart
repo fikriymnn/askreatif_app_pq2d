@@ -46,7 +46,7 @@ List<double> intensityVector({
     for (int i = 0; i < compounds.length; i++)
       stevensIntensity(
         concentration: headspaceConc[i],
-        threshold: compounds[i].thr,
+        threshold: compounds[i].thr * 1000, // g/m³ → mg/m³
         k: k,
         n: n,
       )

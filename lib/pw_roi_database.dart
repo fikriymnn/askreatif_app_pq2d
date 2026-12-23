@@ -26,6 +26,7 @@
 
 import 'package:askreatif_app/abc_profiles.dart';
 import 'package:askreatif_app/compound.dart';
+import 'package:askreatif_app/evaporation.dart' show filmPaHours;
 
 class PwRoiEntry {
   final String name;
@@ -56,10 +57,8 @@ class PwRoiEntry {
 }
 
 /// Linalool, used when the catalogue has no Linalool (values as in compound.dart).
-const double _linaloolPsat = 31, _linaloolMw = 154.25, _linaloolThr = 3.72e-4;
+const double _linaloolPsat = 21.3, _linaloolMw = 154.25, _linaloolThr = 3.72e-4;
 
-/// Evaporation constant shared with the backend dry-down: 600 s · 7870 Pa.
-const double _filmPaHours = 600 * 7870 / 3600;
 const double maxModelOdourLifeHours = 2000;
 
 /// Psat · M / Thr (the R·T factor cancels in every ratio).
@@ -78,7 +77,7 @@ double _linaloolStrength() {
 
 /// Model odour life of a pure film, hours.
 double modelOdourLifeHours(double psatPa) =>
-    psatPa <= 0 ? maxModelOdourLifeHours : (_filmPaHours / psatPa).clamp(0.05, maxModelOdourLifeHours).toDouble();
+    psatPa <= 0 ? maxModelOdourLifeHours : (filmPaHours / psatPa).clamp(0.05, maxModelOdourLifeHours).toDouble();
 
 // ── Lookup helpers ─────────────────────────────────────────
 

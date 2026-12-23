@@ -2,7 +2,7 @@
 
 [← Daftar modul](README.md)
 
-Hasil pada 23 Desember 2026: 238 tes Flutter dan 91 tes backend lulus, dan `flutter analyze` tidak menemukan masalah. Tes backend dijalankan dengan SQLite.
+Hasil pada 23 Desember 2026: 246 tes Flutter dan 95 tes backend lulus, dan `flutter analyze` tidak menemukan masalah. Tes backend dijalankan dengan SQLite.
 
 ## Aplikasi
 
@@ -19,7 +19,8 @@ flutter analyze
 | `unifac_test.dart` | γ terhadap data eksperimen, misalnya benzena dalam air |
 | `ptd_reference_test.dart` | Tabel 8 dari Mata dkk. (2006) |
 | `journal_reference_test.dart` | Formula F2A3 dari [jurnal](11-perbandingan-jurnal.md) |
-| `seed_parity_test.dart` | Ambang bau bawaan aplikasi sama dengan data awal backend |
+| `seed_parity_test.dart` | Ambang bau dan Psat bawaan aplikasi sama dengan data awal backend |
+| `evaporation_test.dart` | Penguapan sama dengan backend, skor accord 0–1, satuan iklim |
 | `ov_solver_test.dart` | Batas, total fraksi, dan keseimbangan solver |
 | `solver_parity_test.dart` | Hasil Dart sama dengan backend |
 | `formula_advice_test.dart` | Diagnosis dan saran pengganti |
@@ -29,7 +30,7 @@ flutter analyze
 | `compound_sync_test.dart` | Sinkronisasi, salinan offline, data bawaan |
 | `pw_roi_model_test.dart` | RI dan umur bau |
 | `note_role_test.dart` | Batas Psat top/heart/base sama di semua panel dan di backend |
-| `threshold_note_test.dart` | Peringatan ambang di air: kalkulator, sinkronisasi, dan kecocokan dengan backend |
+| `threshold_note_test.dart` | Peringatan ambang di air dan tanpa rujukan: kalkulator, sinkronisasi, dan kecocokan dengan backend |
 | `ifra_safety_test.dart` | Batas, larangan, alergen, dan cakupan katalog |
 | `solver_page_layout_test.dart` | Kalkulator di lebar 360, 390, 768, 900, dan 1440 px: tidak ada yang meluap, tab di HP, grafik tidak kosong |
 | `solver_page_safety_test.dart` | Panel keamanan di kalkulator |
@@ -55,6 +56,7 @@ Tes memakai SQLite sementara. Untuk PostgreSQL, isi `TEST_DATABASE_URL` dengan d
 | `test_engine.py` | UNIFAC, titik rujukan Mata dkk., massa molar |
 | `test_journal_reference.py` | OV, massa, dan γ F2A3 dari [jurnal](11-perbandingan-jurnal.md) |
 | `test_solver_v2.py` | Bobot peran, batas, dry-down, validasi |
+| `test_drydown_reference.py` | Dry-down terhadap data kulit Vuilleumier dkk. (1995) |
 | `test_headspace.py` | Profil ABC, edit bahan, bobot per bahan, peringatan ambang di air |
 | `test_recommend.py` | Rekomendasi bahan |
 | `test_regulatory.py` | Bahan terlarang tidak disarankan |

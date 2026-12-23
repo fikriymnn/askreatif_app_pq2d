@@ -34,7 +34,7 @@ class _EvolutionChartWidgetState extends State<EvolutionChartWidget> {
     return Sheet(
       title: 'Perubahan aroma',
       note: 'Kekuatan bau tiap bahan selama parfum mengering, pada skala log. '
-          'Angkanya untuk membandingkan bahan dan waktu, bukan OV pada tabel hasil.',
+          'Perkiraan model; waktunya bergantung pada kulit dan udara.',
       trailing: Text(
         'Jam ke-${_sliderT.toStringAsFixed(1).replaceAll('.', ',')}',
         style: const TextStyle(color: AppTheme.textPrimary, fontSize: 15, fontWeight: FontWeight.w600),
@@ -74,7 +74,6 @@ class _EvolutionChartWidgetState extends State<EvolutionChartWidget> {
         moleFractions: [],
         headspaceConc: [],
         odorValues: [],
-        noteLabels: [],
       );
     }
     EvaporationPoint best = widget.trajectory.first;

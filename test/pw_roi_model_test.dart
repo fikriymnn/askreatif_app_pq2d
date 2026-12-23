@@ -13,13 +13,13 @@ void main() {
     final lin = intrinsicStrength(_c('Linalool'));
     final lim = intrinsicStrength(_c('Limonene'));
     expect(relativeImpactOf('Limonene'), closeTo(100 * lin / lim, 1e-9));
-    expect(relativeImpactOf('Limonene'), closeTo(112.8, 0.1));
+    expect(relativeImpactOf('Limonene'), closeTo(77.5, 0.1));
     // A stronger material needs less: lower RI.
     expect(relativeImpactOf('Galaxolide'), lessThan(relativeImpactOf('Limonene')));
   });
 
   test('odour life follows the dry-down evaporation constant', () {
-    expect(odourLifeOf('Linalool'), closeTo(600 * 7870 / 3600 / 31, 1e-9)); // ≈ 42 h
+    expect(odourLifeOf('Linalool'), closeTo(600 * 7870 / 3600 / 21.3, 1e-9)); // ≈ 62 h
     expect(odourLifeOf('Limonene'), lessThan(odourLifeOf('Linalool')));
     expect(odourLifeOf('Vanillin'), maxModelOdourLifeHours); // capped
   });

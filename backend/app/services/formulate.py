@@ -17,11 +17,13 @@ from ..engine.solver import gram_composition, solve_ov_balance, weighted_balance
 from ..models import Material
 from ..schemas import ComponentResult, DryDownStep, SolveRequest, SolveResponse
 
-ENGINE_VERSION = "2.1.0"
+ENGINE_VERSION = "2.2.0"
 CONCENTRATION_ITERATIONS = 8
 # In a material's threshold citation: the value was measured in water, not air.
 # Same text as lib/threshold_note.dart.
 WATER_THRESHOLD_MARK = "NOT an air threshold"
+# Start of a citation with no reference behind it.
+UNVERIFIED_THRESHOLD_MARK = "ASKREATIF legacy dataset (source not recorded"
 
 
 def _component(m: Material) -> Component:
@@ -88,6 +90,12 @@ def compute(fragrances: list[Material], solvents: list[Material], req: SolveRequ
     if in_water:
         warnings.append("Ambang bau " + ", ".join(in_water) + " adalah ambang di air, bukan di udara. "
                         "Takaran dan OV hasil hitungan ini belum bisa dijadikan acuan.")
+
+    unverified = [m.name for m in fragrances
+                  if ((m.sources or {}).get("odor_threshold_g_m3") or "").startswith(UNVERIFIED_THRESHOLD_MARK)]
+    if unverified:
+        warnings.append("Ambang bau " + ", ".join(unverified) + " belum terverifikasi karena sumbernya tidak "
+                        "ditemukan. Periksa takarannya dengan uji cium.")
 
     def solve(s: float):
         return solve_ov_balance(frag_c, solv_c, ratios, s, weights=weights)

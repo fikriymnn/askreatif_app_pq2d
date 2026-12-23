@@ -19,19 +19,33 @@ void main() {
       for (final m in seed)
         if (isWaterThresholdNote((m['sources'] as Map)['odor_threshold_g_m3'] as String?)) m['name'] as String,
     };
-    expect(flagged, {'Caryophyllene Oxide', 'Oenanthic Ether', 'a- ionone'});
+    expect(flagged, {'Caryophyllene Oxide', 'Heptyl Acetate'});
     expect({for (final c in builtinCompounds) if (c.thrInWater) c.name}, flagged);
+  });
+
+  test('built-in "unverified" flags equal the notes in the backend seed', () {
+    final seed = jsonDecode(File('backend/app/seed/materials.json').readAsStringSync()) as List;
+    final flagged = {
+      for (final m in seed)
+        if (m['is_solvent'] != true && isUnverifiedThresholdNote((m['sources'] as Map)['odor_threshold_g_m3'] as String?))
+          m['name'] as String,
+    };
+    expect(flagged, contains('Alpha Hexyl Cinnamaldehyde'));
+    expect({for (final c in builtinCompounds) if (c.thrUnverified) c.name}, flagged);
+    expect(thresholdWarning([_builtin('Geraniol')]), isNull);
+    expect(thresholdWarning([_builtin('Bacdanol')]), contains('belum terverifikasi'));
   });
 
   test('the backend looks for the same text', () {
     final src = File('backend/app/services/formulate.py').readAsStringSync();
     expect(src, contains('WATER_THRESHOLD_MARK = "$waterThresholdMark"'));
+    expect(src, contains('UNVERIFIED_THRESHOLD_MARK = "$unverifiedThresholdMark"'));
   });
 
   test('warning names only the affected materials', () {
     expect(waterThresholdWarning([_builtin('Limonene')]), isNull);
-    final w = waterThresholdWarning([_builtin('Limonene'), _builtin('a- ionone')])!;
-    expect(w, contains('a- ionone'));
+    final w = waterThresholdWarning([_builtin('Limonene'), _builtin('Heptyl Acetate')])!;
+    expect(w, contains('Heptyl Acetate'));
     expect(w, isNot(contains('Limonene')));
   });
 
@@ -39,10 +53,10 @@ void main() {
     CatalogEntry entry(String source) => entriesFromIngredients([
           Ingredient.fromJson({
             'id': 1,
-            'name': 'a- ionone',
+            'name': 'Heptyl Acetate',
             'mw': 192.3,
             'psat_pa': 1.8,
-            'odor_threshold_g_m3': 3e-5,
+            'odor_threshold_g_m3': 4.2e-4,
             'unifac_groups': {'CH3': 3},
             'is_solvent': false,
             'in_stock': true,
@@ -66,7 +80,7 @@ void main() {
     expect(CatalogEntry.fromJson({...old, 'odor_threshold_g_m3': 3e-6}).compound.thrInWater, isFalse);
   });
 
-  for (final (name, shown) in [('a- ionone', true), ('Geraniol', false)]) {
+  for (final (name, shown) in [('Heptyl Acetate', true), ('Bacdanol', true), ('Geraniol', false)]) {
     testWidgets('calculator with $name: warning ${shown ? 'shown' : 'absent'}', (tester) async {
       SharedPreferences.setMockInitialValues({});
       tester.view.physicalSize = const Size(1600, 1600);

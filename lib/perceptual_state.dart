@@ -170,11 +170,7 @@ UnifiedPerceptualState computeUnifiedPerceptualState({
   final int n = compounds.length;
 
   // 1. Physics: mole fractions at time t
-  final List<double> xt = moleFractionsAtTime(
-    compounds: compounds,
-    x0: x0,
-    t: t,
-  );
+  final List<double> xt = dryDown(compounds: compounds, x0: x0, times: [t]).single;
 
   // 2. Activity coefficients
   final List<double> gammas = gammaFn(xt);

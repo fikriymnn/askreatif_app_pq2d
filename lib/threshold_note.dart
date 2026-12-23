@@ -1,4 +1,5 @@
-/// Warning for materials whose stored odour threshold was measured in water.
+/// Warnings for materials whose stored odour threshold cannot be trusted: it
+/// was measured in water, or no reference was found for it.
 ///
 /// The odour-value equation needs a threshold in air, so the amounts computed
 /// for these materials cannot be trusted. The backend gives the same warning
@@ -21,6 +22,24 @@ String? waterThresholdWarning(Iterable<Compound> used) {
   if (names.isEmpty) return null;
   return 'Ambang bau ${names.join(', ')} adalah ambang di air, bukan di udara. '
       'Takaran dan OV hasil hitungan ini belum bisa dijadikan acuan.';
+}
+
+/// Start of a threshold citation that has no reference behind it.
+const String unverifiedThresholdMark = 'ASKREATIF legacy dataset (source not recorded';
+
+bool isUnverifiedThresholdNote(String? source) => source?.startsWith(unverifiedThresholdMark) ?? false;
+
+String? unverifiedThresholdWarning(Iterable<Compound> used) {
+  final names = [for (final c in used) if (c.thrUnverified) c.name];
+  if (names.isEmpty) return null;
+  return 'Ambang bau ${names.join(', ')} belum terverifikasi karena sumbernya tidak ditemukan. '
+      'Periksa takarannya dengan uji cium.';
+}
+
+/// Both warnings together, or null when neither applies.
+String? thresholdWarning(List<Compound> used) {
+  final parts = [waterThresholdWarning(used), unverifiedThresholdWarning(used)].nonNulls;
+  return parts.isEmpty ? null : parts.join('\n');
 }
 
 class ThresholdNotice extends StatelessWidget {

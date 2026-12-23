@@ -2,7 +2,7 @@
 
 [← Daftar modul](README.md) · Kode: [engine/](../backend/app/engine), [services/](../backend/app/services)
 
-`engine/` berisi rumus murni tanpa database. `services/` menghubungkan rumus dengan data dan bentuk respons API. Versi engine saat ini **2.1.0** (`ENGINE_VERSION` di `formulate.py`) dan tersimpan di setiap formula.
+`engine/` berisi rumus murni tanpa database. `services/` menghubungkan rumus dengan data dan bentuk respons API. Versi engine saat ini **2.2.0** (`ENGINE_VERSION` di `formulate.py`) dan tersimpan di setiap formula.
 
 ## Engine
 
@@ -36,9 +36,12 @@ Algoritmanya sama dengan [solver Dart](04-mesin-dart.md#solver--ov_solverdart). 
 
 Kode: [drydown.py](../backend/app/engine/drydown.py)
 
-    dn/dt = −k · γ · x · Psat
+    dn/dt = −k · γ · x · Psat − a · n
+    a = 1,32 · (M/100)^−2,7 per jam, untuk M ≥ 100
 
-γ dihitung ulang selama komposisi berubah. Hasil dilaporkan pada 0, 15 menit, 1, 4, dan 8 jam. Konstanta k dikalibrasi supaya lapisan etanol murni (7870 Pa) habis dalam sekitar 10 menit. Yang bisa diandalkan adalah **urutan** bahan memudar, bukan waktu pastinya.
+γ dihitung ulang selama komposisi berubah. Hasil dilaporkan pada 0, 15 menit, 1, 4, dan 8 jam. Konstanta k dikalibrasi supaya lapisan etanol murni (7870 Pa) habis dalam sekitar 10 menit. Suku a adalah penyerapan ke kulit (Kasting & Saiyasombati, *Int. J. Cosmet. Sci.* 2001, 23, 49). Pelarut ringan tidak memakainya karena di luar data penulisnya.
+
+Dibandingkan dengan pelepasan aroma dari kulit yang diukur Vuilleumier dkk. (*Int. J. Cosmet. Sci.* 1995, 17, 61), selisihnya sekitar 14 poin persen (RMS) tanpa menyetel ulang k. Pembandingnya ada di `test_drydown_reference.py`. Yang paling bisa diandalkan tetap **urutan** bahan memudar, bukan waktu pastinya.
 
 ### [headspace.py](../backend/app/engine/headspace.py)
 
@@ -68,7 +71,7 @@ Kode: [brief.py](../backend/app/engine/brief.py)
 4. Susun peringatan dalam bahasa Indonesia.
 5. Hitung profil ABC dan dry-down.
 
-Peringatan muncul untuk: ambang bau yang ternyata [ambang di air](10-catatan-teknis.md#data-yang-belum-lengkap), densitas kosong, OV < 1, bahan di atas 45 % massa konsentrat, bahan padat, pelarut yang paling dominan, dan solver yang belum mencapai target.
+Peringatan muncul untuk: ambang bau yang ternyata [ambang di air](10-catatan-teknis.md#data-yang-belum-lengkap) atau tidak punya rujukan, densitas kosong, OV < 1, bahan di atas 45 % massa konsentrat, bahan padat, pelarut yang paling dominan, dan solver yang belum mencapai target.
 
 ### Rekomendasi bahan
 

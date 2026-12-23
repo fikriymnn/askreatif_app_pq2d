@@ -48,11 +48,13 @@ def test_equal_weights_match_original_solver():
 
 
 def test_role_weights_set_the_ov_ratio():
+    # 0.7: at 0.5 limonene would need more than the 50 % ceiling of the
+    # concentrate to reach twice geraniol's OV.
     fr = [comp(n) for n in ("Limonene", "Geraniol", "Iso E Super")]
     sol = [comp("Ethanol")]
-    res = solve_ov_balance(fr, sol, [1.0], 0.5, weights=[2, 1, 1])
+    res = solve_ov_balance(fr, sol, [1.0], 0.7, weights=[2, 1, 1])
     assert res.converged
-    _, ov = mixture_odor_values([*fr, *sol], [*res.fractions, 0.5])
+    _, ov = mixture_odor_values([*fr, *sol], [*res.fractions, 0.7])
     assert ov[0] / ov[1] == pytest.approx(2, rel=0.11)  # converged = each within ±0.05 ln of the mean
     assert ov[1] / ov[2] == pytest.approx(1, rel=0.11)  # converged = each within ±0.05 ln of the mean
 
@@ -120,7 +122,7 @@ def test_solve_by_concentration_and_volume(client):
     assert any("Vanillin" in w for w in d["warnings"])
     assert [s["label"] for s in d["dry_down"]] == ["0 min", "15 min", "1 jam", "4 jam", "8 jam"]
     assert d["dry_down"][1]["odor_values"]["Ethanol"] < d["dry_down"][0]["odor_values"]["Ethanol"]
-    assert d["engine_version"] == "2.1.0"
+    assert d["engine_version"] == "2.2.0"
 
 
 def test_role_override_and_custom_weights(client):

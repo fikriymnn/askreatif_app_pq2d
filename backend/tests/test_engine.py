@@ -1,3 +1,4 @@
+import dataclasses
 import json
 from pathlib import Path
 
@@ -53,7 +54,9 @@ def test_unknown_group_is_rejected():
 
 def test_ideal_ptp_reproduces_mata_2006_table_8():
     """Ideal solution, 30 % ethanol: OV ≈ 1258 for all three fragrances, ethanol 731.7."""
-    comps = [comp("Limonene"), comp("Geraniol"), comp("Vanillin"), comp("Ethanol")]
+    # The paper's own Psat; the seed now holds a newer measured value (4.0 Pa).
+    geraniol = dataclasses.replace(comp("Geraniol"), psat=2.67)
+    comps = [comp("Limonene"), geraniol, comp("Vanillin"), comp("Ethanol")]
     ov = odor_values(comps, [0.273, 0.188, 0.239, 0.300], [1, 1, 1, 1])
     assert ov[:3] == pytest.approx([1258] * 3, rel=0.02)
     assert ov[3] == pytest.approx(731.7, rel=0.02)

@@ -35,7 +35,7 @@ def test_legacy_create_all_database_is_stamped(tmp_path, monkeypatch):
     migrate.run_migrations()  # stamps 0001, then applies later migrations only
     with engine.connect() as conn:
         assert "alembic_version" in inspect(conn).get_table_names()
-        assert conn.exec_driver_sql("select version_num from alembic_version").scalar() == "0012"
+        assert conn.exec_driver_sql("select version_num from alembic_version").scalar() == "0013"
         assert "physical_state" in {c["name"] for c in inspect(conn).get_columns("materials")}
 
 
@@ -102,3 +102,42 @@ def test_threshold_fix_migration_matches_seed_and_keeps_edits(tmp_path, monkeypa
         assert thr == seed[name]["odor_threshold_g_m3"]
         assert sources["odor_threshold_g_m3"] == seed[name]["sources"]["odor_threshold_g_m3"]
     assert back == {**legacy, "Coumarin": 1e-6}
+
+
+def test_reference_check_migration_matches_seed_and_keeps_edits(tmp_path, monkeypatch):
+    import importlib.util
+
+    path = Path(__file__).parents[1] / "migrations" / "versions" / "0013_reference_check.py"
+    spec = importlib.util.spec_from_file_location("m0013", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    seed = {m["name"]: m for m in json.loads(SEED.read_text(encoding="utf-8"))}
+
+    engine = _point_at(monkeypatch, f"sqlite:///{tmp_path/'ref.db'}")
+    migrate.run_migrations()
+    cfg = migrate.alembic_config()
+    query = "select name, psat_pa, odor_threshold_g_m3, sources from materials"
+    with engine.begin() as conn:
+        cfg.attributes["connection"] = conn
+        command.downgrade(cfg, "0012")
+        before = {}
+        for name, col, old, _new, old_src, _src in mod.FIXES:
+            src = "Uji panel sendiri" if name == "Eugenol" else old_src  # edited by a consultant
+            row = {"psat_pa": 7.0, "odor_threshold_g_m3": 7.0, col: old}
+            before[name] = (row["psat_pa"], row["odor_threshold_g_m3"], {col: src})
+            conn.exec_driver_sql(
+                "INSERT INTO materials (name, mw, psat_pa, odor_threshold_g_m3, unifac_groups, "
+                "is_solvent, in_stock, verified, sources) VALUES (?, 1, ?, ?, '{}', 0, 1, 0, ?)",
+                (name, row["psat_pa"], row["odor_threshold_g_m3"], json.dumps({col: src})),
+            )
+        command.upgrade(cfg, "head")
+        new = {n: ({"psat_pa": p, "odor_threshold_g_m3": t}, json.loads(s)) for n, p, t, s in conn.exec_driver_sql(query)}
+        command.downgrade(cfg, "0012")
+        back = {n: (p, t, json.loads(s)) for n, p, t, s in conn.exec_driver_sql(query)}
+    for name, col, old, *_ in mod.FIXES:
+        values, sources = new[name]
+        if name == "Eugenol":
+            assert values[col] == old and sources[col] == "Uji panel sendiri"
+        else:
+            assert values[col] == seed[name][col] and sources[col] == seed[name]["sources"][col]
+    assert back == before

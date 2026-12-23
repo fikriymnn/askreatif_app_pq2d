@@ -92,4 +92,14 @@ void main() {
     final backend = RegExp(r'"(\d+-\d+-\d)": "([^"]+)"').allMatches(py).map((m) => (m[1], m[2])).toSet();
     expect(backend, {for (final r in safetyRules) if (r.euProhibited) (r.cas, r.name)});
   });
+
+  test('hexyl cinnamaldehyde above the RIFM 2026 limit but within IFRA is a warning', () {
+    List<AlertSeverity> at(double pct) => [
+          for (final a in checkFormulaSafety([SafetyInput(name: 'Alpha Hexyl Cinnamaldehyde', cas: '101-86-0', pct: pct)]))
+            if (a.severity != AlertSeverity.info) a.severity,
+        ];
+    expect(at(8.8), isEmpty);
+    expect(at(9.5), [AlertSeverity.warning]);
+    expect(at(10), [AlertSeverity.critical]);
+  });
 }

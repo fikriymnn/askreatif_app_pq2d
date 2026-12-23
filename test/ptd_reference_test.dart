@@ -9,9 +9,11 @@ Compound _db(String name) => compounds.firstWhere((c) => c.name == name);
 /// limonene / geraniol / vanillin has OV ≈ 1258 for all three, ethanol 731.7.
 void main() {
   test('ideal PTP of limonene–geraniol–vanillin–ethanol (Table 8)', () {
+    final g = _db('Geraniol');
     final comps = [
       _db('Limonene'),
-      _db('Geraniol'),
+      // The paper's own Psat; the catalogue holds a newer measured value.
+      Compound(name: g.name, mw: g.mw, psat: 2.67, thr: g.thr, groups: g.groups),
       _db('Vanillin'),
       _db('Ethanol'),
     ];

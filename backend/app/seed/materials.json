@@ -3,7 +3,7 @@
     "name": "Geraniol",
     "cas": "106-24-1",
     "mw": 154.25,
-    "psat_pa": 2.67,
+    "psat_pa": 4.0,
     "odor_threshold_g_m3": 2.48e-05,
     "density_g_ml": 0.873,
     "physical_state": "liquid",
@@ -17,7 +17,7 @@
     "verified": true,
     "sources": {
       "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
-      "psat_pa": "Mata, Gomes & Rodrigues, AIChE J 52 (2006) 2938, Table 5",
+      "psat_pa": "Almeida et al., Int. J. Cosmet. Sci. 2021, 43, 225–234 (doi:10.1111/ics.12686), Table 1. Corrected 2026-12-23 from 2.67 (Mata, Gomes & Rodrigues, AIChE J 52 (2006) 2938, Table 5).",
       "odor_threshold_g_m3": "Mata, Gomes & Rodrigues, AIChE J 52 (2006) 2938, Table 5",
       "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3RL00204 Geraniol\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
@@ -207,7 +207,7 @@
     "cas": "2277-19-2",
     "mw": 140.23,
     "psat_pa": 60.0,
-    "odor_threshold_g_m3": 2e-11,
+    "odor_threshold_g_m3": 1.4e-07,
     "density_g_ml": 0.845,
     "physical_state": "liquid",
     "unifac_groups": {
@@ -221,7 +221,7 @@
     "sources": {
       "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
       "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
-      "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
+      "odor_threshold_g_m3": "0.00014 mg/m³ in air (detection) — Von Ranson & Belitz 1992, in van Gemert, Odour Thresholds (2nd ed., 2011), p. 139. Corrected 2026-12-23 from legacy 2e-11 (source not recorded).",
       "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
       "abc_family": "Not listed by PerfumersWorld (Catalogue 2017–18). ASKREATIF suggestion from odour description — confirm: melon, cucumber, fresh, green — F (melon) or G (green) (thegoodscentscompany.com/data/rw1031551.html)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.thegoodscentscompany.com/data/rw1031551.html",
@@ -369,7 +369,7 @@
     "name": "Eugenol",
     "cas": "97-53-0",
     "mw": 164.2,
-    "psat_pa": 1.3,
+    "psat_pa": 3.01,
     "odor_threshold_g_m3": 8.06e-05,
     "density_g_ml": 1.064,
     "physical_state": "liquid",
@@ -385,7 +385,7 @@
     "verified": true,
     "sources": {
       "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
-      "psat_pa": "Mata, Gomes & Rodrigues, Ind. Eng. Chem. Res. 44 (2005) 4435, Table 1",
+      "psat_pa": "Almeida et al., Int. J. Cosmet. Sci. 2021, 43, 225–234 (doi:10.1111/ics.12686), Table 1. Corrected 2026-12-23 from 1.3 (Mata, Gomes & Rodrigues, Ind. Eng. Chem. Res. 44 (2005) 4435, Table 1).",
       "odor_threshold_g_m3": "Mata, Gomes & Rodrigues, Ind. Eng. Chem. Res. 44 (2005) 4435, Table 1",
       "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3SP00184 Eugenol\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
@@ -405,7 +405,7 @@
     "cas": "106-30-9",
     "mw": 158.24,
     "psat_pa": 90.66,
-    "odor_threshold_g_m3": 0.002,
+    "odor_threshold_g_m3": 0.00024,
     "density_g_ml": 0.867,
     "physical_state": "liquid",
     "unifac_groups": {
@@ -418,7 +418,7 @@
     "sources": {
       "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
       "psat_pa": "0.68 mmHg at 25 °C × 133.322 = 90.66 Pa — Experimental value 0.680 mmHg (90.7 Pa) at 25 °C from the EPI Suite database as listed by The Good Scents Company, https://thegoodscentscompany.com/episys/ep1009172.html. Corrected 2026-12-11 from legacy 0.0427 (legacy value ~2000× too low; replaced by the experimental figure).",
-      "odor_threshold_g_m3": "ASKREATIF legacy dataset — NOT an air threshold: equals the odour threshold in WATER, 2 µg/L, ethyl heptanoate (Yang et al., Compr. Rev. Food Sci. Food Saf. 2026, e70533, Table 1). Needs a value measured in air.",
+      "odor_threshold_g_m3": "0.24 mg/m³ in air (detection), ethyl heptanoate — Cometto-Muñiz et al. 2005, in van Gemert, Odour Thresholds (2nd ed., 2011), p. 70 (others there: 0.039–0.65). Corrected 2026-12-23 from 0.002, which was the threshold in water.",
       "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
       "abc_family": "Not listed by PerfumersWorld (Catalogue 2017–18). ASKREATIF suggestion from odour description — confirm: fruity: grape, pineapple, cognac (en.wikipedia.org/wiki/Ethyl_heptanoate)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/ethyl-heptanoate-003384",
@@ -452,7 +452,7 @@
     "sources": {
       "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
       "psat_pa": "1.22 mmHg at 25 °C × 133.322 = 162.65 Pa — https://www.parchem.com/chemical-supplier-distributor/-z-3-hexen-1-yl-acetate-003421. Corrected 2026-12-11 from legacy 2.14 (legacy value in the mmHg range).",
-      "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
+      "odor_threshold_g_m3": "0.015 mg/m³, inside the range 0.009–0.036 mg/m³ in air — Guth & Grosch 1991, in van Gemert, Odour Thresholds (2nd ed., 2011), p. 85. Legacy value kept.",
       "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"4GF00226 cis-3 Hexenyl Acetate\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/-z-3-hexen-1-yl-acetate-003421",
@@ -471,7 +471,7 @@
     "cas": "112-54-9",
     "mw": 184.32,
     "psat_pa": 1.99,
-    "odor_threshold_g_m3": 0.0005,
+    "odor_threshold_g_m3": 3.3e-05,
     "density_g_ml": 0.828,
     "physical_state": "liquid",
     "unifac_groups": {
@@ -484,7 +484,7 @@
     "sources": {
       "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
       "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
-      "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
+      "odor_threshold_g_m3": "0.033 mg/m³ in air (detection) — Von Ranson & Belitz 1992, in van Gemert, Odour Thresholds (2nd ed., 2011), p. 59. Corrected 2026-12-23 from legacy 0.0005 (source not recorded).",
       "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"4AA00021 Aldehyde C-12 Lauric\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/dodecanal-009948",
@@ -538,7 +538,7 @@
     "cas": "127-41-3",
     "mw": 192.3,
     "psat_pa": 1.8,
-    "odor_threshold_g_m3": 3e-05,
+    "odor_threshold_g_m3": 1.6e-06,
     "density_g_ml": 0.928,
     "physical_state": "liquid",
     "unifac_groups": {
@@ -555,7 +555,7 @@
     "sources": {
       "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
       "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
-      "odor_threshold_g_m3": "ASKREATIF legacy dataset — NOT an air threshold: equals the odour threshold in WATER, 0.03 nL/L, α-ionone (Yang et al., Compr. Rev. Food Sci. Food Saf. 2026, e70533, Table 1). Needs a value measured in air.",
+      "odor_threshold_g_m3": "0.0016 mg/m³ in air — Etzweiler et al. 1980, in van Gemert, Odour Thresholds (2nd ed., 2011), p. 175 (others there: 0.00001–0.04). Corrected 2026-12-23 from 3e-05, which was the threshold in water.",
       "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3IF00237 alpha-Ionone\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/alpha-ionone-003434",
@@ -812,7 +812,7 @@
     "name": "Citronellol",
     "cas": "106-22-9",
     "mw": 156.27,
-    "psat_pa": 8.6,
+    "psat_pa": 5.88,
     "odor_threshold_g_m3": 1e-05,
     "density_g_ml": 0.852,
     "physical_state": "liquid",
@@ -827,7 +827,7 @@
     "verified": false,
     "sources": {
       "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
-      "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
+      "psat_pa": "Almeida et al., Int. J. Cosmet. Sci. 2021, 43, 225–234 (doi:10.1111/ics.12686), Table 1. Corrected 2026-12-23 from legacy 8.6 (source not recorded).",
       "odor_threshold_g_m3": "10 ng/L air = 1e-5 g/m³ — β-citronellol, Food Chem. 2017 (doi:10.1016/j.foodchem.2017.04.053), abstract. Corrected 2026-12-23 from legacy 0.018 (source not recorded).",
       "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3RM00116 Citronellol\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
@@ -940,7 +940,7 @@
     "name": "Coumarin",
     "cas": "91-64-5",
     "mw": 146.14,
-    "psat_pa": 1.33,
+    "psat_pa": 0.13,
     "odor_threshold_g_m3": 3.13e-06,
     "physical_state": "solid",
     "unifac_groups": {
@@ -953,7 +953,7 @@
     "verified": false,
     "sources": {
       "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
-      "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
+      "psat_pa": "9.8e-4 mmHg at 25 °C (extrapolated) × 133.322 = 0.13 Pa — PubChem, coumarin (CID 323). Corrected 2026-12-23 from legacy 1.33 (source not recorded).",
       "odor_threshold_g_m3": "log10 threshold in air = -2.504 (mg/m³), i.e. 0.00313 mg/m³ — Teixeira, PhD thesis, University of Porto (2011), Table S1 (data: van Gemert 2003 compilation), https://repositorio-aberto.up.pt/bitstream/10216/175680/2/786644.pdf. Corrected 2026-12-23 from legacy 0.034 (source not recorded).",
       "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"1VD00129 Coumarin (powder)\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
@@ -1085,7 +1085,7 @@
     "sources": {
       "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
       "psat_pa": "0.51 mmHg at 25 °C × 133.322 = 67.99 Pa — https://www.parchem.com/chemical-supplier-distributor/heptyl-acetate-003419. Corrected 2026-12-11 from legacy 0.1599 (legacy value in the mmHg range).",
-      "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
+      "odor_threshold_g_m3": "ASKREATIF legacy dataset — NOT an air threshold: equals the odour threshold in WATER, 0.42 mg/kg (Takeoka et al. 1996, in van Gemert 2011). Air values there, 1.9–6.3 mg/m³, are old and probably too high. Needs a value measured in air.",
       "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
       "abc_family": "Not listed by PerfumersWorld (Catalogue 2017–18). ASKREATIF suggestion from odour description — confirm: woody, fruity, rum-like, pear (en.wikipedia.org/wiki/Heptyl_acetate)",
       "cas": "CAS Registry Number as listed by the same supplier/reference: https://www.parchem.com/chemical-supplier-distributor/heptyl-acetate-003419",
@@ -1175,7 +1175,7 @@
     "name": "Linalool",
     "cas": "78-70-6",
     "mw": 154.25,
-    "psat_pa": 31.0,
+    "psat_pa": 21.3,
     "odor_threshold_g_m3": 0.000372,
     "density_g_ml": 0.86,
     "physical_state": "liquid",
@@ -1191,7 +1191,7 @@
     "verified": true,
     "sources": {
       "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
-      "psat_pa": "Mata, Gomes & Rodrigues, Ind. Eng. Chem. Res. 44 (2005) 4435, Table 1",
+      "psat_pa": "Almeida et al., Int. J. Cosmet. Sci. 2021, 43, 225–234 (doi:10.1111/ics.12686), Table 1. Corrected 2026-12-23 from 31 (Mata, Gomes & Rodrigues, Ind. Eng. Chem. Res. 44 (2005) 4435, Table 1).",
       "odor_threshold_g_m3": "Mata, Gomes & Rodrigues, Ind. Eng. Chem. Res. 44 (2005) 4435, Table 1",
       "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3LL00278 Linalool Synthetic\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",
@@ -1315,7 +1315,7 @@
     "name": "Alpha Hexyl Cinnamaldehyde",
     "cas": "101-86-0",
     "mw": 216.32,
-    "psat_pa": 3.85,
+    "psat_pa": 0.0712,
     "odor_threshold_g_m3": 0.05,
     "density_g_ml": 0.952,
     "physical_state": "liquid",
@@ -1331,7 +1331,7 @@
     "verified": false,
     "sources": {
       "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
-      "psat_pa": "ASKREATIF legacy dataset (source not recorded — verify)",
+      "psat_pa": "0.000534 mmHg = 0.0712 Pa at 25 °C (EPI Suite estimate) — RIFM safety assessment, Food Chem. Toxicol. 210 (2026) 115920 (doi:10.1016/j.fct.2025.115920). Corrected 2026-12-23 from legacy 3.85, which is the value of cinnamaldehyde.",
       "odor_threshold_g_m3": "ASKREATIF legacy dataset (source not recorded — verify)",
       "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
       "abc_family": "PerfumersWorld Catalogue 2017–18, The ABC's of Perfumery section: \"3JJ00217 HCA (Hexyl Cinnamic Aldehyde)\" (https://perfumersworld.com/workbook/ThePerfumersWorkbook/_video/PW%20Catalogue%202017-18%20Product%20List.pdf)",

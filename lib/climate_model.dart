@@ -3,7 +3,7 @@
 // Temperature & Climate Model
 // ============================================================
 // Antoine equation for T-dependent Psat:
-//   log₁₀(Psat) = A - B/(C + T)   [kPa, °C]
+//   log₁₀(Psat) = A - B/(C + T)   [°C]
 //
 // When full Antoine parameters unavailable:
 //   Clausius-Clapeyron approximation:
@@ -15,6 +15,7 @@
 
 import 'dart:math';
 import 'package:askreatif_app/compound.dart';
+import 'package:askreatif_app/evaporation.dart';
 import 'package:askreatif_app/note_role.dart';
 
 // ── Climate Conditions ────────────────────────────────────
@@ -96,9 +97,9 @@ const List<ClimateCondition> presetClimates = [
 ///   ΔHvap ≈ 88 × Tb [J/mol]  (Trouton's rule)
 /// Approximate Tb from Psat at 25°C via inverted Clausius-Clapeyron.
 ///
-/// Returns Psat_corrected [kPa] at temperature T [°C].
+/// Returns Psat_corrected [Pa] at temperature T [°C].
 double psatAtTemperature({
-  required double psatRef, // kPa at 25°C
+  required double psatRef, // Pa at 25°C
   required double mw, // g/mol (used for ΔHvap estimate)
   double tRefC = 25.0,
   required double tC, // target temperature °C
@@ -112,7 +113,7 @@ double psatAtTemperature({
   // Estimate ΔHvap using modified Watson correlation:
   // ΔHvap ≈ k_w × MW^0.38 × Psat^(-0.12)
   // Empirically calibrated for fragrance materials (kJ/mol)
-  final double dHvap = _estimateDeltaHvap(psatRef, mw);
+  final double dHvap = _estimateDeltaHvap(psatRef / 1000, mw);
 
   final double correction = exp((dHvap / R) * (1.0 / tRef - 1.0 / t));
   final double result = psatRef * correction;
@@ -153,11 +154,11 @@ double _estimateDeltaHvap(double psatKpa, double mwGmol) {
 double climateEvaporationConstant({
   required Compound c,
   required ClimateCondition climate,
-  double alphaBase = 0.0012,
+  double filmMoles = 1,
 }) {
-  // Base constant (Graham's law model)
-  if (c.psat <= 0) return 1e-6;
-  final double kBase = alphaBase * c.psat / sqrt(c.mw);
+  // Base constant: the dried film of evaporation.dart
+  if (c.psat <= 0) return 0;
+  final double kBase = evaporationConstant(c, filmMoles: filmMoles);
 
   // Temperature correction via Clausius-Clapeyron
   final double psatSkin = psatAtTemperature(
@@ -245,10 +246,11 @@ ClimatePerformanceReport evaluateClimatePerformance({
   required ClimateCondition climate,
 }) {
   // Compute climate-corrected k values
-  final List<double> kValues =
-      fragranceComps
-          .map((c) => climateEvaporationConstant(c: c, climate: climate))
-          .toList();
+  final double filmMoles = moleFractions.fold(0.0, (a, b) => a + b);
+  final List<double> kValues = [
+    for (final c in fragranceComps)
+      climateEvaporationConstant(c: c, climate: climate, filmMoles: filmMoles) + skinAbsorptionRate(c.mw),
+  ];
 
   // Projected longevity: OV-weighted t_90%
   final double totalOV = odorValues.fold(0.0, (a, b) => a + b);
