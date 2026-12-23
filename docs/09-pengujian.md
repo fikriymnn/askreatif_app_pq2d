@@ -2,7 +2,7 @@
 
 [← Daftar modul](README.md)
 
-Hasil pada 23 Desember 2026: 323 tes Flutter dan 100 tes backend lulus, dan `flutter analyze` tidak menemukan masalah. Tes backend dijalankan dengan SQLite.
+Hasil pada 23 Desember 2026: 325 tes Flutter dan 100 tes backend lulus, dan `flutter analyze` tidak menemukan masalah. Tes backend dijalankan dengan SQLite.
 
 ## Aplikasi
 
@@ -28,7 +28,7 @@ flutter analyze
 | `abc_profiles_test.dart` | Profil berjumlah 100 % dan rumus headspace |
 | `abc_compound_picker_test.dart` | Dialog **Tambah bahan** |
 | `compound_sync_test.dart` | Sinkronisasi, salinan offline, data bawaan |
-| `pw_roi_model_test.dart` | RI dan umur bau |
+| `pw_roi_model_test.dart` | ROI dan umur bau |
 | `note_role_test.dart` | Batas Psat top/heart/base sama di semua panel dan di backend |
 | `threshold_note_test.dart` | Peringatan ambang di air dan tanpa rujukan: kalkulator, sinkronisasi, dan kecocokan dengan backend |
 | `ifra_safety_test.dart` | Batas, larangan, alergen, dan cakupan katalog |
@@ -67,6 +67,6 @@ Tes memakai SQLite sementara. Untuk PostgreSQL, isi `TEST_DATABASE_URL` dengan d
 
 ## Yang belum diuji
 
-- Panel lanjutan di [modul 5](05-model-analisis.md), selain RI dan umur bau.
+- Panel lanjutan di [modul 5](05-model-analisis.md), selain ROI dan umur bau.
 - Halaman kalkulator secara utuh.
 - Aplikasi yang terhubung ke server sungguhan.

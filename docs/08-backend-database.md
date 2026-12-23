@@ -69,7 +69,7 @@ Data tetap sebagai JSON pada `formulations.components`, jadi formula lama tidak 
 | 0011 | Mengganti ambang bau Menthol, dengan aturan yang sama seperti 0009 |
 | 0012 | Menandai tiga ambang bau yang sebenarnya ambang di air. Nilainya tidak berubah |
 | 0013 | Mengganti empat ambang bau dan enam Psat, serta memperbarui dua catatan sumber. Aturannya sama seperti 0009 |
-| 0014 | Mengganti ambang bau Linalool, dengan aturan yang sama. Mengubah RI semua bahan |
+| 0014 | Mengganti ambang bau Linalool, dengan aturan yang sama. Mengubah ROI semua bahan |
 
 [migrate.py](../backend/app/migrate.py) menjalankan migrasi saat server mulai. Database lama tanpa catatan Alembic ditandai sebagai revisi 0001, bukan dibuat ulang.
 

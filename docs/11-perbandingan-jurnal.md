@@ -45,10 +45,10 @@ Tabel ini memakai ambang bau dari jurnal. Dengan ambang yang sekarang dipakai pr
 | Ambang bau Romandolida | 4 × 10⁻⁵ g/m³ | 4 × 10⁻⁷ g/m³ (0,4 ng/L), dari Liu dkk. 2016 |
 | Ambang bau Cashmeran | 1 × 10⁻⁵ g/m³ | 8,9 × 10⁻⁷ g/m³ (0,89 ng/L), dari Felker dkk. 2015 |
 | Porsi terbesar satu bahan | Romandolida 53 % mol bahan wangi | Batas solver 50 %, jadi F2A3 tidak bisa dihasilkan ulang |
-| Kekuatan bahan | ROI, linalool acuan, makin **besar** makin kuat | [RI](05-model-analisis.md) dari model, linalool = 100, makin **kecil** makin kuat |
+| Kekuatan bahan | ROI, linalool acuan, makin **besar** makin kuat | [ROI](05-model-analisis.md) dari model, linalool = 100, arah sama |
 | Formula dari ROI dan H% | Ada | Tidak ada |
 
-ROI jurnal dan RI project tidak bisa saling menggantikan.
+ROI jurnal dan ROI project searah, tetapi nilainya tidak bisa saling menggantikan: project menghitungnya dari Psat, massa molar, dan ambang bau.
 
 ## Yang perlu dicek di naskah jurnal
 

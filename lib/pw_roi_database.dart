@@ -1,6 +1,6 @@
 // ============================================================
 // ASKREATIF Perfumery Engine
-// Relative impact and odour life — derived from our own model
+// Relative Odor Impact and odour life — derived from our own model
 // ============================================================
 //
 // This file used to hold a table of PerfumersWorld Relative Impact and
@@ -10,11 +10,12 @@
 // The type and function names are kept so the panels that use them did not
 // have to change.
 //
-// RELATIVE IMPACT (RI) — "how much is needed", Linalool = 100
+// RELATIVE ODOR IMPACT (ROI) — strength of a material, Linalool = 100
 //   Intrinsic strength of a pure material in the headspace is its odour
 //   value per unit mole fraction at γ = 1 (Mata et al., IECR 2005, eq. 7):
 //       S = Psat · M / (R · T · Thr)
-//   RI = 100 · S_Linalool / S_material  → lower RI = stronger material.
+//   ROI = 100 · S_material / S_Linalool  → higher ROI = stronger material,
+//   the same direction as in the journal (Chemica Isola 5(1), 2025).
 //
 // ODOUR LIFE — hours a pure film keeps evaporating
 //   Same evaporation constant as the backend dry-down (pure ethanol gone in
@@ -31,8 +32,8 @@ import 'package:askreatif_app/evaporation.dart' show filmPaHours;
 class PwRoiEntry {
   final String name;
 
-  /// Relative Impact, Linalool = 100 (lower = stronger).
-  final double relativeImpact;
+  /// Relative Odor Impact, Linalool = 100 (higher = stronger); 0 without data.
+  final double relativeOdorImpact;
 
   /// Estimated odour life of a pure film (hours).
   final double odourLifeHours;
@@ -48,7 +49,7 @@ class PwRoiEntry {
 
   const PwRoiEntry({
     required this.name,
-    required this.relativeImpact,
+    required this.relativeOdorImpact,
     required this.odourLifeHours,
     required this.abcClass,
     required this.abcLabel,
@@ -96,15 +97,15 @@ PwRoiEntry? pwRoiFor(String name) {
   final info = family == null ? null : abcFamily(family);
   return PwRoiEntry(
     name: c.name,
-    relativeImpact: s > 0 ? 100 * _linaloolStrength() / s : double.infinity,
+    relativeOdorImpact: 100 * s / _linaloolStrength(),
     odourLifeHours: modelOdourLifeHours(c.psat),
     abcClass: family ?? '?',
     abcLabel: info == null ? c.name : '${info.code}-${info.name} — ${info.description}',
   );
 }
 
-/// Relative Impact; 100.0 (Linalool) if the compound is unknown.
-double relativeImpactOf(String name) => pwRoiFor(name)?.relativeImpact ?? 100.0;
+/// Relative Odor Impact; 100.0 (Linalool) if the compound is unknown.
+double relativeOdorImpactOf(String name) => pwRoiFor(name)?.relativeOdorImpact ?? 100.0;
 
 /// Odour life in hours; 12.0 if the compound is unknown.
 double odourLifeOf(String name) => pwRoiFor(name)?.odourLifeHours ?? 12.0;
@@ -112,11 +113,11 @@ double odourLifeOf(String name) => pwRoiFor(name)?.odourLifeHours ?? 12.0;
 /// Main ABC family letter (A–Z), '?' if unknown.
 String abcClassOf(String name) => pwRoiFor(name)?.abcClass ?? '?';
 
-// ── ROI for a mixture ─────────────────────────────────────
+// ── Share of the smell in a mixture ─────────────────────────────────────
 //
 // Ideal odour value up to a constant: x · Psat · M / Thr (γ = 1).
 // Normalised over the mixture it is each material's share of the smell.
-// (The old version divided by M and by the PerfumersWorld RI.)
+// (The old version divided by M and by the PerfumersWorld Relative Impact.)
 
 double pwCorrectedRoi({
   required String name,

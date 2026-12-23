@@ -483,8 +483,8 @@ Widget buildPwRoiPanel(
 
   return Sheet(
     title: 'Kekuatan campuran',
-    note: 'Perkiraan model dari tekanan uap, massa molar, dan ambang bau. RI 100 setara linalool; '
-        'RI lebih kecil berarti lebih kuat.',
+    note: 'Perkiraan model dari tekanan uap, massa molar, dan ambang bau. '
+        'ROI (Relative Odor Impact) 100 setara linalool; makin besar makin kuat.',
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -492,7 +492,7 @@ Widget buildPwRoiPanel(
           spacing: 40,
           runSpacing: 16,
           children: [
-            _Fact('RI campuran', fmtRi(m.effectiveRI), m.impactLevel),
+            _Fact('ROI campuran', fmtRoi(m.blendRoi), m.impactLevel),
             _Fact('Ketahanan', _duration(m.effectiveOdourLife), 'rata-rata terbobot OV'),
             _Fact('Note dominan', m.dominantNote, 'pangsa OV terbesar'),
             if (abc.isNotEmpty && m.dominantAbc != '?')
@@ -602,7 +602,7 @@ class _ShareBar extends StatelessWidget {
 // ── Mixture ROI Summary ───────────────────────────────────
 class MixtureRoiSummary {
   final double totalPwRoi; // raw sum ROI seluruh senyawa
-  final double effectiveRI; // RI efektif campuran (weighted harmonic mean)
+  final double blendRoi; // Relative Odor Impact campuran, linalool = 100
   final double effectiveOdourLife; // OL efektif (OV-weighted mean, jam)
   final String dominantAbc; // ABC class dengan PW-ROI tertinggi
   final String impactLevel; // Sangat kuat … Sangat lemah
@@ -612,7 +612,7 @@ class MixtureRoiSummary {
 
   const MixtureRoiSummary({
     required this.totalPwRoi,
-    required this.effectiveRI,
+    required this.blendRoi,
     required this.effectiveOdourLife,
     required this.dominantAbc,
     required this.impactLevel,
@@ -636,7 +636,7 @@ MixtureRoiSummary computeMixtureRoiSummary({
   if (n == 0) {
     return MixtureRoiSummary(
       totalPwRoi: 0,
-      effectiveRI: 100,
+      blendRoi: 100,
       effectiveOdourLife: 0,
       dominantAbc: '?',
       impactLevel: 'Belum diketahui',
@@ -653,19 +653,15 @@ MixtureRoiSummary computeMixtureRoiSummary({
   );
   final double totalRoi = rawRoi.fold(0.0, (a, b) => a + b);
 
-  // Effective RI — harmonic mean weighted by mole fraction
-  // Rationale: harmonic mean tepat untuk "impact per unit" karena
-  // material RI rendah (sangat kuat) harus mendominasi campuran
-  double riWeightedSum = 0.0;
+  // ROI of the blend — mean weighted by mole fraction, so a strong material
+  // counts by its full strength.
+  double weightedRoi = 0.0;
   double weightSum = 0.0;
   for (int i = 0; i < n; i++) {
-    final double ri = noteStates[i].relativeImpact.clamp(1.0, 10000.0);
-    final double w = moleFractions[i];
-    riWeightedSum += w / ri; // harmonic: sum of w/RI
-    weightSum += w;
+    weightedRoi += moleFractions[i] * noteStates[i].relativeOdorImpact;
+    weightSum += moleFractions[i];
   }
-  final double effectiveRI =
-      weightSum > 0 ? (weightSum / riWeightedSum).clamp(1.0, 10000.0) : 100.0;
+  final double blendRoi = weightSum > 0 ? weightedRoi / weightSum : 100.0;
 
   // Effective odour life — ROI-weighted arithmetic mean
   // Senyawa dengan ROI tinggi lebih menentukan "karakter" campuran
@@ -706,26 +702,12 @@ MixtureRoiSummary computeMixtureRoiSummary({
           )
           .key;
 
-  // Impact level from effective RI
-  String impactLevel;
-  if (effectiveRI <= 10) {
-    impactLevel = 'Sangat kuat';
-  } else if (effectiveRI <= 50) {
-    impactLevel = 'Kuat';
-  } else if (effectiveRI <= 150) {
-    impactLevel = 'Sedang';
-  } else if (effectiveRI <= 500) {
-    impactLevel = 'Lemah';
-  } else {
-    impactLevel = 'Sangat lemah';
-  }
-
   return MixtureRoiSummary(
     totalPwRoi: totalRoi,
-    effectiveRI: effectiveRI,
+    blendRoi: blendRoi,
     effectiveOdourLife: effectiveOL,
     dominantAbc: dominantAbc,
-    impactLevel: impactLevel,
+    impactLevel: impactLabel(blendRoi),
     dominantNote: dominantNote,
     abcShare: abcSum,
     noteShare: noteSum,

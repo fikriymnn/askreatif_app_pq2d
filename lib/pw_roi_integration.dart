@@ -2,7 +2,7 @@
 // ASKREATIF Perfumery Engine
 // ROI model + Compound Profile Widget
 // ============================================================
-// Relative Impact (RI) and Odour Life come from our own model
+// Relative Odor Impact (ROI) and Odour Life come from our own model
 // (pw_roi_database.dart): Psat, molar mass, odour threshold.
 // ============================================================
 
@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:askreatif_app/compound.dart';
 import 'package:askreatif_app/note_role.dart';
 import 'package:askreatif_app/color_theme.dart';
+import 'package:askreatif_app/consultant/format.dart' show fmtNum;
 import 'pw_roi_database.dart';
 
 // ════════════════════════════════════════════════════════════
@@ -76,7 +77,7 @@ class PwNoteState {
   final String compoundName;
   final String abcClass; // main ABC family (abc_profiles.dart)
   final String abcLabel; // Full ABC description
-  final double relativeImpact; // model RI, Linalool = 100
+  final double relativeOdorImpact; // model ROI, Linalool = 100
   final double odourLifeHours; // model odour life (pure film)
   final double pwRoiWeight; // 0–1 normalised PW-ROI
   final String classicNote; // Top / Heart / Base
@@ -87,7 +88,7 @@ class PwNoteState {
     required this.compoundName,
     required this.abcClass,
     required this.abcLabel,
-    required this.relativeImpact,
+    required this.relativeOdorImpact,
     required this.odourLifeHours,
     required this.pwRoiWeight,
     required this.classicNote,
@@ -129,7 +130,7 @@ PwNoteState _buildPwNoteState({
   required double t,
 }) {
   final PwRoiEntry? entry = pwRoiFor(c.name);
-  final double ri = entry?.relativeImpact ?? 100.0;
+  final double roi = entry?.relativeOdorImpact ?? 100.0;
   final double ol = entry?.odourLifeHours ?? 12.0;
   final String abc = entry?.abcClass ?? '?';
   final String abcLbl = entry?.abcLabel ?? c.name;
@@ -172,7 +173,7 @@ PwNoteState _buildPwNoteState({
     compoundName: c.name,
     abcClass: abc,
     abcLabel: abcLbl,
-    relativeImpact: ri,
+    relativeOdorImpact: roi,
     odourLifeHours: ol,
     pwRoiWeight: normRoi,
     classicNote: classic,
@@ -181,23 +182,27 @@ PwNoteState _buildPwNoteState({
   );
 }
 
-/// RI ranges over many orders of magnitude: 0.0001 … 5000.
-String fmtRi(double ri) {
-  if (ri.isInfinite || ri.isNaN) return '-';
-  if (ri >= 10) return ri.toStringAsFixed(0);
-  if (ri >= 1) return ri.toStringAsFixed(1);
-  return ri.toStringAsPrecision(2);
+/// ROI ranges over many orders of magnitude (0.0001 … 1 million), so three
+/// figures are shown: "1.370.000", "374", "4,4", "< 0,01".
+String fmtRoi(double roi) {
+  if (roi.isInfinite || roi.isNaN || roi <= 0) return '-';
+  if (roi < 0.01) return '< 0,01';
+  if (roi < 1) return roi.toStringAsPrecision(2).replaceFirst('.', ',');
+  if (roi < 10) return fmtNum(roi, digits: 1);
+  return fmtNum(double.parse(roi.toStringAsPrecision(3)), digits: 0);
 }
 
-String impactLabel(double ri) {
-  if (ri <= 10) return 'Sangat kuat';
-  if (ri <= 50) return 'Kuat';
-  if (ri <= 150) return 'Sedang';
-  if (ri <= 500) return 'Lemah';
+/// Strength in words. Linalool (100) is "Sedang".
+String impactLabel(double roi) {
+  if (roi.isNaN || roi <= 0) return 'Belum ada data';
+  if (roi >= 1000) return 'Sangat kuat';
+  if (roi >= 200) return 'Kuat';
+  if (roi >= 200 / 3) return 'Sedang';
+  if (roi >= 20) return 'Lemah';
   return 'Sangat lemah';
 }
 
-/// Strength (RI), odour life and dominance of every material, strongest
+/// Strength (ROI), odour life and dominance of every material, strongest
 /// contribution first.
 class BlendProfilePanel extends StatelessWidget {
   final List<Compound> compounds;
@@ -226,13 +231,14 @@ class BlendProfilePanel extends StatelessWidget {
     const columns = [
       DataColumnSpec('Bahan'),
       DataColumnSpec('Dominasi', width: 84, tooltip: 'Pangsa odour value dalam campuran'),
-      DataColumnSpec('RI', width: 72, tooltip: 'Kekuatan relatif, linalool = 100; makin kecil makin kuat'),
+      DataColumnSpec('ROI', width: 88, tooltip: 'Relative Odor Impact, linalool = 100; makin besar makin kuat'),
       DataColumnSpec('Kekuatan', width: 104),
       DataColumnSpec('Lama tercium', width: 100, tooltip: 'Perkiraan lama menguap film murni'),
     ];
     return Sheet(
       title: 'Kekuatan dan ketahanan bahan',
-      note: 'Note di tabel ini dilihat dari lama tercium, jadi bisa berbeda dari kelompok menurut tekanan uap.',
+      note: 'ROI (Relative Odor Impact) adalah kekuatan bau dibanding linalool = 100; makin besar makin kuat. '
+          'Note di tabel ini dilihat dari lama tercium, jadi bisa berbeda dari kelompok menurut tekanan uap.',
       child: MinWidthScroll(
         minWidth: DataSheet.minWidthOf(columns),
         child: DataSheet(
@@ -245,14 +251,14 @@ class BlendProfilePanel extends StatelessWidget {
 
   DataSheetRow _row(Compound c, double dominance) {
     final entry = pwRoiFor(c.name);
-    final ri = entry?.relativeImpact ?? 100.0;
+    final roi = entry?.relativeOdorImpact ?? 100.0;
     final life = entry?.odourLifeHours ?? 12.0;
     final (note, color) = _noteByLife(life);
     return DataSheetRow([
       MaterialName(name: c.name, sub: note, subColor: color),
       Text('${(dominance * 100).toStringAsFixed(1)} %', style: figures(size: 14, weight: FontWeight.w500)),
-      Text(fmtRi(ri), style: figures(size: 14)),
-      Text(impactLabel(ri), style: const TextStyle(color: AppTheme.textPrimary, fontSize: 14)),
+      Text(fmtRoi(roi), style: figures(size: 14)),
+      Text(impactLabel(roi), style: const TextStyle(color: AppTheme.textPrimary, fontSize: 14)),
       Text(_life(life), style: figures(size: 14)),
     ]);
   }

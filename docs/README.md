@@ -72,7 +72,7 @@ Baru bergabung? Baca 1, lalu 2 atau 3, lalu 10.
 | **Peran (role)** | Top, heart, atau base note. |
 | **Konsentrat** | Semua bahan wangi, tanpa pelarut. |
 | **PTD / PTP** | *Perfumery Ternary Diagram / Point*. PTP adalah titik ketika semua bahan punya OV sama. |
-| **RI** | *Relative Impact*, dengan Linalool = 100. Makin rendah, makin kuat bahannya. |
+| **ROI** | *Relative Odor Impact*: kekuatan bau bahan dibanding Linalool = 100. Makin besar, makin kuat. Bukan *return on investment*. |
 
 ## Satuan
 

@@ -12,26 +12,38 @@ Model yang sama dengan [dry-down backend](07-backend-engine.md#dry-down): hukum 
 
 `computeEvaporationTrajectory()` menghasilkan komposisi, kadar headspace, dan OV dari 0 sampai 24 jam. OV pada jam 0 sama dengan OV di tabel hasil. Hasilnya dipakai panel Fragrance Evolution, Profil Aroma ABC, dan linimasa accord.
 
-## Relative Impact dan umur bau — [pw_roi_database.dart](../lib/pw_roi_database.dart)
+## Relative Odor Impact dan umur bau — [pw_roi_database.dart](../lib/pw_roi_database.dart)
 
 Semua nilai dihitung dari data ASKREATIF. Tabel PerfumersWorld yang dulu dipakai sudah dihapus karena alasan lisensi. Awalan `pw` di nama fungsi hanya sisa nama lama.
 
-    S  = Psat · M / Thr
-    RI = 100 · S(Linalool) / S(bahan)
+    S   = Psat · M / Thr
+    ROI = 100 · S(bahan) / S(Linalool)
     Umur bau (jam) = 600 · 7870 / (3600 · Psat), maksimal 2000 jam
 
-[pw_roi_integration.dart](../lib/pw_roi_integration.dart) memakai angka ini untuk menentukan peran persepsi:
+[pw_roi_integration.dart](../lib/pw_roi_integration.dart) menampilkan ROI tiap bahan, lalu menentukan peran persepsi dari **dominasi**, yaitu porsi OV ideal bahan di dalam campuran. Berbeda dari ROI, dominasi bergantung pada takaran:
 
-| Porsi ROI | Peran |
+| Dominasi | Peran |
 |---|---|
 | ≥ 25 % | Dominant |
 | ≥ 8 % | Supporting |
 | ≥ 1 % | Accent |
 | < 1 % | Subliminal |
 
+| ROI | Kekuatan |
+|---|---|
+| ≥ 1000 | Sangat kuat |
+| ≥ 200 | Kuat |
+| ≥ 67 | Sedang |
+| ≥ 20 | Lemah |
+| < 20 | Sangat lemah |
+
+ROI campuran adalah rata-rata ROI menurut fraksi mol. Sampai 23 Desember 2026 aplikasi memakai RI (*Relative Impact*), yaitu kebalikannya: `RI = 10.000 / ROI`, makin kecil makin kuat.
+
+Fungsi `pwRoiVector()` dan `normalisedPwRoi()` menghitung dominasi, bukan ROI ini. Namanya sisa nama lama.
+
 `computeMixtureRoiSummary()` di [classify_note.dart](../lib/classify_note.dart) merangkum seluruh campuran.
 
-## ROI lama — [roi.dart](../lib/roi.dart)
+## Dominasi lama — [roi.dart](../lib/roi.dart)
 
 Memakai rumus `x · Psat / (M · Thr)`, yang **membagi** dengan M, sedangkan model baru **mengalikan**. File ini masih dipakai oleh modul accord.
 

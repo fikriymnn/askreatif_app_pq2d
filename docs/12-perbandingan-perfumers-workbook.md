@@ -84,7 +84,7 @@ Ada juga mesin klasik (`RuleBasedSynthesis`) yang memilih bahan per famili denga
 
 | Aspek | Workbook | ASKREATIF | Catatan |
 |---|---|---|---|
-| Kekuatan bahan | ROI empiris, Linalool = 100, **makin besar makin kuat** | [RI](05-model-analisis.md#relative-impact-dan-umur-bau--pw_roi_databasedart) = `100 · S(Linalool) / S(bahan)`, `S = Psat·M/Thr`, **makin kecil makin kuat** | Arah skalanya **terbalik**. Jangan dicampur di UI tanpa penjelasan |
+| Kekuatan bahan | ROI empiris, Linalool = 100, **makin besar makin kuat** | [ROI](05-model-analisis.md#relative-odor-impact-dan-umur-bau--pw_roi_databasedart) = `100 · S(bahan) / S(Linalool)`, `S = Psat·M/Thr` | Arahnya sama sejak 23 Desember 2026, nilainya tidak: Workbook empiris, ASKREATIF dari model |
 | Umur bau bahan | Diukur di blotter | `600 · 7870 / (3600 · Psat)` jam, maksimal 2000 | ASKREATIF hanya dari Psat; tidak ada efek ambang bau |
 | Kekuatan formula | Rata-rata ROI tertimbang q | Porsi OV ideal (γ = 1) | Workbook tidak memakai Psat atau ambang bau sama sekali |
 | Headspace ABC | `ROI · q · sisa(t) · profil` | `OV · profil` ([headspace.py](../backend/app/engine/headspace.py)) | Konsepnya sama: profil ditimbang dengan "seberapa tercium". ASKREATIF lebih fisik |
@@ -102,7 +102,7 @@ Ada juga mesin klasik (`RuleBasedSynthesis`) yang memilih bahan per famili denga
 ### Temuan di kode ASKREATIF
 
 - **Batas Psat top/heart/base tidak seragam** (diperbaiki 23 Desember 2026). `classifyDynamicNote()` di [roi.dart](../lib/roi.dart) memakai ≥ 5 Pa dan ≥ 0,3 Pa, dan label penguapan di [evaporation.dart](../lib/evaporation.dart) memakai 5 / 0,5 / 0,05 Pa. Sementara itu `classify_note.dart` dan `notes.py` memakai > 1 Pa dan > 0,01 Pa, sehingga Geraniol, Eugenol, dan bahan lain dengan Psat 1–5 Pa tampil sebagai top di satu panel dan heart di panel lain. Sekarang semua kode Dart memakai `psatRole()` di [note_role.dart](../lib/note_role.dart), termasuk `NoteRole.fromPsat` di mode konsultan, pemilih bahan, dan model iklim. [note_role_test.dart](../test/note_role_test.dart) memastikan konstantanya sama dengan `notes.py` dan semua panel memberi peran yang sama. Label "Top-Mid" di grafik penguapan ikut hilang.
-- **Istilah ROI dan RI dipakai untuk dua arah skala.** Workbook dan jurnal memakai ROI (besar = kuat), project memakai RI (kecil = kuat). Sebaiknya label di UI selalu menyebut arahnya.
+- **Istilah ROI dan RI dipakai untuk dua arah skala** (diperbaiki 23 Desember 2026). Workbook dan jurnal memakai ROI (besar = kuat), project dulu memakai RI (kecil = kuat). Sekarang project juga memakai ROI.
 
 ## Ide yang bisa diambil
 

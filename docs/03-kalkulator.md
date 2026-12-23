@@ -55,8 +55,8 @@ Urutan dari atas ke bawah:
 | Odour value dan koefisien aktivitas | OV, bobot, γ, ln γᶜ, ln γᴿ | [unifac.dart](../lib/engine/unifac.dart) |
 | Klasifikasi note | Porsi top, heart, base dan diagram ternary | [classify_note.dart](../lib/classify_note.dart), [ternary_painter.dart](../lib/ternary_painter.dart) |
 | Diagram oktonari | OV semua bahan dan pelarut, skala log | [octonary_painter.dart](../lib/octonary_painter.dart) |
-| Kekuatan dan ketahanan bahan | Dominasi, RI, dan lama tercium | [pw_roi_integration.dart](../lib/pw_roi_integration.dart) |
-| Kekuatan campuran | RI campuran dan dominasi per bahan, note, dan famili | `classify_note.dart` |
+| Kekuatan dan ketahanan bahan | Dominasi, ROI, dan lama tercium | [pw_roi_integration.dart](../lib/pw_roi_integration.dart) |
+| Kekuatan campuran | ROI campuran dan dominasi per bahan, note, dan famili | `classify_note.dart` |
 | Profil, karakter, dan perubahan accord | Harmoni dan perubahan accord | [accord_intelligence.dart](../lib/accord_intelligence.dart) |
 | Performa menurut iklim | Ketahanan di lima iklim | [climate_model.dart](../lib/climate_model.dart) |
 
