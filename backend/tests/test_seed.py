@@ -41,7 +41,8 @@ def test_every_family_has_a_cited_source():
     for m in SEED.values():
         if m.get("abc_family"):
             src = m["sources"]["abc_family"]
-            assert "PerfumersWorld" in src, m["name"]
+            # Older rows cite the PerfumersWorld letter; newer ones are our own estimate.
+            assert "PerfumersWorld" in src or "ASKREATIF" in src, m["name"]
 
 
 def test_density_state_and_cas_have_sources():

@@ -56,7 +56,7 @@ Untuk PostgreSQL sendiri, isi `DATABASE_URL` seperti contoh di `.env.example`.
 ### Yang terjadi saat server mulai
 
 1. Migrasi Alembic yang belum dijalankan diterapkan.
-2. Data awal dimuat: 26 famili ABC, 43 bahan, 419 aturan kata kunci. Data yang sudah ada tidak ditimpa.
+2. Data awal dimuat: 26 famili ABC, 66 bahan, 419 aturan kata kunci. Data yang sudah ada tidak ditimpa.
 3. API siap menerima permintaan.
 
 ### Variabel lingkungan

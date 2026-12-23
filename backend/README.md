@@ -16,14 +16,16 @@ docker compose up --build
 - Health: http://localhost:8000/health
 
 On every start the tables are created if needed and the reference data
-in `app/seed/` is applied (26 ABC families, 43 materials). Existing rows are
+in `app/seed/` is applied (26 ABC families, 66 materials). Existing rows are
 never overwritten: only empty fields are filled and missing source citations
 added, so edits made through the API stay.
 
 ABC family per material: 32 are taken from the PerfumersWorld Catalogue
 2017–18 (exact catalogue entry stored in `sources.abc_family`); 9 that
 PerfumersWorld does not list carry an ASKREATIF suggestion with the odour
-description and its source, marked "confirm"; 2 are unclassified.
+description and its source, marked "confirm"; 2 are unclassified. The 23
+materials added on 2026-12-23 use the largest share of their own ASKREATIF
+profile, not PerfumersWorld data.
 
 ## Endpoints (v1)
 

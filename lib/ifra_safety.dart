@@ -25,6 +25,7 @@ class SafetyRule {
     this.rifmMaxPct,
     this.ifraStandard,
     this.needsAntioxidant = false,
+    this.peroxideMax = 20,
     this.euAllergen = false,
     this.euProhibited = false,
   });
@@ -44,8 +45,9 @@ class SafetyRule {
   /// File name of the standard the limit was read from.
   final String? ifraStandard;
 
-  /// IFRA specification: peroxide value below 20 mmol/L.
+  /// IFRA specification: peroxide value below [peroxideMax] mmol/L.
   final bool needsAntioxidant;
+  final int peroxideMax;
   final bool euAllergen;
   final bool euProhibited;
 }
@@ -65,10 +67,24 @@ const List<SafetyRule> safetyRules = [
       ifraMaxPct: 9.9, rifmMaxPct: 8.8, ifraStandard: 'IFRA_STD_040', euAllergen: true),
   SafetyRule('106-22-9', 'Citronellol', ifraMaxPct: 12, ifraStandard: 'IFRA_STD_022', euAllergen: true),
   SafetyRule('54464-57-2', 'Iso E Super', ifraMaxPct: 20, ifraStandard: 'IFRA_STD_068', euAllergen: true),
+  SafetyRule('6728-26-3', 'Trans-2-Hexenal', ifraMaxPct: 0.0077, ifraStandard: 'IFRA_STD_039'),
+  SafetyRule('122-78-1', 'Phenylacetaldehyde', ifraMaxPct: 0.25, ifraStandard: 'IFRA_STD_073'),
+  SafetyRule('99-49-0', 'Carvone', ifraMaxPct: 0.59, ifraStandard: 'IFRA_STD_016', euAllergen: true),
+  SafetyRule('5392-40-5', 'Citral', ifraMaxPct: 0.6, ifraStandard: 'IFRA_STD_021', euAllergen: true),
+  SafetyRule('123-11-5', 'Anisaldehyde', ifraMaxPct: 1.4, ifraStandard: 'IFRA_STD_054'),
   // IFRA specification only.
   SafetyRule('5989-27-5', 'Limonene', ifraStandard: 'IFRA_STD_186', needsAntioxidant: true, euAllergen: true),
   SafetyRule('78-70-6', 'Linalool', ifraStandard: 'IFRA_STD_187', needsAntioxidant: true, euAllergen: true),
+  // "Pinacea derivatives": isolates from the pine family.
+  SafetyRule('80-56-8', 'Alpha-Pinene',
+      ifraStandard: 'IFRA_STD_184', needsAntioxidant: true, peroxideMax: 10, euAllergen: true),
+  SafetyRule('127-91-3', 'Beta-Pinene',
+      ifraStandard: 'IFRA_STD_184', needsAntioxidant: true, peroxideMax: 10, euAllergen: true),
   // No IFRA standard, but an EU label allergen.
+  SafetyRule('115-95-7', 'Linalyl Acetate', euAllergen: true),
+  SafetyRule('98-55-5', 'Alpha-Terpineol', euAllergen: true),
+  SafetyRule('4180-23-8', 'Anethole', euAllergen: true),
+  SafetyRule('119-36-8', 'Methyl Salicylate', euAllergen: true),
   SafetyRule('121-33-5', 'Vanillin', euAllergen: true),
   SafetyRule('89-78-1', 'Menthol', euAllergen: true),
   SafetyRule('1222-05-5', 'Galaxolide', euAllergen: true),
@@ -96,6 +112,18 @@ const List<SafetyRule> safetyRules = [
   SafetyRule('1139-30-6', 'Caryophyllene Oxide'),
   SafetyRule('5986-55-0', 'Patchouli Alcohol'),
   SafetyRule('77-54-3', 'Cedryl Acetate'),
+  SafetyRule('123-35-3', 'Myrcene'),
+  SafetyRule('470-82-6', 'Eucalyptol'),
+  SafetyRule('60-12-8', 'Phenylethyl Alcohol'),
+  SafetyRule('101-97-3', 'Ethyl Phenylacetate'),
+  SafetyRule('14901-07-6', 'Beta-Ionone'),
+  SafetyRule('90-05-1', 'Guaiacol'),
+  SafetyRule('124-13-0', 'Octanal'),
+  SafetyRule('124-19-6', 'Nonanal'),
+  SafetyRule('112-31-2', 'Decanal'),
+  SafetyRule('105-54-4', 'Ethyl Butyrate'),
+  SafetyRule('97-62-1', 'Ethyl Isobutyrate'),
+  SafetyRule('123-66-0', 'Ethyl Hexanoate'),
 ];
 
 /// EU label threshold for leave-on products, % w/w.
@@ -159,7 +187,8 @@ List<SafetyAlert> checkFormulaSafety(List<SafetyInput> materials) {
     totals[rule] = (totals[rule] ?? 0) + m.pct;
   }
 
-  final within = <String>[], label = <String>[], oxidise = <String>[], noStandard = <String>[];
+  final oxidise = <int, List<String>>{};
+  final within = <String>[], label = <String>[], noStandard = <String>[];
   for (final MapEntry(key: rule, value: pct) in totals.entries) {
     final who = names[rule]!;
     final name = who.join(' + ');
@@ -194,7 +223,7 @@ List<SafetyAlert> checkFormulaSafety(List<SafetyInput> materials) {
     } else if (!rule.needsAntioxidant) {
       noStandard.add(name);
     }
-    if (rule.needsAntioxidant) oxidise.add(name);
+    if (rule.needsAntioxidant) (oxidise[rule.peroxideMax] ??= []).add(name);
     if (rule.euAllergen && pct > euAllergenLabelPct) label.add(name);
   }
 
@@ -212,8 +241,8 @@ List<SafetyAlert> checkFormulaSafety(List<SafetyInput> materials) {
 
   note(within, 'Dalam batas IFRA: ${within.join(', ')}.');
   note(label, 'Alergen yang wajib ditulis di label untuk Uni Eropa: ${label.join(', ')}.');
-  note(oxidise, 'Mudah teroksidasi menjadi pemicu alergi: ${oxidise.join(', ')}. '
-      'IFRA mensyaratkan nilai peroksida di bawah 20 mmol/L; antioksidan membantu.');
+  oxidise.forEach((max, names) => note(names, 'Mudah teroksidasi menjadi pemicu alergi: ${names.join(', ')}. '
+      'IFRA mensyaratkan nilai peroksida di bawah $max mmol/L; antioksidan membantu.'));
   note(noStandard, 'Tidak punya standar IFRA (Amandemen 51): ${noStandard.join(', ')}. '
       'Ini bukan jaminan aman.');
 

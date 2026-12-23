@@ -5,6 +5,15 @@ import 'package:askreatif_app/compound.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('built-in catalogue has the same materials and UNIFAC groups as the backend seed', () {
+    final seed = jsonDecode(File('backend/app/seed/materials.json').readAsStringSync()) as List;
+    expect({for (final c in builtinCompounds) c.name}, {for (final m in seed) m['name']});
+    final groups = {for (final m in seed) m['name'] as String: m['unifac_groups'] as Map};
+    for (final c in builtinCompounds) {
+      expect(c.groups, groups[c.name], reason: c.name);
+    }
+  });
+
   test('built-in vapour pressures equal the backend seed', () {
     final seed = jsonDecode(File('backend/app/seed/materials.json').readAsStringSync()) as List;
     final psat = {for (final m in seed) m['name'] as String: (m['psat_pa'] as num).toDouble()};

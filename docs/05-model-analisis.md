@@ -79,8 +79,13 @@ Hasil per iklim: ketahanan (waktu sampai bau turun 90 %), kekuatan proyeksi, int
 
 | Bahan | Batas | Standar |
 |---|---|---|
+| Trans-2-Hexenal | 0,0077 | [IFRA_STD_039](https://d3t14p1xronwr0.cloudfront.net/docs/standards/IFRA_STD_039.pdf) |
+| Phenylacetaldehyde | 0,25 | [IFRA_STD_073](https://d3t14p1xronwr0.cloudfront.net/docs/standards/IFRA_STD_073.pdf) |
 | Benzaldehyde | 0,25 | [IFRA_STD_007](https://d3t14p1xronwr0.cloudfront.net/docs/standards/IFRA_STD_007.pdf) |
 | Cinnamaldehyde | 0,25 | [IFRA_STD_018](https://d3t14p1xronwr0.cloudfront.net/docs/standards/IFRA_STD_018.pdf) |
+| Carvone | 0,59 | [IFRA_STD_016](https://d3t14p1xronwr0.cloudfront.net/docs/standards/IFRA_STD_016.pdf) |
+| Citral | 0,60 | [IFRA_STD_021](https://d3t14p1xronwr0.cloudfront.net/docs/standards/IFRA_STD_021.pdf) |
+| Anisaldehyde | 1,4 | [IFRA_STD_054](https://d3t14p1xronwr0.cloudfront.net/docs/standards/IFRA_STD_054.pdf) |
 | Lily Aldehyde | 1,4 (dilarang di UE) | [IFRA_STD_015](https://d3t14p1xronwr0.cloudfront.net/docs/standards/IFRA_STD_015.pdf) |
 | Coumarin | 1,5 | [IFRA_STD_023](https://d3t14p1xronwr0.cloudfront.net/docs/standards/IFRA_STD_023.pdf) |
 | Macrolide | 2,4 | [IFRA_STD_026](https://d3t14p1xronwr0.cloudfront.net/docs/standards/IFRA_STD_026.pdf) |
@@ -91,7 +96,7 @@ Hasil per iklim: ketahanan (waktu sampai bau turun 90 %), kekuatan proyeksi, int
 | Citronellol | 12 | [IFRA_STD_022](https://d3t14p1xronwr0.cloudfront.net/docs/standards/IFRA_STD_022.pdf) |
 | Iso E Super | 20 | [IFRA_STD_068](https://d3t14p1xronwr0.cloudfront.net/docs/standards/IFRA_STD_068.pdf) |
 
-Limonene dan Linalool tidak punya batas kadar, tetapi nilai peroksidanya harus di bawah 20 mmol/L.
+Limonene dan Linalool tidak punya batas kadar, tetapi nilai peroksidanya harus di bawah 20 mmol/L. Untuk Alpha-Pinene dan Beta-Pinene batasnya 10 mmol/L ([IFRA_STD_184](https://d3t14p1xronwr0.cloudfront.net/docs/standards/IFRA_STD_184.pdf), turunan pinus).
 
 Aturan kerja:
 

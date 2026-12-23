@@ -50,7 +50,7 @@ void main() {
     await tester.tap(find.text('C Citrus'));
     await tester.pumpAndSettle();
     expect(find.text('Limonene'), findsOneWidget);
-    expect(find.text('C 90%'), findsOneWidget);
+    expect(find.text('C 90%'), findsNWidgets(2)); // Limonene and Citral
 
     // Secondary citrus facets are listed too, largest share first.
     await _search(tester, 'ol');

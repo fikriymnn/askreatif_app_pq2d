@@ -27,6 +27,7 @@ void main() {
     'Lily Aldehyde': 1.4, 'Benzaldehyde': 0.25, 'Cinnamaldehyde': 0.25, 'Coumarin': 1.5,
     'Macrolide': 2.4, 'Eugenol': 2.5, 'Cashmeran': 3.8, 'Geraniol': 4.7,
     'Alpha Hexyl Cinnamaldehyde': 9.9, 'Citronellol': 12.0, 'Iso E Super': 20.0,
+    'Trans-2-Hexenal': 0.0077, 'Phenylacetaldehyde': 0.25, 'Carvone': 0.59, 'Citral': 0.6, 'Anisaldehyde': 1.4,
   };
 
   test('limits match the standards; the limit itself is allowed', () {
@@ -50,6 +51,15 @@ void main() {
     bool label(double p) => _check('Linalool', p).any((a) => a.message.contains('label'));
     expect(label(0.001), isFalse);
     expect(label(0.002), isTrue);
+  });
+
+  test('pine isolates need a lower peroxide value than limonene', () {
+    final a = checkFormulaSafety(const [
+      SafetyInput(name: 'Alpha-Pinene', cas: '80-56-8', pct: 1),
+      SafetyInput(name: 'Limonene', cas: '5989-27-5', pct: 1),
+    ]).map((x) => x.message);
+    expect(a.where((m) => m.contains('Alpha-Pinene') && m.contains('10 mmol/L')), hasLength(1));
+    expect(a.where((m) => m.contains('Limonene') && m.contains('20 mmol/L')), hasLength(1));
   });
 
   test('a material without data gives a warning; a wrong CAS is not cleared by its name', () {

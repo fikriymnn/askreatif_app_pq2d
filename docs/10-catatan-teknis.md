@@ -53,7 +53,13 @@ Lokasi: `_std()` di [ml_data_layer.dart](../lib/ml_data_layer.dart). Fungsi meng
 
 - `b-caryophyllenol`: CAS, densitas, wujud, dan famili utama masih kosong.
 - Profil ABC semua bahan masih perkiraan awal dan perlu dinilai konsultan.
-- Hanya 7 dari 43 bahan yang ditandai `verified`.
+- Hanya 7 dari 66 bahan yang ditandai `verified`.
+- Pada 23 Desember 2026 ditambahkan 23 bahan dari literatur (Linalyl Acetate sampai Ethyl Hexanoate di `materials.json`). Bahan-bahan ini tidak memakai data PerfumersWorld.
+  - Ambang bau dari Teixeira dkk. 2011 dan van Gemert 2011; tekanan uap dari PubChem dan Almeida dkk. 2021. Sumber tiap angka ada di `sources`.
+  - 13 bahan berdata "cukup": hanya satu studi, atau hasil antarstudi berjauhan. Alasannya ada di `notes` tiap bahan.
+  - Untuk 8 bahan, PubChem tidak menyebut suhu tekanan uapnya, jadi dianggap 25 °C. Tekanan uap Alpha-Terpineol diukur pada 24 °C.
+  - Gugus UNIFAC Eucalyptol hanya pendekatan karena UNIFAC tidak punya gugus eter untuk strukturnya.
+  - Trans-2-Hexenal dibatasi IFRA pada 0,0077 %, jauh di bawah takaran terkecil yang bisa dipilih solver. Pakai sebagai larutan encer.
 - Ambang bau enam bahan (Benzyl Acetate, Isoamyl Acetate, Hexyl Acetate, Hedione, Cinnamaldehyde, Coumarin) diganti pada 23 Desember 2026 karena meleset 5 sampai 130.000 kali. Sumbernya tercatat di `sources` tiap bahan.
 - Ambang bau Romandolide diganti dari 4 × 10⁻⁵ menjadi 4 × 10⁻⁷ g/m³ (0,4 ng/L), dari Liu dkk., *Eur. J. Org. Chem.* 2016, 976–982.
 - Ambang bau Cashmeran diganti dari 1 × 10⁻⁵ menjadi 8,9 × 10⁻⁷ g/m³ (0,89 ng/L), dari Felker dkk., *Angew. Chem. Int. Ed.* 2015, 54, 1960–1964.

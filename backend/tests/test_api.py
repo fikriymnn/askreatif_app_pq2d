@@ -14,7 +14,7 @@ def test_seeded_reference_data(client):
     assert len(fams) == 26
     assert all("perfumersworld.com" in f["source"] for f in fams)
     mats = client.get("/api/v1/materials").json()
-    assert len(mats) == 43
+    assert len(mats) == 66
     assert {m["name"] for m in client.get("/api/v1/materials", params={"solvent": True}).json()} == {
         "Water", "Ethanol", "DPG"
     }

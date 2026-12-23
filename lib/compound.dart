@@ -372,6 +372,169 @@ final List<Compound> builtinCompounds = [
     thr: 0.00143,
     groups: {"CH3": 2, "CH2": 1, "CH": 2, "OH": 2, "CH2O": 1},
   ),
+  // Added 2026-12-23 from the literature; sources per field in
+  // backend/app/seed/materials.json.
+  Compound(
+    name: "Linalyl Acetate",
+    mw: 196.29,
+    psat: 14.8, // Pa — PubChem
+    thr: 0.000265, // g/m³ — Teixeira et al., Ind Eng Chem Res 50 (2011) 9390, Table 1
+    groups: {"CH3": 3, "CH2": 2, "C": 1, "CH=C": 1, "CH2=CH": 1, "CH3COO": 1},
+  ),
+  Compound(
+    name: "Alpha-Pinene",
+    mw: 136.23,
+    psat: 633, // Pa — Almeida et al. 2021
+    thr: 0.000544, // g/m³ — Teixeira et al., Ind Eng Chem Res 50 (2011) 9390, Table 1
+    groups: {"CH3": 3, "CH2": 2, "CH": 2, "C": 1, "CH=C": 1},
+  ),
+  Compound(
+    name: "Beta-Pinene",
+    mw: 136.23,
+    psat: 391, // Pa — PubChem
+    thr: 0.00018, // g/m³ — Nagata 2003 (detection), in van Gemert 2011
+    groups: {"CH3": 2, "CH2": 3, "CH": 2, "C": 1, "CH2=C": 1},
+  ),
+  Compound(
+    name: "Myrcene",
+    mw: 136.23,
+    psat: 279, // Pa — PubChem
+    thr: 4.45e-05, // g/m³ — Buettner & Schieberle 2001, in van Gemert 2011
+    groups: {"CH3": 2, "CH2": 2, "CH=C": 1, "CH2=C": 1, "CH2=CH": 1},
+  ),
+  Compound(
+    name: "Eucalyptol",
+    mw: 154.25,
+    psat: 253, // Pa — Almeida et al. 2021
+    thr: 4e-05, // g/m³ — Laska & Hudson 1991 (detection), in van Gemert 2011
+    groups: {"CH3": 3, "CH2": 4, "C": 2, "CH-O": 1},
+  ),
+  Compound(
+    name: "Citral",
+    mw: 152.23,
+    psat: 12, // Pa — PubChem
+    thr: 2e-05, // g/m³ — Etzweiler et al. 1980, in van Gemert 2011
+    groups: {"CH3": 3, "CH2": 2, "CH=C": 2, "CHO": 1},
+  ),
+  Compound(
+    name: "Alpha-Terpineol",
+    mw: 154.25,
+    psat: 5.64, // Pa — PubChem
+    thr: 2.08e-05, // g/m³ — Ferreira et al. 1998, in van Gemert 2011
+    groups: {"CH3": 3, "CH2": 3, "CH": 1, "C": 1, "CH=C": 1, "OH": 1},
+  ),
+  Compound(
+    name: "Carvone",
+    mw: 150.22,
+    psat: 13.7, // Pa — Almeida et al. 2021
+    thr: 7.7e-06, // g/m³ — Langridge 2004 (orthonasal), in van Gemert 2011
+    groups: {"CH3": 2, "CH2": 1, "CH": 1, "CH=C": 1, "CH2=C": 1, "CH2CO": 1},
+  ),
+  Compound(
+    name: "Phenylethyl Alcohol",
+    mw: 122.16,
+    psat: 11.6, // Pa — PubChem
+    thr: 1.6e-05, // g/m³ — Dalton et al. 2007 (detection), in van Gemert 2011
+    groups: {"ACH": 5, "ACCH2": 1, "CH2": 1, "OH": 1},
+  ),
+  Compound(
+    name: "Phenylacetaldehyde",
+    mw: 120.15,
+    psat: 52, // Pa — PubChem
+    thr: 7.2e-07, // g/m³ — Von Ranson & Belitz 1992 (detection), in van Gemert 2011
+    groups: {"ACH": 5, "ACCH2": 1, "CHO": 1},
+  ),
+  Compound(
+    name: "Ethyl Phenylacetate",
+    mw: 164.2,
+    psat: 8, // Pa — PubChem
+    thr: 6.6e-06, // g/m³ — Schieberle 1998, in van Gemert 2011
+    groups: {"ACH": 5, "AC": 1, "CH2COO": 1, "CH2": 1, "CH3": 1},
+  ),
+  Compound(
+    name: "Beta-Ionone",
+    mw: 192.3,
+    psat: 7.2, // Pa — PubChem
+    thr: 1.2e-07, // g/m³ — Brenna et al. 2002, in van Gemert 2011
+    groups: {"CH3": 3, "CH2": 3, "C": 1, "C=C": 1, "CH=CH": 1, "CH3CO": 1},
+  ),
+  Compound(
+    name: "Anethole",
+    mw: 148.2,
+    psat: 6.67, // Pa — PubChem
+    thr: 2.18e-05, // g/m³ — Langridge 2004 (orthonasal), in van Gemert 2011
+    groups: {"CH3": 1, "CH=CH": 1, "ACH": 4, "AC": 2, "CH3O": 1},
+  ),
+  Compound(
+    name: "Anisaldehyde",
+    mw: 136.15,
+    psat: 4.39, // Pa — PubChem
+    thr: 1.4e-07, // g/m³ — Blank et al. 1989, in van Gemert 2011
+    groups: {"ACH": 4, "AC": 2, "CHO": 1, "CH3O": 1},
+  ),
+  Compound(
+    name: "Methyl Salicylate",
+    mw: 152.15,
+    psat: 4.57, // Pa — PubChem
+    thr: 1.6e-05, // g/m³ — Etzweiler et al. 1980, in van Gemert 2011
+    groups: {"ACH": 4, "AC": 1, "ACOH": 1, "COO": 1, "CH3": 1},
+  ),
+  Compound(
+    name: "Guaiacol",
+    mw: 124.14,
+    psat: 13.7, // Pa — PubChem
+    thr: 3.5e-07, // g/m³ — Atanasova et al. 2005 (detection), in van Gemert 2011
+    groups: {"ACH": 4, "AC": 1, "ACOH": 1, "CH3O": 1},
+  ),
+  Compound(
+    name: "Octanal",
+    mw: 128.21,
+    psat: 157, // Pa — PubChem
+    thr: 8.8e-07, // g/m³ — Cometto-Muñiz & Abraham 2010 (detection), in van Gemert 2011
+    groups: {"CH3": 1, "CH2": 6, "CHO": 1},
+  ),
+  Compound(
+    name: "Nonanal",
+    mw: 142.24,
+    psat: 49.3, // Pa — PubChem
+    thr: 3.1e-06, // g/m³ — Cometto-Muñiz & Abraham 2010 (detection), in van Gemert 2011
+    groups: {"CH3": 1, "CH2": 7, "CHO": 1},
+  ),
+  Compound(
+    name: "Decanal",
+    mw: 156.26,
+    psat: 13.7, // Pa — PubChem
+    thr: 2.6e-06, // g/m³ — Nagata 2003 (detection), in van Gemert 2011
+    groups: {"CH3": 1, "CH2": 8, "CHO": 1},
+  ),
+  Compound(
+    name: "Trans-2-Hexenal",
+    mw: 98.14,
+    psat: 880, // Pa — PubChem
+    thr: 0.0001, // g/m³ — Guth & Grosch 1991, in van Gemert 2011
+    groups: {"CH3": 1, "CH2": 2, "CH=CH": 1, "CHO": 1},
+  ),
+  Compound(
+    name: "Ethyl Butyrate",
+    mw: 116.16,
+    psat: 1710, // Pa — PubChem
+    thr: 1.9e-07, // g/m³ — Nagata 2003 (detection), in van Gemert 2011
+    groups: {"CH3": 2, "CH2": 2, "CH2COO": 1},
+  ),
+  Compound(
+    name: "Ethyl Isobutyrate",
+    mw: 116.16,
+    psat: 3390, // Pa — PubChem
+    thr: 1.1e-07, // g/m³ — Nagata 2003 (detection), in van Gemert 2011
+    groups: {"CH3": 3, "CH2": 1, "CH": 1, "COO": 1},
+  ),
+  Compound(
+    name: "Ethyl Hexanoate",
+    mw: 144.21,
+    psat: 208, // Pa — PubChem
+    thr: 9e-06, // g/m³ — Guth 1997, in van Gemert 2011
+    groups: {"CH3": 2, "CH2": 4, "CH2COO": 1},
+  ),
 ];
 
 enum SolventOption { waterEthanol, water, ethanol, dpg }

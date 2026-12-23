@@ -86,7 +86,7 @@ Periksa file yang dihasilkan, lalu mulai ulang API. `test_migrations.py` gagal j
 | File | Isi |
 |---|---|
 | [abc_families.json](../backend/app/seed/abc_families.json) | 26 famili |
-| [materials.json](../backend/app/seed/materials.json) | 43 bahan: 40 bahan wangi dan 3 pelarut |
+| [materials.json](../backend/app/seed/materials.json) | 66 bahan: 63 bahan wangi dan 3 pelarut |
 | [brief_keywords.json](../backend/app/seed/brief_keywords.json) | 419 aturan kata |
 
 [load.py](../backend/app/seed/load.py) hanya menambah baris baru dan mengisi kolom kosong. Hasil edit konsultan tidak ditimpa. Akibatnya, **mengubah nilai di file JSON tidak mengubah database yang sudah terisi**; pakai migrasi atau `PATCH /materials/{id}`.

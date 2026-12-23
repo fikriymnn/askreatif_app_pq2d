@@ -135,6 +135,52 @@
      549.0414091024104
     ]
    }
+  },
+  {
+   "name": "EDP 15 %, COO and CH-O groups",
+   "fragrances": [
+    "Methyl Salicylate",
+    "Linalyl Acetate",
+    "Phenylethyl Alcohol",
+    "Eucalyptol"
+   ],
+   "solvents": [
+    "Ethanol"
+   ],
+   "solvent_ratios": [
+    1.0
+   ],
+   "total_solvent_fraction": null,
+   "concentration_pct": 15,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "expected": {
+    "fractions": [
+     0.0247349285790347,
+     0.012518862522334336,
+     0.011226668913538974,
+     0.000989397143161388
+    ],
+    "solvent_fraction": 0.9505301428419306,
+    "converged": false,
+    "score": 1.3064618924540765,
+    "gammas": [
+     0.6415107430333874,
+     9.980155133873055,
+     1.3775210153517996,
+     9.120678880079998
+    ],
+    "odor_values": [
+     278.17222848579274,
+     552.5189528401189,
+     552.518952840119,
+     3551.522097936207
+    ]
+   }
   }
  ]
 }

@@ -89,7 +89,7 @@ Beda dengan backend: versi ini tidak memeriksa kesesuaian dengan brief dan tidak
 
 | Variabel | Isi |
 |---|---|
-| `builtinCompounds` | 43 bahan bawaan aplikasi, termasuk 3 pelarut |
+| `builtinCompounds` | 66 bahan bawaan aplikasi, termasuk 3 pelarut |
 | `compounds` | Daftar yang sedang dipakai; bisa diganti hasil sinkronisasi |
 
 Isolate tidak berbagi variabel global. Kirim data katalog sebagai argumen `compute()`, seperti pada `FormulaAdviceInput`.

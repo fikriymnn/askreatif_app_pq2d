@@ -1438,5 +1438,799 @@
     "abc_profile": {
       "Z": 100.0
     }
+  },
+  {
+    "name": "Linalyl Acetate",
+    "cas": "115-95-7",
+    "mw": 196.29,
+    "psat_pa": 14.8,
+    "odor_threshold_g_m3": 0.000265,
+    "density_g_ml": 0.895,
+    "physical_state": "liquid",
+    "unifac_groups": {
+      "CH3": 3,
+      "CH2": 2,
+      "C": 1,
+      "CH=C": 1,
+      "CH2=CH": 1,
+      "CH3COO": 1
+    },
+    "is_solvent": false,
+    "verified": false,
+    "sources": {
+      "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
+      "psat_pa": "0.111 mmHg at 25 °C × 133.322 = 14.8 Pa — PubChem, https://pubchem.ncbi.nlm.nih.gov/compound/8294",
+      "odor_threshold_g_m3": "Teixeira et al., Ind. Eng. Chem. Res. 2011, 50, 9390–9402 (doi:10.1021/ie200290r), Table 1.",
+      "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+      "cas": "https://pubchem.ncbi.nlm.nih.gov/compound/8294",
+      "physical_state": "https://pubchem.ncbi.nlm.nih.gov/compound/8294",
+      "density_g_ml": "0.895 g/cm³ at 20 °C — https://pubchem.ncbi.nlm.nih.gov/compound/8294",
+      "abc_family": "Largest share of the ASKREATIF profile (abc_profile). Perlu dinilai konsultan.",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum, dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
+    },
+    "abc_family": "L",
+    "abc_profile": {
+      "L": 50.0,
+      "C": 20.0,
+      "H": 20.0,
+      "F": 10.0
+    },
+    "notes": "Ambang bau hanya cukup kuat: nilai di van Gemert 2011 lebih tua dan tersebar 0,04–6 mg/m³. Pastikan takarannya dengan uji cium."
+  },
+  {
+    "name": "Alpha-Pinene",
+    "cas": "80-56-8",
+    "mw": 136.23,
+    "psat_pa": 633.0,
+    "odor_threshold_g_m3": 0.000544,
+    "density_g_ml": 0.859,
+    "physical_state": "liquid",
+    "unifac_groups": {
+      "CH3": 3,
+      "CH2": 2,
+      "CH": 2,
+      "C": 1,
+      "CH=C": 1
+    },
+    "is_solvent": false,
+    "verified": false,
+    "sources": {
+      "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
+      "psat_pa": "Almeida et al., Int. J. Cosmet. Sci. 2021, 43, 225–234 (doi:10.1111/ics.12686), Table 1 (25 °C).",
+      "odor_threshold_g_m3": "Teixeira et al., Ind. Eng. Chem. Res. 2011, 50, 9390–9402 (doi:10.1021/ie200290r), Table 1.",
+      "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+      "cas": "https://pubchem.ncbi.nlm.nih.gov/compound/6654",
+      "physical_state": "https://pubchem.ncbi.nlm.nih.gov/compound/6654",
+      "density_g_ml": "0.8592 at 20 °C — https://pubchem.ncbi.nlm.nih.gov/compound/6654",
+      "abc_family": "Largest share of the ASKREATIF profile (abc_profile). Perlu dinilai konsultan.",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum, dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
+    },
+    "abc_family": "K",
+    "abc_profile": {
+      "K": 80.0,
+      "H": 10.0,
+      "C": 10.0
+    },
+    "notes": "Ambang bau hanya cukup kuat: nilai di van Gemert 2011 tersebar 0,0004–105 mg/m³. Pastikan takarannya dengan uji cium."
+  },
+  {
+    "name": "Beta-Pinene",
+    "cas": "127-91-3",
+    "mw": 136.23,
+    "psat_pa": 391.0,
+    "odor_threshold_g_m3": 0.00018,
+    "density_g_ml": 0.86,
+    "physical_state": "liquid",
+    "unifac_groups": {
+      "CH3": 2,
+      "CH2": 3,
+      "CH": 2,
+      "C": 1,
+      "CH2=C": 1
+    },
+    "is_solvent": false,
+    "verified": false,
+    "sources": {
+      "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
+      "psat_pa": "2.93 mmHg at 25 °C × 133.322 = 391 Pa — PubChem, https://pubchem.ncbi.nlm.nih.gov/compound/14896",
+      "odor_threshold_g_m3": "0.18 mg/m³ in air — Nagata 2003 (detection), in van Gemert, Odour Thresholds (2nd ed., 2011).",
+      "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+      "cas": "https://pubchem.ncbi.nlm.nih.gov/compound/14896",
+      "physical_state": "https://pubchem.ncbi.nlm.nih.gov/compound/14896",
+      "density_g_ml": "0.860 at 25 °C — https://pubchem.ncbi.nlm.nih.gov/compound/14896",
+      "abc_family": "Largest share of the ASKREATIF profile (abc_profile). Perlu dinilai konsultan.",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum, dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
+    },
+    "abc_family": "K",
+    "abc_profile": {
+      "K": 70.0,
+      "W": 20.0,
+      "H": 10.0
+    },
+    "notes": "Ambang bau hanya cukup kuat: studi lain memberi 8,9–65 mg/m³. Pastikan takarannya dengan uji cium."
+  },
+  {
+    "name": "Myrcene",
+    "cas": "123-35-3",
+    "mw": 136.23,
+    "psat_pa": 279.0,
+    "odor_threshold_g_m3": 4.45e-05,
+    "density_g_ml": 0.794,
+    "physical_state": "liquid",
+    "unifac_groups": {
+      "CH3": 2,
+      "CH2": 2,
+      "CH=C": 1,
+      "CH2=C": 1,
+      "CH2=CH": 1
+    },
+    "is_solvent": false,
+    "verified": false,
+    "sources": {
+      "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
+      "psat_pa": "2.09 mmHg at 25 °C × 133.322 = 279 Pa — PubChem, https://pubchem.ncbi.nlm.nih.gov/compound/31253",
+      "odor_threshold_g_m3": "0.0445 mg/m³ in air — Buettner & Schieberle 2001, in van Gemert, Odour Thresholds (2nd ed., 2011). Jagella & Grosch 1998: 0.041.",
+      "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+      "cas": "https://pubchem.ncbi.nlm.nih.gov/compound/31253",
+      "physical_state": "https://pubchem.ncbi.nlm.nih.gov/compound/31253",
+      "density_g_ml": "0.794 at 20 °C — https://pubchem.ncbi.nlm.nih.gov/compound/31253",
+      "abc_family": "Largest share of the ASKREATIF profile (abc_profile). Perlu dinilai konsultan.",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum, dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
+    },
+    "abc_family": "H",
+    "abc_profile": {
+      "H": 40.0,
+      "C": 20.0,
+      "G": 20.0,
+      "Q": 20.0
+    }
+  },
+  {
+    "name": "Eucalyptol",
+    "cas": "470-82-6",
+    "mw": 154.25,
+    "psat_pa": 253.0,
+    "odor_threshold_g_m3": 4e-05,
+    "density_g_ml": 0.927,
+    "physical_state": "liquid",
+    "unifac_groups": {
+      "CH3": 3,
+      "CH2": 4,
+      "C": 2,
+      "CH-O": 1
+    },
+    "is_solvent": false,
+    "verified": false,
+    "sources": {
+      "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
+      "psat_pa": "Almeida et al., Int. J. Cosmet. Sci. 2021, 43, 225–234 (doi:10.1111/ics.12686), Table 1 (25 °C).",
+      "odor_threshold_g_m3": "0.036–0.044 mg/m³ in air — Laska & Hudson 1991 (detection), in van Gemert, Odour Thresholds (2nd ed., 2011). Geometric mean of the range.",
+      "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups). Approximation: the ether oxygen sits between two quaternary carbons, which no UNIFAC group describes; CH-O is the nearest.",
+      "cas": "https://pubchem.ncbi.nlm.nih.gov/compound/2758",
+      "physical_state": "https://pubchem.ncbi.nlm.nih.gov/compound/2758",
+      "density_g_ml": "0.9267 g/cm³ at 20 °C — https://pubchem.ncbi.nlm.nih.gov/compound/2758",
+      "abc_family": "Largest share of the ASKREATIF profile (abc_profile). Perlu dinilai konsultan.",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum, dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
+    },
+    "abc_family": "B",
+    "abc_profile": {
+      "B": 80.0,
+      "H": 20.0
+    }
+  },
+  {
+    "name": "Citral",
+    "cas": "5392-40-5",
+    "mw": 152.23,
+    "psat_pa": 12.0,
+    "odor_threshold_g_m3": 2e-05,
+    "density_g_ml": 0.888,
+    "physical_state": "liquid",
+    "unifac_groups": {
+      "CH3": 3,
+      "CH2": 2,
+      "CH=C": 2,
+      "CHO": 1
+    },
+    "is_solvent": false,
+    "verified": false,
+    "sources": {
+      "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
+      "psat_pa": "0.09 mmHg (temperature not stated, taken as 25 °C) × 133.322 = 12 Pa — PubChem, https://pubchem.ncbi.nlm.nih.gov/compound/638011",
+      "odor_threshold_g_m3": "0.020 mg/m³ in air — Etzweiler et al. 1980, in van Gemert, Odour Thresholds (2nd ed., 2011). Schieberle & Grosch 1988: geranial 0.012, neral 0.0088.",
+      "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+      "cas": "https://pubchem.ncbi.nlm.nih.gov/compound/638011",
+      "physical_state": "https://pubchem.ncbi.nlm.nih.gov/compound/638011",
+      "density_g_ml": "0.885–0.891 at 25 °C (midpoint) — https://pubchem.ncbi.nlm.nih.gov/compound/638011",
+      "abc_family": "Largest share of the ASKREATIF profile (abc_profile). Perlu dinilai konsultan.",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum, dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
+    },
+    "abc_family": "C",
+    "abc_profile": {
+      "C": 90.0,
+      "G": 10.0
+    }
+  },
+  {
+    "name": "Alpha-Terpineol",
+    "cas": "98-55-5",
+    "mw": 154.25,
+    "psat_pa": 5.64,
+    "odor_threshold_g_m3": 2.08e-05,
+    "density_g_ml": 0.935,
+    "physical_state": "liquid",
+    "unifac_groups": {
+      "CH3": 3,
+      "CH2": 3,
+      "CH": 1,
+      "C": 1,
+      "CH=C": 1,
+      "OH": 1
+    },
+    "is_solvent": false,
+    "verified": false,
+    "sources": {
+      "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
+      "psat_pa": "0.0423 mmHg at 24 °C × 133.322 = 5.64 Pa — PubChem, https://pubchem.ncbi.nlm.nih.gov/compound/17100",
+      "odor_threshold_g_m3": "0.0208 mg/m³ in air — Ferreira et al. 1998, in van Gemert, Odour Thresholds (2nd ed., 2011).",
+      "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+      "cas": "https://pubchem.ncbi.nlm.nih.gov/compound/17100",
+      "physical_state": "https://pubchem.ncbi.nlm.nih.gov/compound/17100",
+      "density_g_ml": "0.935 at 20 °C — https://pubchem.ncbi.nlm.nih.gov/compound/17100",
+      "abc_family": "Largest share of the ASKREATIF profile (abc_profile). Perlu dinilai konsultan.",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum, dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
+    },
+    "abc_family": "L",
+    "abc_profile": {
+      "L": 60.0,
+      "K": 20.0,
+      "H": 20.0
+    },
+    "notes": "Ambang bau hanya cukup kuat: studi lain memberi 0,01–0,86 mg/m³. Pastikan takarannya dengan uji cium."
+  },
+  {
+    "name": "Carvone",
+    "cas": "99-49-0",
+    "mw": 150.22,
+    "psat_pa": 13.7,
+    "odor_threshold_g_m3": 7.7e-06,
+    "density_g_ml": 0.959,
+    "physical_state": "liquid",
+    "unifac_groups": {
+      "CH3": 2,
+      "CH2": 1,
+      "CH": 1,
+      "CH=C": 1,
+      "CH2=C": 1,
+      "CH2CO": 1
+    },
+    "is_solvent": false,
+    "verified": false,
+    "sources": {
+      "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
+      "psat_pa": "Almeida et al., Int. J. Cosmet. Sci. 2021, 43, 225–234 (doi:10.1111/ics.12686), Table 1 (25 °C).",
+      "odor_threshold_g_m3": "0.0077 mg/m³ in air — Langridge 2004 (orthonasal), in van Gemert, Odour Thresholds (2nd ed., 2011).",
+      "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+      "cas": "https://pubchem.ncbi.nlm.nih.gov/compound/7439",
+      "physical_state": "https://pubchem.ncbi.nlm.nih.gov/compound/7439",
+      "density_g_ml": "0.956–0.961 (midpoint) — https://pubchem.ncbi.nlm.nih.gov/compound/7439",
+      "abc_family": "Largest share of the ASKREATIF profile (abc_profile). Perlu dinilai konsultan.",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum, dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
+    },
+    "abc_family": "B",
+    "abc_profile": {
+      "B": 60.0,
+      "H": 30.0,
+      "S": 10.0
+    },
+    "notes": "Ambang bau hanya cukup kuat: hanya satu studi baru. Pastikan takarannya dengan uji cium."
+  },
+  {
+    "name": "Phenylethyl Alcohol",
+    "cas": "60-12-8",
+    "mw": 122.16,
+    "psat_pa": 11.6,
+    "odor_threshold_g_m3": 1.6e-05,
+    "density_g_ml": 1.02,
+    "physical_state": "liquid",
+    "unifac_groups": {
+      "ACH": 5,
+      "ACCH2": 1,
+      "CH2": 1,
+      "OH": 1
+    },
+    "is_solvent": false,
+    "verified": false,
+    "sources": {
+      "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
+      "psat_pa": "0.0868 mmHg at 25 °C × 133.322 = 11.6 Pa — PubChem, https://pubchem.ncbi.nlm.nih.gov/compound/6054",
+      "odor_threshold_g_m3": "0.012–0.021 mg/m³ in air — Dalton et al. 2007 (detection), in van Gemert, Odour Thresholds (2nd ed., 2011). Geometric mean of the range.",
+      "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+      "cas": "https://pubchem.ncbi.nlm.nih.gov/compound/6054",
+      "physical_state": "https://pubchem.ncbi.nlm.nih.gov/compound/6054",
+      "density_g_ml": "1.0202 at 20 °C — https://pubchem.ncbi.nlm.nih.gov/compound/6054",
+      "abc_family": "Largest share of the ASKREATIF profile (abc_profile). Perlu dinilai konsultan.",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum, dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
+    },
+    "abc_family": "R",
+    "abc_profile": {
+      "R": 90.0,
+      "P": 10.0
+    }
+  },
+  {
+    "name": "Phenylacetaldehyde",
+    "cas": "122-78-1",
+    "mw": 120.15,
+    "psat_pa": 52.0,
+    "odor_threshold_g_m3": 7.2e-07,
+    "density_g_ml": 1.034,
+    "physical_state": "liquid",
+    "unifac_groups": {
+      "ACH": 5,
+      "ACCH2": 1,
+      "CHO": 1
+    },
+    "is_solvent": false,
+    "verified": false,
+    "sources": {
+      "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
+      "psat_pa": "0.39 mmHg (temperature not stated, taken as 25 °C) × 133.322 = 52 Pa — PubChem, https://pubchem.ncbi.nlm.nih.gov/compound/998",
+      "odor_threshold_g_m3": "0.00072 mg/m³ in air — Von Ranson & Belitz 1992 (detection), in van Gemert, Odour Thresholds (2nd ed., 2011). Blank et al. 1989: 0.0006–0.0012.",
+      "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+      "cas": "https://pubchem.ncbi.nlm.nih.gov/compound/998",
+      "physical_state": "https://pubchem.ncbi.nlm.nih.gov/compound/998",
+      "density_g_ml": "1.023–1.045 (midpoint) — https://pubchem.ncbi.nlm.nih.gov/compound/998",
+      "abc_family": "Largest share of the ASKREATIF profile (abc_profile). Perlu dinilai konsultan.",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum, dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
+    },
+    "abc_family": "G",
+    "abc_profile": {
+      "G": 50.0,
+      "P": 30.0,
+      "R": 20.0
+    },
+    "notes": "Ambang bau hanya cukup kuat: studinya lama dan suhu Psat tidak disebut. Pastikan takarannya dengan uji cium."
+  },
+  {
+    "name": "Ethyl Phenylacetate",
+    "cas": "101-97-3",
+    "mw": 164.2,
+    "psat_pa": 8.0,
+    "odor_threshold_g_m3": 6.6e-06,
+    "density_g_ml": 1.033,
+    "physical_state": "liquid",
+    "unifac_groups": {
+      "ACH": 5,
+      "AC": 1,
+      "CH2COO": 1,
+      "CH2": 1,
+      "CH3": 1
+    },
+    "is_solvent": false,
+    "verified": false,
+    "sources": {
+      "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
+      "psat_pa": "0.06 mmHg (temperature not stated, taken as 25 °C) × 133.322 = 8 Pa — PubChem, https://pubchem.ncbi.nlm.nih.gov/compound/7590",
+      "odor_threshold_g_m3": "0.0033–0.0134 mg/m³ in air — Schieberle 1998, in van Gemert, Odour Thresholds (2nd ed., 2011). Geometric mean of the range.",
+      "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+      "cas": "https://pubchem.ncbi.nlm.nih.gov/compound/7590",
+      "physical_state": "https://pubchem.ncbi.nlm.nih.gov/compound/7590",
+      "density_g_ml": "1.0333 g/cm³ at 20 °C — https://pubchem.ncbi.nlm.nih.gov/compound/7590",
+      "abc_family": "Largest share of the ASKREATIF profile (abc_profile). Perlu dinilai konsultan.",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum, dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
+    },
+    "abc_family": "P",
+    "abc_profile": {
+      "P": 70.0,
+      "R": 20.0,
+      "F": 10.0
+    },
+    "notes": "Ambang bau hanya cukup kuat: hanya satu studi dan suhu Psat tidak disebut. Pastikan takarannya dengan uji cium."
+  },
+  {
+    "name": "Beta-Ionone",
+    "cas": "14901-07-6",
+    "mw": 192.3,
+    "psat_pa": 7.2,
+    "odor_threshold_g_m3": 1.2e-07,
+    "density_g_ml": 0.946,
+    "physical_state": "liquid",
+    "unifac_groups": {
+      "CH3": 3,
+      "CH2": 3,
+      "C": 1,
+      "C=C": 1,
+      "CH=CH": 1,
+      "CH3CO": 1
+    },
+    "is_solvent": false,
+    "verified": false,
+    "sources": {
+      "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
+      "psat_pa": "0.054 mmHg at 25 °C × 133.322 = 7.2 Pa — PubChem, https://pubchem.ncbi.nlm.nih.gov/compound/26955",
+      "odor_threshold_g_m3": "0.00012 mg/m³ in air — Brenna et al. 2002, in van Gemert, Odour Thresholds (2nd ed., 2011). Guadagni 1966: 0.00007.",
+      "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+      "cas": "https://pubchem.ncbi.nlm.nih.gov/compound/26955",
+      "physical_state": "https://pubchem.ncbi.nlm.nih.gov/compound/26955",
+      "density_g_ml": "0.9461 at 20 °C — https://pubchem.ncbi.nlm.nih.gov/compound/26955",
+      "abc_family": "Largest share of the ASKREATIF profile (abc_profile). Perlu dinilai konsultan.",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum, dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
+    },
+    "abc_family": "I",
+    "abc_profile": {
+      "I": 70.0,
+      "W": 20.0,
+      "F": 10.0
+    }
+  },
+  {
+    "name": "Anethole",
+    "cas": "4180-23-8",
+    "mw": 148.2,
+    "psat_pa": 6.67,
+    "odor_threshold_g_m3": 2.18e-05,
+    "density_g_ml": 0.988,
+    "physical_state": "liquid",
+    "unifac_groups": {
+      "CH3": 1,
+      "CH=CH": 1,
+      "ACH": 4,
+      "AC": 2,
+      "CH3O": 1
+    },
+    "is_solvent": false,
+    "verified": false,
+    "sources": {
+      "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
+      "psat_pa": "0.05 mmHg (temperature not stated, taken as 25 °C) × 133.322 = 6.67 Pa — PubChem, https://pubchem.ncbi.nlm.nih.gov/compound/637563",
+      "odor_threshold_g_m3": "0.0218 mg/m³ in air — Langridge 2004 (orthonasal), in van Gemert, Odour Thresholds (2nd ed., 2011).",
+      "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+      "cas": "https://pubchem.ncbi.nlm.nih.gov/compound/637563",
+      "physical_state": "https://pubchem.ncbi.nlm.nih.gov/compound/637563",
+      "density_g_ml": "0.9878 at 20 °C — https://pubchem.ncbi.nlm.nih.gov/compound/637563",
+      "abc_family": "Largest share of the ASKREATIF profile (abc_profile). Perlu dinilai konsultan.",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum, dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
+    },
+    "abc_family": "S",
+    "abc_profile": {
+      "S": 70.0,
+      "H": 20.0,
+      "V": 10.0
+    },
+    "notes": "Ambang bau hanya cukup kuat: studi lain memberi 0,057–0,14 mg/m³ dan suhu Psat tidak disebut. Pastikan takarannya dengan uji cium."
+  },
+  {
+    "name": "Anisaldehyde",
+    "cas": "123-11-5",
+    "mw": 136.15,
+    "psat_pa": 4.39,
+    "odor_threshold_g_m3": 1.4e-07,
+    "density_g_ml": 1.119,
+    "physical_state": "liquid",
+    "unifac_groups": {
+      "ACH": 4,
+      "AC": 2,
+      "CHO": 1,
+      "CH3O": 1
+    },
+    "is_solvent": false,
+    "verified": false,
+    "sources": {
+      "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
+      "psat_pa": "0.0329 mmHg at 25 °C × 133.322 = 4.39 Pa — PubChem, https://pubchem.ncbi.nlm.nih.gov/compound/31244",
+      "odor_threshold_g_m3": "0.0001–0.0002 mg/m³ in air — Blank et al. 1989, in van Gemert, Odour Thresholds (2nd ed., 2011). Geometric mean of the range.",
+      "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+      "cas": "https://pubchem.ncbi.nlm.nih.gov/compound/31244",
+      "physical_state": "https://pubchem.ncbi.nlm.nih.gov/compound/31244",
+      "density_g_ml": "1.1191 g/cm³ at 15 °C — https://pubchem.ncbi.nlm.nih.gov/compound/31244",
+      "abc_family": "Largest share of the ASKREATIF profile (abc_profile). Perlu dinilai konsultan.",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum, dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
+    },
+    "abc_family": "O",
+    "abc_profile": {
+      "O": 40.0,
+      "V": 30.0,
+      "S": 30.0
+    },
+    "notes": "Ambang bau hanya cukup kuat: hanya satu studi yang cukup baru. Pastikan takarannya dengan uji cium."
+  },
+  {
+    "name": "Methyl Salicylate",
+    "cas": "119-36-8",
+    "mw": 152.15,
+    "psat_pa": 4.57,
+    "odor_threshold_g_m3": 1.6e-05,
+    "density_g_ml": 1.184,
+    "physical_state": "liquid",
+    "unifac_groups": {
+      "ACH": 4,
+      "AC": 1,
+      "ACOH": 1,
+      "COO": 1,
+      "CH3": 1
+    },
+    "is_solvent": false,
+    "verified": false,
+    "sources": {
+      "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
+      "psat_pa": "0.0343 mmHg at 25 °C × 133.322 = 4.57 Pa — PubChem, https://pubchem.ncbi.nlm.nih.gov/compound/4133",
+      "odor_threshold_g_m3": "0.016 mg/m³ in air — Etzweiler et al. 1980, in van Gemert, Odour Thresholds (2nd ed., 2011).",
+      "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+      "cas": "https://pubchem.ncbi.nlm.nih.gov/compound/4133",
+      "physical_state": "https://pubchem.ncbi.nlm.nih.gov/compound/4133",
+      "density_g_ml": "1.184 at 25 °C — https://pubchem.ncbi.nlm.nih.gov/compound/4133",
+      "abc_family": "Largest share of the ASKREATIF profile (abc_profile). Perlu dinilai konsultan.",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum, dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
+    },
+    "abc_family": "B",
+    "abc_profile": {
+      "B": 50.0,
+      "P": 30.0,
+      "O": 20.0
+    },
+    "notes": "Ambang bau hanya cukup kuat: hasil antarstudi berbeda jauh, 0,002–119 mg/m³. Pastikan takarannya dengan uji cium."
+  },
+  {
+    "name": "Guaiacol",
+    "cas": "90-05-1",
+    "mw": 124.14,
+    "psat_pa": 13.7,
+    "odor_threshold_g_m3": 3.5e-07,
+    "density_g_ml": null,
+    "physical_state": "solid",
+    "unifac_groups": {
+      "ACH": 4,
+      "AC": 1,
+      "ACOH": 1,
+      "CH3O": 1
+    },
+    "is_solvent": false,
+    "verified": false,
+    "sources": {
+      "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
+      "psat_pa": "0.103 mmHg at 25 °C × 133.322 = 13.7 Pa — PubChem, https://pubchem.ncbi.nlm.nih.gov/compound/460",
+      "odor_threshold_g_m3": "0.00020–0.00062 mg/m³ in air — Atanasova et al. 2005 (detection), in van Gemert, Odour Thresholds (2nd ed., 2011). Geometric mean of the range. Ferreira et al. 1998: 0.0004.",
+      "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+      "cas": "https://pubchem.ncbi.nlm.nih.gov/compound/460",
+      "physical_state": "https://pubchem.ncbi.nlm.nih.gov/compound/460",
+      "abc_family": "Largest share of the ASKREATIF profile (abc_profile). Perlu dinilai konsultan.",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum, dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
+    },
+    "abc_family": "T",
+    "abc_profile": {
+      "T": 70.0,
+      "P": 30.0
+    }
+  },
+  {
+    "name": "Octanal",
+    "cas": "124-13-0",
+    "mw": 128.21,
+    "psat_pa": 157.0,
+    "odor_threshold_g_m3": 8.8e-07,
+    "density_g_ml": 0.821,
+    "physical_state": "liquid",
+    "unifac_groups": {
+      "CH3": 1,
+      "CH2": 6,
+      "CHO": 1
+    },
+    "is_solvent": false,
+    "verified": false,
+    "sources": {
+      "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
+      "psat_pa": "1.18 mmHg at 25 °C × 133.322 = 157 Pa — PubChem, https://pubchem.ncbi.nlm.nih.gov/compound/454",
+      "odor_threshold_g_m3": "0.00088 mg/m³ in air — Cometto-Muñiz & Abraham 2010 (detection), in van Gemert, Odour Thresholds (2nd ed., 2011).",
+      "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+      "cas": "https://pubchem.ncbi.nlm.nih.gov/compound/454",
+      "physical_state": "https://pubchem.ncbi.nlm.nih.gov/compound/454",
+      "density_g_ml": "0.8211 g/cm³ at 20 °C — https://pubchem.ncbi.nlm.nih.gov/compound/454",
+      "abc_family": "Largest share of the ASKREATIF profile (abc_profile). Perlu dinilai konsultan.",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum, dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
+    },
+    "abc_family": "C",
+    "abc_profile": {
+      "C": 50.0,
+      "A": 40.0,
+      "G": 10.0
+    },
+    "notes": "Ambang bau hanya cukup kuat: studi lain memberi 0,00005–0,17 mg/m³. Pastikan takarannya dengan uji cium."
+  },
+  {
+    "name": "Nonanal",
+    "cas": "124-19-6",
+    "mw": 142.24,
+    "psat_pa": 49.3,
+    "odor_threshold_g_m3": 3.1e-06,
+    "density_g_ml": 0.826,
+    "physical_state": "liquid",
+    "unifac_groups": {
+      "CH3": 1,
+      "CH2": 7,
+      "CHO": 1
+    },
+    "is_solvent": false,
+    "verified": false,
+    "sources": {
+      "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
+      "psat_pa": "0.37 mmHg at 25 °C × 133.322 = 49.3 Pa — PubChem, https://pubchem.ncbi.nlm.nih.gov/compound/31289",
+      "odor_threshold_g_m3": "0.0031 mg/m³ in air — Cometto-Muñiz & Abraham 2010 (detection), in van Gemert, Odour Thresholds (2nd ed., 2011). Nagata 2003: 0.0020; Yang et al. 2008: 0.0026.",
+      "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+      "cas": "https://pubchem.ncbi.nlm.nih.gov/compound/31289",
+      "physical_state": "https://pubchem.ncbi.nlm.nih.gov/compound/31289",
+      "density_g_ml": "0.8264 g/cm³ at 22 °C — https://pubchem.ncbi.nlm.nih.gov/compound/31289",
+      "abc_family": "Largest share of the ASKREATIF profile (abc_profile). Perlu dinilai konsultan.",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum, dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
+    },
+    "abc_family": "A",
+    "abc_profile": {
+      "A": 60.0,
+      "R": 20.0,
+      "C": 20.0
+    }
+  },
+  {
+    "name": "Decanal",
+    "cas": "112-31-2",
+    "mw": 156.26,
+    "psat_pa": 13.7,
+    "odor_threshold_g_m3": 2.6e-06,
+    "density_g_ml": 0.83,
+    "physical_state": "liquid",
+    "unifac_groups": {
+      "CH3": 1,
+      "CH2": 8,
+      "CHO": 1
+    },
+    "is_solvent": false,
+    "verified": false,
+    "sources": {
+      "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
+      "psat_pa": "0.103 mmHg at 25 °C × 133.322 = 13.7 Pa — PubChem, https://pubchem.ncbi.nlm.nih.gov/compound/8175",
+      "odor_threshold_g_m3": "0.0026 mg/m³ in air — Nagata 2003 (detection), in van Gemert, Odour Thresholds (2nd ed., 2011). Yang et al. 2008: 0.0026.",
+      "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+      "cas": "https://pubchem.ncbi.nlm.nih.gov/compound/8175",
+      "physical_state": "https://pubchem.ncbi.nlm.nih.gov/compound/8175",
+      "density_g_ml": "0.830 g/cm³ at 15 °C — https://pubchem.ncbi.nlm.nih.gov/compound/8175",
+      "abc_family": "Largest share of the ASKREATIF profile (abc_profile). Perlu dinilai konsultan.",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum, dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
+    },
+    "abc_family": "A",
+    "abc_profile": {
+      "A": 60.0,
+      "C": 40.0
+    }
+  },
+  {
+    "name": "Trans-2-Hexenal",
+    "cas": "6728-26-3",
+    "mw": 98.14,
+    "psat_pa": 880.0,
+    "odor_threshold_g_m3": 0.0001,
+    "density_g_ml": 0.845,
+    "physical_state": "liquid",
+    "unifac_groups": {
+      "CH3": 1,
+      "CH2": 2,
+      "CH=CH": 1,
+      "CHO": 1
+    },
+    "is_solvent": false,
+    "verified": false,
+    "sources": {
+      "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
+      "psat_pa": "6.6 mmHg (temperature not stated, taken as 25 °C) × 133.322 = 880 Pa — PubChem, https://pubchem.ncbi.nlm.nih.gov/compound/5281168",
+      "odor_threshold_g_m3": "0.05–0.2 mg/m³ in air — Guth & Grosch 1991, in van Gemert, Odour Thresholds (2nd ed., 2011). Geometric mean of the range.",
+      "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+      "cas": "https://pubchem.ncbi.nlm.nih.gov/compound/5281168",
+      "physical_state": "https://pubchem.ncbi.nlm.nih.gov/compound/5281168",
+      "density_g_ml": "0.841–0.848 (midpoint) — https://pubchem.ncbi.nlm.nih.gov/compound/5281168",
+      "abc_family": "Largest share of the ASKREATIF profile (abc_profile). Perlu dinilai konsultan.",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum, dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
+    },
+    "abc_family": "G",
+    "abc_profile": {
+      "G": 80.0,
+      "F": 20.0
+    },
+    "notes": "Ambang bau hanya cukup kuat: studi lain memberi 0,003–0,79 mg/m³ dan suhu Psat tidak disebut. Pastikan takarannya dengan uji cium."
+  },
+  {
+    "name": "Ethyl Butyrate",
+    "cas": "105-54-4",
+    "mw": 116.16,
+    "psat_pa": 1710.0,
+    "odor_threshold_g_m3": 1.9e-07,
+    "density_g_ml": 0.874,
+    "physical_state": "liquid",
+    "unifac_groups": {
+      "CH3": 2,
+      "CH2": 2,
+      "CH2COO": 1
+    },
+    "is_solvent": false,
+    "verified": false,
+    "sources": {
+      "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
+      "psat_pa": "12.8 mmHg (temperature not stated, taken as 25 °C) × 133.322 = 1710 Pa — PubChem, https://pubchem.ncbi.nlm.nih.gov/compound/7762",
+      "odor_threshold_g_m3": "0.00019 mg/m³ in air — Nagata 2003 (detection), in van Gemert, Odour Thresholds (2nd ed., 2011).",
+      "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+      "cas": "https://pubchem.ncbi.nlm.nih.gov/compound/7762",
+      "physical_state": "https://pubchem.ncbi.nlm.nih.gov/compound/7762",
+      "density_g_ml": "0.8735 g/cm³ at 25 °C — https://pubchem.ncbi.nlm.nih.gov/compound/7762",
+      "abc_family": "Largest share of the ASKREATIF profile (abc_profile). Perlu dinilai konsultan.",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum, dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
+    },
+    "abc_family": "F",
+    "abc_profile": {
+      "F": 90.0,
+      "D": 10.0
+    },
+    "notes": "Ambang bau hanya cukup kuat: studi lain memberi 0,00002–0,11 mg/m³ dan suhu Psat tidak disebut. Pastikan takarannya dengan uji cium."
+  },
+  {
+    "name": "Ethyl Isobutyrate",
+    "cas": "97-62-1",
+    "mw": 116.16,
+    "psat_pa": 3390.0,
+    "odor_threshold_g_m3": 1.1e-07,
+    "density_g_ml": 0.865,
+    "physical_state": "liquid",
+    "unifac_groups": {
+      "CH3": 3,
+      "CH2": 1,
+      "CH": 1,
+      "COO": 1
+    },
+    "is_solvent": false,
+    "verified": false,
+    "sources": {
+      "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
+      "psat_pa": "25.4 mmHg (temperature not stated, taken as 25 °C) × 133.322 = 3390 Pa — PubChem, https://pubchem.ncbi.nlm.nih.gov/compound/7342",
+      "odor_threshold_g_m3": "0.00011 mg/m³ in air — Nagata 2003 (detection), in van Gemert, Odour Thresholds (2nd ed., 2011). Blank 1990: 0.0001–0.0002; Guth 1997: 0.0003.",
+      "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+      "cas": "https://pubchem.ncbi.nlm.nih.gov/compound/7342",
+      "physical_state": "https://pubchem.ncbi.nlm.nih.gov/compound/7342",
+      "density_g_ml": "0.862–0.868 (midpoint) — https://pubchem.ncbi.nlm.nih.gov/compound/7342",
+      "abc_family": "Largest share of the ASKREATIF profile (abc_profile). Perlu dinilai konsultan.",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum, dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
+    },
+    "abc_family": "F",
+    "abc_profile": {
+      "F": 100.0
+    }
+  },
+  {
+    "name": "Ethyl Hexanoate",
+    "cas": "123-66-0",
+    "mw": 144.21,
+    "psat_pa": 208.0,
+    "odor_threshold_g_m3": 9e-06,
+    "density_g_ml": 0.869,
+    "physical_state": "liquid",
+    "unifac_groups": {
+      "CH3": 2,
+      "CH2": 4,
+      "CH2COO": 1
+    },
+    "is_solvent": false,
+    "verified": false,
+    "sources": {
+      "mw": "Molar mass from molecular formula (checked against UNIFAC groups)",
+      "psat_pa": "1.56 mmHg (temperature not stated, taken as 25 °C) × 133.322 = 208 Pa — PubChem, https://pubchem.ncbi.nlm.nih.gov/compound/31265",
+      "odor_threshold_g_m3": "0.009 mg/m³ in air — Guth 1997, in van Gemert, Odour Thresholds (2nd ed., 2011). Buettner & Schieberle 2001: 0.003; Berger et al. 1985: 0.01–0.02.",
+      "unifac_groups": "Decomposed from structure (Hansen et al. 1991 subgroups)",
+      "cas": "https://pubchem.ncbi.nlm.nih.gov/compound/31265",
+      "physical_state": "https://pubchem.ncbi.nlm.nih.gov/compound/31265",
+      "density_g_ml": "0.867–0.871 (midpoint) — https://pubchem.ncbi.nlm.nih.gov/compound/31265",
+      "abc_family": "Largest share of the ASKREATIF profile (abc_profile). Perlu dinilai konsultan.",
+      "abc_profile": "Estimasi awal ASKREATIF dari deskriptor bau umum, dibulatkan ke 10 %. Bukan data PerfumersWorld. Perlu dinilai ulang oleh konsultan."
+    },
+    "abc_family": "F",
+    "abc_profile": {
+      "F": 90.0,
+      "G": 10.0
+    }
   }
 ]

@@ -51,7 +51,7 @@ def test_every_seeded_material_has_a_profile(client):
 def test_family_filter_uses_profiles_largest_share_first(client):
     rows = client.get("/api/v1/materials", params={"family": "c"}).json()
     names = [m["name"] for m in rows]
-    assert names[0] == "Limonene"  # C 90
+    assert set(names[:2]) == {"Limonene", "Citral"}  # C 90 each
     assert {"Nerol", "Hedione", "Geraniol"} <= set(names)  # secondary citrus facets count too
     shares = [m["abc_profile"].get("C", 0) for m in rows]
     assert shares == sorted(shares, reverse=True)
