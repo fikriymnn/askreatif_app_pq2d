@@ -2,7 +2,7 @@
 
 [← Daftar modul](README.md)
 
-Aplikasi web dan API berjalan di satu alamat: `https://askreatif.fztama.my.id`. Polanya sama dengan RMS: Docker Compose di belakang Nginx aaPanel, dan push ke `main` langsung men-deploy.
+Aplikasi web dan API berjalan di satu alamat: `https://pos.askreatif.com`. Polanya sama dengan RMS: Docker Compose di belakang Nginx aaPanel, dan push ke `main` langsung men-deploy.
 
 ```mermaid
 flowchart LR
@@ -26,7 +26,7 @@ flowchart LR
 
 ## Menyiapkan pertama kali
 
-1. **DNS:** tambahkan A record `askreatif` ke IP VPS.
+1. **DNS:** tambahkan A record `pos` di DNS `askreatif.com` ke IP VPS. Jangan ubah record `@` dan `www`: itu situs utama di Vercel.
 2. **Kunci SSH** di laptop: `ssh-keygen -t ed25519 -N "" -C askreatif-deploy -f ~/.ssh/askreatif_deploy`.
 3. **Secret GitHub** (Settings → Secrets and variables → Actions): `VPS_HOST` berisi IP VPS, `VPS_SSH_KEY` berisi kunci privat.
 4. **Di VPS**, sebagai root:

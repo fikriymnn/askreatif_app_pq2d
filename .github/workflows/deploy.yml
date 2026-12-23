@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  APP_URL: https://askreatif.fztama.my.id
+  APP_URL: https://pos.askreatif.com
 
 jobs:
   backend:
